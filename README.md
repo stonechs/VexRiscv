@@ -1,0 +1,41 @@
+# Murax Tang Nano 4K V1.0
+
+V1.0 的默认 JTAG 构建采用 VexRiscv 两级流水、数据旁路、直接 D-Bus（pipelineDBus=false）和 RV32I 软件乘除法。取指优先实验已撤除。
+
+在本目录运行 `./tools/jtag_port/build.ps1` 生成 RTL、Gowin 工程并综合布线。仅生成 RTL 使用 `-GenerateOnly`。输出位于 `build/jtag_two_stage_bypass_direct/`。
+
+V1.0 的 RTL 仿真已通过连续加载、依赖 ADD、JTAG 同步下载、软件乘法和 RV32I Dhrystone 自检。100 次 Dhrystone 耗时 96,219 拍。本版本尚未进行 Gowin 布线和单板验证。历史实验数据见 docs/。
+
+## 历史默认板级演示工程
+
+同步 JTAG 下载和 PC、软件邮箱调试版本见 [JTAG 移植说明](docs/jtag_port.md)。2026-12-16 单板完成 8 KiB RAM 回读和 USER2 调试验证，FPGA 配置 SRAM 回读校验失败的记录见说明。
+
+2026-12-16 已完成 CPU 层级与六种配置的综合对比，结果见 [VexRiscv 资源细分](docs/cpu_resource_analysis.md)。变体尚未进行时序和板级验证。本次未提交，项目目录未纳入 Git 仓库。
+
+该工程使用 VexRiscv 上游的 **Murax 默认 CPU 插件配置**，生成包含 8 KiB 片上 RAM、GPIO、UART、定时器和调试模块的 SoC，并连接到 Sipeed Tang Nano 4K（GW1NSR-4C）。本板级配置使用 27 MHz 主时钟，并将上游 Murax LED/UART 演示程序预载到 RAM。
+
+CPU 插件配置保持 `MuraxConfig.default`。仅将 Murax 声明的主频改为开发板 27 MHz，并为演示设置 RAM 初始化文件。
+
+## 构建
+
+在 PowerShell 中运行：
+
+```powershell
+./build.ps1
+```
+
+脚本从 `upstream/` 编译 VexRiscv，并把生成 RTL 放在 `build/generated/`。工程根目录的 [`murax_tangnano4k.gprj`](murax_tangnano4k.gprj) 是可交付、可用 Gowin IDE 打开的工程文件，源文件路径均相对于该目录。RAM 初始化文件会复制到 Gowin 项目的工作目录，确保综合时将演示固件写入片上 RAM。首次运行如果找不到 SBT launcher，会从 Maven Central 下载 SBT 1.6.0 launcher 到本工程 `build/`。随后脚本创建 Gowin 工程并调用本机 Gowin EDA 执行综合、布局布线和位流生成。
+
+需要本机 Java 17 和 Gowin EDA 1.9.11.03 Education。构建输出、临时工程和 launcher 均保存在 `build/`。
+
+## 板级连接
+
+约束沿用本机 Tang Nano 4K 项目记录的引脚：27 MHz 时钟 45、按键复位 15、UART TX/RX 44/46、用户 LED 10。复位按键低电平有效。LED 由预载的 Murax 演示程序经 GPIO 驱动。
+
+当前顶层将 Murax JTAG 调试输入固定为低电平。板上 COM6 属于 BL701 调试芯片，无法用它验证 FPGA UART。LED 用于基本运行观察。
+
+## 验证状态
+
+2026-12-16：SBT 1.6.0 / SpinalHDL 1.13.0 成功生成 Murax RTL；Gowin EDA 1.9.11.03 完成 GW1NSR-4C 综合、布局布线和 `.fs` 位流生成。资源与时序详情见 [`docs/build_report.md`](docs/build_report.md)。
+
+同日纯 GPIO 点灯固件已通过 SRAM Program 下载，用户确认板上 LED 周期亮灭。用 `./tools/led_test/build.ps1` 可从已有生成 RTL 重建，位流位于 `build/led_test/impl/pnr/led_test.fs`。

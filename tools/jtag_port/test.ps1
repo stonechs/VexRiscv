@@ -1,0 +1,21 @@
+$ErrorActionPreference = 'Stop'
+$root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+$suite = 'C:/Users/maco/AppData/Local/oss-cad-suite/environment.ps1'
+if (Test-Path -LiteralPath $suite) { . $suite }
+$iverilog = (Get-Command iverilog -ErrorAction Stop).Source
+$vvp = (Get-Command vvp -ErrorAction Stop).Source
+$out = Join-Path $root 'build/jtag'
+Push-Location $out
+try {
+    & $iverilog '-g2012' '-s' 'jtag_user1_word_loader_sync_tb' '-o' 'sim.vvp' `
+        'generated/MuraxJtag.v' "$root/src/jtag/jtag_user1_word_loader_ram.v" `
+        "$root/src/jtag/jtag_user1_word_loader_sync_ip.v" "$root/tests/jtag/murax_jtag_sync_tb.v"
+    if ($LASTEXITCODE -ne 0) { throw 'Simulation compilation failed' }
+    & $vvp 'sim.vvp' 2>&1 | Tee-Object -FilePath 'sim.log'
+    if ($LASTEXITCODE -ne 0 -or !(Select-String -Path 'sim.log' -Pattern 'PASS jtag_user1_word_loader_sync_tb' -Quiet)) {
+        throw 'Simulation failed'
+    }
+    $env:PYTHONDONTWRITEBYTECODE = '1'
+    & python "$root/tests/jtag/test_host.py"
+    if ($LASTEXITCODE -ne 0) { throw 'Host tests failed' }
+} finally { Pop-Location }

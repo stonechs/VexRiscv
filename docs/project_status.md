@@ -1,0 +1,38 @@
+# 项目状态
+
+2026-12-16，Murax 默认 VexRiscv，Tang Nano 4K。
+
+- JTAG 同步加载和 USER2 调试已在单板验证。
+- JTAG 位流关闭配置安全位，Gowin SRAM Program and Verify 返回成功。未写 Flash。
+- Dhrystone 2.1 裸机版本已在 8 KiB RAM 上完成 50,000 次运行，自检通过。标称 27 MHz 下约 8.24 DMIPS。
+- JTAG 联合仿真、主机单测和 Dhrystone 固件构建通过。布线后系统时钟 Fmax 为 43.277 MHz。
+- 当前板卡运行 Dhrystone 完成后的等待循环。测量方法见 [dhrystone.md](dhrystone.md)。
+- 仍需独立测量板载时钟频率，并进一步验证 JTAG 异步跨域的物理时序。
+
+## 数据旁路实验
+
+开启四项数据旁路的独立 JTAG 位流已通过综合、仿真和单板验证。同一 Dhrystone 镜像测得 12.33 DMIPS，比默认配置提高 49.68%。当前板卡运行旁路版，未写 Flash。详见 [dhrystone_bypass.md](dhrystone_bypass.md)。
+
+## 两级流水实验
+
+两级无旁路版本已通过 RTL 回归、布线和单板 Dhrystone 自检。27 MHz 标称频率下测得 10.657 DMIPS。当前板卡运行两级版，未写 Flash。详见 [dhrystone_two_stage.md](dhrystone_two_stage.md)。
+
+## 两级有旁路
+
+两级有旁路版实测 13.635 DMIPS，0.50501 DMIPS/MHz。仿真和单板自检通过，Fmax 27.334 MHz，时序余量较小。当前板卡运行该版 Dhrystone，未写 Flash。见 [dhrystone_two_stage_bypass.md](dhrystone_two_stage_bypass.md)。
+
+## 两级有旁路桶形移位
+
+桶形移位版实测 13.696 DMIPS，0.50727 DMIPS/MHz，比轻量移位版提高 0.446%。RTL 回归和单板自检通过，未写 Flash。见 [dhrystone_two_stage_barrel.md](dhrystone_two_stage_barrel.md)。
+
+## 两级有旁路硬件乘除法
+
+硬件乘除版已通过 RTL 回归、SRAM 校验和 Dhrystone 自检。RV32IM 实测 13.907 DMIPS，0.51507 DMIPS/MHz，比 RV32I 版提高 1.99%。见 [dhrystone_two_stage_muldiv.md](dhrystone_two_stage_muldiv.md)。
+
+## 关闭数据总线请求流水级
+
+两级有旁路乘除法版关闭 pipelineDBus 后，LW 仿真 Execute 从 3 拍缩为 2 拍。相同 RV32IM 固件实板测得 16.348 DMIPS，0.60548 DMIPS/MHz，较原版提高 17.55%。Fmax 27.304 MHz，余量较小。见 [dhrystone_direct_dbus.md](dhrystone_direct_dbus.md)。
+
+## 当前 JTAG 构建配置
+
+默认使用两级流水、数据旁路、直接 D-Bus（pipelineDBus=false）和 RV32I 软件乘除法。使用 ./tools/jtag_port/build.ps1 构建。
