@@ -36,3 +36,7 @@
 ## 当前 JTAG 构建配置
 
 默认使用两级流水、数据旁路、直接 D-Bus（pipelineDBus=false）和 RV32I 软件乘除法。使用 ./tools/jtag_port/build.ps1 构建。
+
+## 两级关闭数据旁路实验
+
+保持 pipelineDBus=false 和 RV32I，四项旁路均关闭。相同 100 次 Dhrystone RTL 自检通过，耗时 127,320 拍，较 V1.0 的 96,219 拍增加 32.33%。仅完成 RTL 仿真，未综合或上板。见 [实验报告](dhrystone_two_stage_no_bypass_direct.md)。
