@@ -35,7 +35,12 @@ class HarvardSelectiveBypass extends HazardSimplePlugin(
           insn(14 downto 12) =/= B(1, 3 bits) && insn(14 downto 12) =/= B(5, 3 bits)) ||
           insn(6 downto 0) === B(0x37, 7 bits) || insn(6 downto 0) === B(0x17, 7 bits)
         val memoryAlu = withMemoryStage && stage == memory
-        val runtimeBypassableValue = if (memoryAlu) baseBypassable && simpleAlu else baseBypassable
+        // The last stage may forward a load only when its response can retire.
+        val fastLoad = if (memoryAlu) {
+          insn(6 downto 0) === B(0x03, 7 bits) && stage.arbitration.isFiring
+        } else False
+        val normalBypassable = if (memoryAlu) baseBypassable && simpleAlu else baseBypassable
+        val runtimeBypassableValue = normalBypassable || fastLoad
         // Use the registered execute result. The MEM output also contains
         // the load-response mux, which would retain a RAM-to-EX path.
         val bypassData = if (memoryAlu) stage.input(REGFILE_WRITE_DATA) else stage.output(REGFILE_WRITE_DATA)
@@ -43,13 +48,18 @@ class HarvardSelectiveBypass extends HazardSimplePlugin(
         val addr1Match = if (pessimisticAddressMatch) True else stage.input(INSTRUCTION)(rdRange) === readStage.input(INSTRUCTION)(rs2Range)
         when(stage.arbitration.isValid && stage.input(REGFILE_WRITE_VALID)) {
           if (bypassable) {
-            when(runtimeBypassableValue) {
+            when(normalBypassable) {
               when(addr0Match) {
                 readStage.input(RS1) := bypassData
               }
               when(addr1Match) {
                 readStage.input(RS2) := bypassData
               }
+            }
+            // Load data is formatted at the MEM output, after the bus response.
+            when(fastLoad) {
+              when(addr0Match) { readStage.input(RS1) := stage.output(REGFILE_WRITE_DATA) }
+              when(addr1Match) { readStage.input(RS2) := stage.output(REGFILE_WRITE_DATA) }
             }
           }
         }
