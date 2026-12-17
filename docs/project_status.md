@@ -78,4 +78,4 @@ V1.1 交付目录为 [dist/V1.1](../dist/V1.1/README.md)，包含 Gowin 工程�
 
 2026-12-16，基于 V2.1 的双 RAM 版本通过 Dhrystone 和 JTAG RTL 仿真。100 次 Dhrystone 为 82,718 拍，等频吞吐提高 6.05%。Gowin 布线 Fmax 为 27.119 MHz，BSRAM 使用 10/10，尚未上板。详见 [实验记录](../EXPERIMENT.md)。
 
-取指提前请求及参数组合已完成 RTL 对比。提前请求增加了 I/D 并行请求次数，Dhrystone 为 92,517 拍。默认双 RAM 仍为最快方案。详见 [取指实验](harvard_fetch.md)。
+取指提前请求及参数组合已完成 RTL 对比。修复跳转刷新时的取指延迟后，提前请求版与默认双 RAM 均为 82,718 拍。详见 [取指实验](harvard_fetch.md)。

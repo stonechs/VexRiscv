@@ -27,12 +27,19 @@ class HarvardEarlyIBusPlugin(resetVector: BigInt)
       val stage = iBusRsp.stages(0)
       val issued = RegInit(False)
       // Issue once while the PC waits for downstream space.
-      iBus.cmd.valid := stage.input.valid && !issued &&
-        pending.value =/= pendingMax && !iBusRsp.flush
+      // On a redirect the fetch PC already contains the target. It may be
+      // issued immediately, even if the old PC had already been issued.
+      val needsRequest = !issued || iBusRsp.flush
+      iBus.cmd.valid := stage.input.valid && needsRequest && pending.value =/= pendingMax
       iBus.cmd.pc := stage.input.payload(31 downto 2) @@ U"00"
-      stage.halt setWhen(stage.input.valid && !issued && !iBus.cmd.fire)
-      issued setWhen(iBus.cmd.fire)
-      issued clearWhen(stage.input.ready || iBusRsp.flush)
+      stage.halt setWhen(stage.input.valid && needsRequest && !iBus.cmd.fire)
+      when(stage.input.ready) {
+        issued := False
+      } elsewhen(iBusRsp.flush) {
+        issued := iBus.cmd.fire
+      } elsewhen(iBus.cmd.fire) {
+        issued := True
+      }
       pending.inc := iBus.cmd.fire
 
       val rspBuffer = new Area {
