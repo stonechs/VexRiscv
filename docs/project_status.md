@@ -147,3 +147,7 @@ V1.1 交付目录为 [dist/V1.1](../dist/V1.1/README.md)，包含 Gowin 工程�
 ## RAS 深度实验
 
 2026-12-17，1/2 项 RAS 布线 Fmax 分别为 25.307/23.186 MHz，基线 26.145 MHz。回归及错误预测恢复通过，未上板。见 [分析](ras_depth_study.md)。
+
+## RAS1 O3 松弛编译
+
+2026-12-17，RV32I、O3、允许内联和链接松弛的 Dhrystone 100 次仿真为 47120 拍，约 1.2079 DMIPS/MHz。200 次为 94220 拍。见 [分析](ras_depth_study.md)。

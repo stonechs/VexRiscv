@@ -27,3 +27,16 @@ RAS 在执行级指令完成时更新，保存调用的 PC+4。Decode 识别 JAL
 三版 Dhrystone、JTAG、地址生成及取指有效性回归通过。1/2 项另用仿真注入错误预测目标，确认执行级纠正且 Dhrystone 通过。默认配置不启用 RAS。
 
 构建使用 `tools/jtag_port/build.ps1 -Harvard -ThreeStage -AluOnlyMemoryBypass -FastFetchEnable -FastAddress -FastOperands -BranchStudy targetstatic -LoadBypassStudy none -LoadSelectStudy legacy -FetchValidStudy retime -RasDepth <0|1|2>`。回归使用 `tools/harvard/test_fast_paths.ps1 -BranchStudy targetstatic -LoadBypassStudy none -LoadSelectStudy legacy -FetchValidStudy retime -RasDepth <0|1|2>`。松弛版用 `tests/dhrystone/build.ps1 -Iterations 100 -Relax` 生成，按 profile_bubbles.ps1 流程统计。日志位于 build/build_ras*.log、build/test_ras*.log、build/profile_ras*。
+
+## 1 项 RAS 的 O3 内联实验
+
+2026-12-17，使用相同 RAS1 RTL，RV32I，开启链接松弛和 GCC -O3，允许内联。保留 -fno-builtin、关闭 GP 松弛。默认 O2 构建保持原样。
+
+| 配置 | 100 次周期 | 完成指令 | 空洞 | DMIPS/MHz |
+|---|---:|---:|---:|---:|
+| O2、禁内联、松弛 | 60318 | 57915 | 2403 | 0.9436 |
+| O3、允许内联、松弛 | 47120 | 45717 | 1403 | 1.2079 |
+
+按 100×10^6 / (周期×1757) 换算。O3 比 O2 每 MHz 提高约 28.0%。200 次 O3 仿真为 94220 拍，较 100 次多 47100 拍。按原布线 Fmax 25.307 MHz 估算约 30.57 DMIPS。RTL 仿真校验通过，未上板。编译选项改变了指令序列与内联行为，跨编译选项比较需保留这些条件。
+
+复现使用 `tests/dhrystone/build.ps1 -Iterations 100 -Relax -O3`，输出至 build/dhrystone/relax/o3/run-100。仿真日志见 build/profile_ras1_o3.log 和 build/profile_ras1_o3_200.log。
