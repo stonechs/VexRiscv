@@ -15,12 +15,29 @@ $gwJtag = 'C:/Gowin/Gowin_V1.9.11.03_Education_x64/IDE/data/ipcores/gw_jtag.v'
 foreach ($required in @($java, $launcher, $upstream, $gowin, $gwJtag)) {
     if (!(Test-Path -LiteralPath $required)) { throw "Missing $required" }
 }
+# Keep the upstream checkout unchanged. Cache the private source tree by revision.
+$revision = (& git -C $upstream rev-parse HEAD).Trim()
+if ($LASTEXITCODE -ne 0) { throw 'Cannot identify upstream revision' }
+$dirty = @(& git -C $upstream status --porcelain --untracked-files=all -- src/main build.sbt project)
+if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect upstream source status' }
+$stageKey = if ($dirty.Count) { [Guid]::NewGuid().ToString('N') } else { $revision }
+$stage = Join-Path $root "build/formal_prediction_sbt_$stageKey"
+if (!(Test-Path -LiteralPath (Join-Path $stage 'src/main/scala/vexriscv/plugin/Fetcher.scala'))) {
+    New-Item -ItemType Directory -Force -Path (Join-Path $stage 'project'), (Join-Path $stage 'src') | Out-Null
+    Copy-Item -LiteralPath (Join-Path $upstream 'build.sbt') -Destination $stage
+    foreach ($file in @('build.properties', 'plugins.sbt')) {
+        Copy-Item -LiteralPath (Join-Path $upstream "project/$file") -Destination (Join-Path $stage 'project')
+    }
+    Copy-Item -LiteralPath (Join-Path $upstream 'src/main') -Destination (Join-Path $stage 'src') -Recurse
+}
+& python -B (Join-Path $root 'tools/jtag_port/patch_prediction.py') $stage
+if ($LASTEXITCODE -ne 0) { throw 'Prediction fix failed' }
 New-Item -ItemType Directory -Force -Path $generated | Out-Null
 Copy-Item -LiteralPath $gwJtag -Destination (Join-Path $out 'gw_jtag.v') -Force
 $env:JAVA_HOME = $javaHome
 $source = (Join-Path $root 'src/main/scala').Replace('\', '/')
 $output = $generated.Replace('\', '/')
-Push-Location $upstream
+Push-Location $stage
 try {
     & $java '-Dsbt.supershell=false' '-Dsbt.log.noformat=true' '-jar' $launcher "set Compile / unmanagedSourceDirectories += file(`"$source`")" "runMain vexriscv.demo.$entry $output"
     if ($LASTEXITCODE -ne 0) { throw 'RTL generation failed' }
