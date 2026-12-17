@@ -40,3 +40,16 @@ RAS 在执行级指令完成时更新，保存调用的 PC+4。Decode 识别 JAL
 按 100×10^6 / (周期×1757) 换算。O3 比 O2 每 MHz 提高约 28.0%。200 次 O3 仿真为 94220 拍，较 100 次多 47100 拍。按原布线 Fmax 25.307 MHz 估算约 30.57 DMIPS。RTL 仿真校验通过，未上板。编译选项改变了指令序列与内联行为，跨编译选项比较需保留这些条件。
 
 复现使用 `tests/dhrystone/build.ps1 -Iterations 100 -Relax -O3`，输出至 build/dhrystone/relax/o3/run-100。仿真日志见 build/profile_ras1_o3.log 和 build/profile_ras1_o3_200.log。
+
+## O3 禁内联对照
+
+同一 RAS1 RTL、RV32I 和链接松弛，加入 GCC -fno-inline。
+
+| 配置 | 100 次周期 | 完成指令 | 空洞 | DMIPS/MHz |
+|---|---:|---:|---:|---:|
+| O3 允许内联 | 47120 | 45717 | 1403 | 1.2079 |
+| O3 禁内联 | 60219 | 57816 | 2403 | 0.9451 |
+
+禁内联后每 MHz 性能降低约 21.8%。按 25.307 MHz 估算约 23.92 DMIPS。RTL 仿真通过，200 次为 120419 拍，未上板。
+
+使用 `tests/dhrystone/build.ps1 -Iterations 100 -Relax -O3 -NoInline`，输出至 build/dhrystone/relax/o3/noinline/run-100。

@@ -151,3 +151,7 @@ V1.1 交付目录为 [dist/V1.1](../dist/V1.1/README.md)，包含 Gowin 工程�
 ## RAS1 O3 松弛编译
 
 2026-12-17，RV32I、O3、允许内联和链接松弛的 Dhrystone 100 次仿真为 47120 拍，约 1.2079 DMIPS/MHz。200 次为 94220 拍。见 [分析](ras_depth_study.md)。
+
+## RAS1 O3 禁内联
+
+2026-12-17，松弛、O3 禁内联版 100 次为 60219 拍，约 0.9451 DMIPS/MHz。200 次为 120419 拍。见 [分析](ras_depth_study.md)。

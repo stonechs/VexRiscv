@@ -1,4 +1,4 @@
-param([int]$Iterations = 50000, [switch]$Rv32im, [switch]$Relax, [switch]$O3)
+param([int]$Iterations = 50000, [switch]$Rv32im, [switch]$Relax, [switch]$O3, [switch]$NoInline)
 $ErrorActionPreference = 'Stop'
 if ($Iterations -lt 1 -or $Iterations -gt 50000) { throw 'Iterations must be 1..50000' }
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
@@ -10,6 +10,7 @@ foreach ($tool in @($gcc, $objcopy, $size)) {
     if (!(Test-Path -LiteralPath $tool)) { throw "Missing $tool" }
 }
 $variant = if ($Rv32im) { "rv32im/run-$Iterations" } else { "run-$Iterations" }
+if ($NoInline) { $variant = "noinline/$variant" }
 if ($O3) { $variant = "o3/$variant" }
 if ($Relax) { $variant = "relax/$variant" }
 $march = if ($Rv32im) { 'rv32im' } else { 'rv32i' }
@@ -20,6 +21,7 @@ $binary = Join-Path $out 'dhrystone.bin'
 $relaxCompile = if ($Relax) { '-mrelax' } else { '-mno-relax' }
 $relaxLink = if ($Relax) { '--relax,--no-relax-gp' } else { '--no-relax' }
 $optimization = if ($O3) { @('-O3') } else { @('-O2', '-fno-inline') }
+if ($O3 -and $NoInline) { $optimization = @($optimization) + @('-fno-inline') }
 $flags = @('-std=gnu89') + $optimization + @('-fno-builtin',
     '-fno-tree-loop-distribute-patterns', '-ffreestanding', "-march=$march",
     '-mabi=ilp32', '-msmall-data-limit=0', $relaxCompile,
