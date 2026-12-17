@@ -40,3 +40,7 @@
 ## 两级关闭数据旁路实验
 
 保持 pipelineDBus=false 和 RV32I，四项旁路均关闭。相同 100 次 Dhrystone RTL 自检通过，耗时 127,320 拍，较 V1.0 的 96,219 拍增加 32.33%。仅完成 RTL 仿真，未综合或上板。见 [实验报告](dhrystone_two_stage_no_bypass_direct.md)。
+
+## 关闭取指注入级实验
+
+异步读寄存器堆下关闭 injectorStage 后，Dhrystone 100 次自检通过，耗时 87,720 拍。同步读直接关闭版本未通过。详见 [实验报告](dhrystone_no_injector.md)。
