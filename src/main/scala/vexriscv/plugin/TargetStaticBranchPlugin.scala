@@ -44,17 +44,20 @@ class TargetStaticBranchPlugin extends BranchPlugin(earlyBranch = true, catchAdd
       } else input(SRC_LESS)
       val eq = input(SRC1) === input(SRC2)
 
+      val compactDecision = Set("decision", "combo").contains(sys.env.getOrElse("VEX_PC_FEEDBACK_STUDY", "none"))
+      val funct = input(INSTRUCTION)(14 downto 12)
+      // Preserve the default less-than result for reserved branch funct3 values.
+      val branchTest = if (compactDecision) {
+        val eqClass = !funct(2) && !funct(1)
+        val invert = funct(0) && (funct(2) || !funct(1))
+        Mux(eqClass, eq, less) ^ invert
+      } else input(INSTRUCTION)(14 downto 12).mux(
+        B"000" -> eq, B"001" -> !eq, B"101" -> !less, B"111" -> !less, default -> less)
       insert(BRANCH_COND_RESULT) := input(BRANCH_CTRL).mux(
         BranchCtrlEnum.INC  -> False,
         BranchCtrlEnum.JAL  -> True,
         BranchCtrlEnum.JALR -> True,
-        BranchCtrlEnum.B    -> input(INSTRUCTION)(14 downto 12).mux(
-          B"000"  -> eq  ,
-          B"001"  -> !eq  ,
-          B"101"  -> !less,
-          B"111"  -> !less,
-          default -> less
-        )
+        BranchCtrlEnum.B    -> branchTest
       )
 
       val imm = IMM(input(INSTRUCTION))

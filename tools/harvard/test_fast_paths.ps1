@@ -1,4 +1,4 @@
-param([ValidateSet('none','hold','ready','compare','combo')][string]$TimingStudy = 'none', [ValidateSet('legacy','finalmux','onehot')][string]$LoadSelectStudy = 'legacy', [ValidateSet('none','branchguard','lwonly','both')][string]$LoadBypassStudy = 'none', [ValidateSet('Address','Operands','Both')][string]$Variant = 'Both', [switch]$Generate,
+param([ValidateSet('none','flat','decision','combo')][string]$PcFeedbackStudy = 'none', [ValidateSet('none','hold','ready','compare','combo')][string]$TimingStudy = 'none', [ValidateSet('legacy','finalmux','onehot')][string]$LoadSelectStudy = 'legacy', [ValidateSet('none','branchguard','lwonly','both')][string]$LoadBypassStudy = 'none', [ValidateSet('Address','Operands','Both')][string]$Variant = 'Both', [switch]$Generate,
       [ValidateSet('none','jal','target','redirect','static','jalr','targetstatic')][string]$BranchStudy = 'none')
 $ErrorActionPreference = 'Stop'
 if (!$PSBoundParameters.ContainsKey('LoadSelectStudy') -and $LoadBypassStudy -eq 'both') {
@@ -12,12 +12,13 @@ $vvp = (Get-Command vvp -ErrorAction Stop).Source
 $suffix = switch ($Variant) { 'Address' { 'addr' } 'Operands' { 'sel' } 'Both' { 'addr_sel' } }
 if ($Generate) {
     & (Join-Path $root 'tools/jtag_port/build.ps1') -Harvard -ThreeStage -AluOnlyMemoryBypass -FastFetchEnable `
-        -FastAddress:($Variant -ne 'Operands') -FastOperands:($Variant -ne 'Address') -BranchStudy $BranchStudy -LoadBypassStudy $LoadBypassStudy -LoadSelectStudy $LoadSelectStudy -TimingStudy $TimingStudy -GenerateOnly
+        -FastAddress:($Variant -ne 'Operands') -FastOperands:($Variant -ne 'Address') -BranchStudy $BranchStudy -LoadBypassStudy $LoadBypassStudy -LoadSelectStudy $LoadSelectStudy -TimingStudy $TimingStudy -PcFeedbackStudy $PcFeedbackStudy -GenerateOnly
 }
 if ($BranchStudy -ne 'none') { $suffix += "_study_$BranchStudy" }
 if ($LoadBypassStudy -ne "none") { $suffix += "_load_$LoadBypassStudy" }
 if ($LoadSelectStudy -ne "legacy") { $suffix += "_select_$LoadSelectStudy" }
 if ($TimingStudy -ne "none") { $suffix += "_timing_$TimingStudy" }
+if ($PcFeedbackStudy -ne "none") { $suffix += "_pc_$PcFeedbackStudy" }
 $generated = Join-Path $root "build/jtag_harvard_three_stage_alu_fast_${suffix}_no_uart/generated"
 $out = Join-Path $root "build/test_fast_${suffix}"
 New-Item -ItemType Directory -Force -Path $out | Out-Null
@@ -43,7 +44,13 @@ try {
         & $vvp 'addr.vvp'
         if ($LASTEXITCODE -ne 0) { throw 'Address test failed' }
     }
-    if ($TimingStudy -in @('compare','combo')) {
+    if ($PcFeedbackStudy -in @('flat','combo')) {
+        & $iverilog '-g2012' '-s' 'pc_select_tb' '-o' 'pc.vvp' 'MuraxJtag.v' "$root/tests/harvard/pc_select_tb.v"
+        if ($LASTEXITCODE -ne 0) { throw 'PC selection compilation failed' }
+        & $vvp 'pc.vvp'
+        if ($LASTEXITCODE -ne 0) { throw 'PC selection failed' }
+    }
+    if ($TimingStudy -in @('compare','combo') -or $PcFeedbackStudy -in @('decision','combo')) {
         & $iverilog '-g2012' '-s' 'branch_compare_tb' '-o' 'branch.vvp' 'MuraxJtag.v' "$root/tests/harvard/branch_compare_tb.v"
         if ($LASTEXITCODE -ne 0) { throw 'Branch comparison compilation failed' }
         & $vvp 'branch.vvp'

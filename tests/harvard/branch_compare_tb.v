@@ -33,6 +33,8 @@ module branch_compare_tb;
     force dut.system_cpu.execute_SRC1 = a;
     force dut.system_cpu.execute_SRC2 = b;
     force dut.system_cpu.execute_SRC_LESS_UNSIGNED = unsigned_cmp;
+    force dut.system_cpu.execute_SRC_USE_SUB_LESS = 1'b1;
+    force dut.system_cpu.execute_SRC2_FORCE_ZERO = 1'b0;
     force dut.system_cpu.execute_INSTRUCTION = insn;
     force dut.system_cpu.execute_BRANCH_CTRL = 2'd1;
     check_pair(0,0); check_pair(32'h80000000,32'h7fffffff);

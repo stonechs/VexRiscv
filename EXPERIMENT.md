@@ -85,3 +85,20 @@ BSRAM 均为 10。Fmax 由布线 setup slack 换算。hold 和 ready 的最差�
 复现构建使用现有 targetstatic、LoadBypassStudy both 配置，加 `-TimingStudy hold|ready|compare|combo`。测试使用 `tools/harvard/test_fast_paths.ps1 -Variant Both -BranchStudy targetstatic -LoadBypassStudy both -TimingStudy <mode>`。日志在 build/build_<mode>.log、build/rebuild_<mode>.log、build/test_<mode>.log 和 build/test_final_<mode>.log。
 
 本次单次布局布线结果均未超过基线。保留基线作为当前推荐配置。不同布局种子可能改变排序，尚未做多种子测试。
+
+## 分支决策与取指 PC 反馈实验
+
+基线 69247ac 的默认配置，Load 直连末级。flat 将跳转优先选择与顺序 PC 选择合为一层掩码。decision 将分支 funct3 决策改为相等/大小选择及取反。combo 合并两项。保持三级流水。
+
+| 方案 | Fmax MHz | 27 MHz slack ns | LUT | ALU | Dhrystone 周期 |
+|---|---:|---:|---:|---:|---:|
+| 基线 | 24.712 | -3.429 | 1798 | 372 | 68018 |
+| flat | 24.463 | -3.841 | 1773 | 372 | 68018 |
+| decision | 23.356 | -5.778 | 1766 | 372 | 68018 |
+| combo | 23.766 | -5.040 | 1738 | 372 | 68018 |
+
+各版 FF 1175，BSRAM 10。Fmax 按布线 setup slack 换算。flat 最差路径由 Decode→EX 指令寄存器到指令 RAM 地址。combo 最差路径到取指地址有效寄存器。单次布线未超过基线，flat 节省 25 LUT。
+
+三版 Dhrystone、JTAG、地址向量和主机测试通过。flat/combo 的 10000 组 PC 优先级测试通过，decision/combo 的 40016 组分支比较通过。测试台修正了 Icarus force 位选和减法控制初值。未上板。
+
+复现时在原 targetstatic、LoadBypassStudy both 构建命令后加入 `-PcFeedbackStudy flat|decision|combo`，测试脚本使用相同参数。日志 build/build_<mode>.log、build/test_<mode>.log。保留默认版本，实验分支独立保存。
