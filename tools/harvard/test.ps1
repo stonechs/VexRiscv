@@ -1,4 +1,4 @@
-param([switch]$SkipGenerate, [switch]$FetchModes)
+param([switch]$SkipGenerate, [switch]$FetchModes, [switch]$ThreeStage)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $suite = 'C:/Users/maco/AppData/Local/oss-cad-suite/environment.ps1'
@@ -8,6 +8,9 @@ $vvp = (Get-Command vvp -ErrorAction Stop).Source
 if (!$SkipGenerate) {
     & (Join-Path $root 'tools/jtag_port/build.ps1') -V21 -GenerateOnly
     & (Join-Path $root 'tools/jtag_port/build.ps1') -Harvard -GenerateOnly
+    if ($ThreeStage) {
+        & (Join-Path $root 'tools/jtag_port/build.ps1') -Harvard -ThreeStage -GenerateOnly
+    }
     if ($FetchModes) {
         foreach ($mode in @('injector', 'fork', 'buffer', 'decoupled', 'early')) {
             & (Join-Path $root 'tools/jtag_port/build.ps1') -Harvard -FetchMode $mode -GenerateOnly
@@ -18,6 +21,7 @@ if (!$SkipGenerate) {
 $image = Join-Path $root 'build/dhrystone/run-100/dhrystone.bin'
 $results = @{}
 $variants = @('jtag_v21_final_no_uart', 'jtag_harvard_no_uart')
+if ($ThreeStage) { $variants += 'jtag_harvard_three_stage_no_uart' }
 if ($FetchModes) {
     $variants += @('injector', 'fork', 'buffer', 'decoupled', 'early') | ForEach-Object { "jtag_harvard_${_}_no_uart" }
 }
@@ -50,3 +54,7 @@ $base = $results['jtag_v21_final_no_uart']
 $split = $results['jtag_harvard_no_uart']
 Write-Output "Cycles: shared=$base split=$split"
 Write-Output ("Throughput change at equal clock: {0:F2}%" -f (($base / $split - 1) * 100))
+if ($ThreeStage) {
+    $three = $results['jtag_harvard_three_stage_no_uart']
+    Write-Output ("Three-stage vs two-stage throughput change: {0:F2}%" -f (($split / $three - 1) * 100))
+}

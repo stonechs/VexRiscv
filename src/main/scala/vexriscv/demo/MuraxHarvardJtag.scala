@@ -19,8 +19,9 @@ import scala.collection.mutable.ArrayBuffer
 import scala.collection.Seq
 import spinal.lib.com.jtag.JtagTapInstructionCtrl
 
-case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false) extends Component{
+case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false, threeStage : Boolean = false) extends Component{
   import config._
+  require(!(twoStage && threeStage))
 
   val io = new Bundle {
     //Clocks / reset
@@ -103,7 +104,7 @@ case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false) ex
     val cpu = new VexRiscv(
       config = VexRiscvConfig(
         withMemoryStage = !twoStage,
-        withWriteBackStage = !twoStage,
+        withWriteBackStage = !twoStage && !threeStage,
         plugins = cpuPlugins += new DebugPlugin(debugClockDomain, hardwareBreakpointCount)
       )
     )
@@ -229,11 +230,15 @@ case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false) ex
     )
 
     val mainBusDecoder = new Area {
-      val logic = new MuraxPipelinedMemoryBusDecoder(
-        master = dataMaster,
-        specification = mainBusMapping.toSeq,
-        pipelineMaster = pipelineMainBus
-      )
+      val logic = if (threeStage) {
+        new HarvardMemoryDecoder(dataMaster, mainBusMapping.toSeq)
+      } else {
+        new MuraxPipelinedMemoryBusDecoder(
+          master = dataMaster,
+          specification = mainBusMapping.toSeq,
+          pipelineMaster = pipelineMainBus
+        )
+      }
     }
   }
 

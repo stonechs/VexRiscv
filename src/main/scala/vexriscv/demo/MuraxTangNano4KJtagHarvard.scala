@@ -5,7 +5,7 @@ import vexriscv.plugin._
 
 object MuraxTangNano4KJtagHarvard {
   def main(args: Array[String]): Unit = {
-    require(args.length == 1 || (args.length == 2 && Set("injector", "fork", "buffer", "decoupled", "early").contains(args(1))))
+    require(args.length == 1 || (args.length == 2 && Set("injector", "fork", "buffer", "decoupled", "early", "three").contains(args(1))))
     val mode = if (args.length == 2) args(1) else "default"
     val config = MuraxConfig.default.copy(
       coreFrequency = 27 MHz,
@@ -39,7 +39,7 @@ object MuraxTangNano4KJtagHarvard {
       regFileReadyKind = vexriscv.plugin.SYNC, zeroBoot = false, readInExecute = true
     )
     SpinalConfig(targetDirectory = args(0)).generateVerilog {
-      val soc = MuraxHarvardJtag(config, twoStage = true)
+      val soc = MuraxHarvardJtag(config, twoStage = mode != "three", threeStage = mode == "three")
       soc.setDefinitionName("MuraxJtag")
       soc
     }

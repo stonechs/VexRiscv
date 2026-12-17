@@ -2,7 +2,9 @@
 module harvard_dhrystone_tb;
   reg clk = 0, rst = 1;
   wire [39:0] mailbox;
+  integer wall_cycles = 0;
   always #10 clk = ~clk;
+  always @(posedge clk) if (!rst) wall_cycles = wall_cycles + 1;
   MuraxJtag dut (
     .io_mainClk(clk), .io_asyncReset(rst),
     .io_loaderHold(1'b0), .io_loaderCyc(1'b0), .io_loaderWe(1'b0),
@@ -33,6 +35,8 @@ module harvard_dhrystone_tb;
     wait (mailbox[39:32] != 0);
     if (mailbox[31:30] !== 2'b10)
       $fatal(1, "Dhrystone failed: %h", mailbox);
+    if (mailbox[29:0] == 0 || mailbox[29:0] > wall_cycles)
+      $fatal(1, "Invalid benchmark cycle count: %0d (elapsed %0d)", mailbox[29:0], wall_cycles);
     $display("PASS Dhrystone cycles=%0d", mailbox[29:0]);
 `ifdef HARVARD
     $display("Simultaneous instruction/data RAM requests=%0d", simultaneous);
