@@ -119,3 +119,7 @@ V1.1 交付目录为 [dist/V1.1](../dist/V1.1/README.md)，包含 Gowin 工程�
 ## Load 直连末级
 
 2026-12-17，双限制 Load 配置默认采用末级 MUX。重新布线 Fmax 24.712 MHz，Dhrystone 68018 拍，回归通过。27 MHz 时序未满足，未上板。见 [时序节点分析](load_finalmux_timing.md)。
+
+## 时序控制优化实验
+
+2026-12-17，Loader 解耦、Load 就绪简化、分组比较和组合的 Fmax 分别为 24.454、24.224、24.603、22.847 MHz。均通过回归，未超过 24.712 MHz 基线。详见 [实验记录](../EXPERIMENT.md)。

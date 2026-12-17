@@ -1,4 +1,4 @@
-param([ValidateSet('legacy','finalmux','onehot')][string]$LoadSelectStudy = 'legacy', [ValidateSet('none','branchguard','lwonly','both')][string]$LoadBypassStudy = 'none', [switch]$GenerateOnly, [switch]$V21, [switch]$Harvard, [switch]$ThreeStage, [switch]$NoMemoryBypass, [switch]$AluOnlyMemoryBypass, [switch]$FastFetchEnable, [switch]$FastAddress, [switch]$FastOperands, [ValidateSet('none','jal','target','redirect','static','jalr','targetstatic')][string]$BranchStudy = 'none', [ValidateSet('default','injector','fork','buffer','decoupled','early')][string]$FetchMode = 'default', [switch]$Bypass, [switch]$TwoStage, [switch]$TwoStageBypass, [switch]$TwoStageBarrel, [switch]$TwoStageMulDiv, [switch]$DirectDBus, [switch]$TwoStageBypassDirect, [switch]$MuraxDefault, [switch]$TwoStageNoBypassDirect, [switch]$TwoStageNoInjector, [switch]$TwoStageAsyncInjector, [switch]$TwoStageNoInjectorSync, [switch]$TwoStageNoBypassNoInjectorSync)
+param([ValidateSet('none','hold','ready','compare','combo')][string]$TimingStudy = 'none', [ValidateSet('legacy','finalmux','onehot')][string]$LoadSelectStudy = 'legacy', [ValidateSet('none','branchguard','lwonly','both')][string]$LoadBypassStudy = 'none', [switch]$GenerateOnly, [switch]$V21, [switch]$Harvard, [switch]$ThreeStage, [switch]$NoMemoryBypass, [switch]$AluOnlyMemoryBypass, [switch]$FastFetchEnable, [switch]$FastAddress, [switch]$FastOperands, [ValidateSet('none','jal','target','redirect','static','jalr','targetstatic')][string]$BranchStudy = 'none', [ValidateSet('default','injector','fork','buffer','decoupled','early')][string]$FetchMode = 'default', [switch]$Bypass, [switch]$TwoStage, [switch]$TwoStageBypass, [switch]$TwoStageBarrel, [switch]$TwoStageMulDiv, [switch]$DirectDBus, [switch]$TwoStageBypassDirect, [switch]$MuraxDefault, [switch]$TwoStageNoBypassDirect, [switch]$TwoStageNoInjector, [switch]$TwoStageAsyncInjector, [switch]$TwoStageNoInjectorSync, [switch]$TwoStageNoBypassNoInjectorSync)
 $ErrorActionPreference = 'Stop'
 if (!$PSBoundParameters.ContainsKey('LoadSelectStudy') -and $LoadBypassStudy -eq 'both') {
     $LoadSelectStudy = 'finalmux'
@@ -19,12 +19,14 @@ $entry = if ($Harvard) { 'MuraxTangNano4KJtagHarvard' } elseif ($V21) { 'MuraxTa
 if ($FastFetchEnable) { $variant += '_fast' }
 if ($FastAddress) { $variant += '_addr' }
 if ($FastOperands) { $variant += '_sel' }
+$env:VEX_TIMING_STUDY = $TimingStudy
 $env:VEX_LOAD_SELECT_STUDY = $LoadSelectStudy
 $env:VEX_LOAD_BYPASS_STUDY = $LoadBypassStudy
 $env:VEX_BRANCH_STUDY = $BranchStudy
 if ($BranchStudy -ne 'none') { $variant += "_study_$BranchStudy" }
 if ($LoadBypassStudy -ne "none") { $variant += "_load_$LoadBypassStudy" }
 if ($LoadSelectStudy -ne "legacy") { $variant += "_select_$LoadSelectStudy" }
+if ($TimingStudy -ne "none") { $variant += "_timing_$TimingStudy" }
 $out = Join-Path $root "build/${variant}_no_uart"
 $generated = Join-Path $out 'generated'
 $javaHome = 'C:/Program Files/Eclipse Adoptium/jdk-17.0.21.10002-hotspot'
@@ -91,6 +93,11 @@ $project = @'
 </FileList></Project>
 '@
 $tcl = "open_project murax_jtag.gprj`nset_option -verilog_std sysv2017`nset_option -top_module murax_tangnano4k_jtag`nset_option -use_jtag_as_gpio 0`nset_option -bit_security 0`nrun all`nexit`n"
+if ($TimingStudy -in @('hold','combo')) {
+    & python -B (Join-Path $root 'tools/harvard/prepare_loader_grant.py') $root $out
+    if ($LASTEXITCODE -ne 0) { throw 'Loader wrapper preparation failed' }
+    $project = $project.Replace('../../src/jtag/murax_tangnano4k_jtag.v', 'murax_tangnano4k_jtag.v')
+}
 [IO.File]::WriteAllText((Join-Path $out 'murax_jtag.gprj'), $project, [Text.UTF8Encoding]::new($false))
 [IO.File]::WriteAllText((Join-Path $out 'run.tcl'), $tcl, [Text.UTF8Encoding]::new($false))
 if ($GenerateOnly) { exit 0 }

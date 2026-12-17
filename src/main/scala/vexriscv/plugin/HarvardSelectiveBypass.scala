@@ -39,6 +39,10 @@ class HarvardSelectiveBypass extends HazardSimplePlugin(
         require(Set("lwonly", "both").contains(sys.env.getOrElse("VEX_LOAD_BYPASS_STUDY", "none")))
       }
       val dbus = pipeline.plugins.collectFirst { case p: DBusSimplePlugin => p }.get
+      val simpleReady = Set("ready", "combo").contains(sys.env.getOrElse("VEX_TIMING_STUDY", "none"))
+      def loadCanForward: Bool = if (simpleReady) {
+        memory.arbitration.isValid && dbus.dBus.rsp.ready && !memory.arbitration.isFlushed
+      } else memory.arbitration.isFiring
 
       def trackHazardWithStage(stage: Stage, bypassable: Boolean, runtimeBypassable: Stageable[Bool]): Unit = {
         val baseBypassable = if (runtimeBypassable != null) stage.input(runtimeBypassable) else True
@@ -56,7 +60,7 @@ class HarvardSelectiveBypass extends HazardSimplePlugin(
           insn(14 downto 12) === B(2, 3 bits) else True
         val consumerAllowed = if (study == "branchguard" || study == "both") !branchConsumer else True
         val fastLoad = if (memoryAlu) {
-          insn(6 downto 0) === B(0x03, 7 bits) && stage.arbitration.isFiring && loadTypeAllowed && consumerAllowed
+          insn(6 downto 0) === B(0x03, 7 bits) && loadCanForward && loadTypeAllowed && consumerAllowed
         } else False
         val normalBypassable = if (memoryAlu) baseBypassable && simpleAlu else baseBypassable
         val runtimeBypassableValue = normalBypassable || fastLoad
@@ -138,7 +142,7 @@ class HarvardSelectiveBypass extends HazardSimplePlugin(
         val consumer = readStage.input(INSTRUCTION)(6 downto 0)
         val branch = consumer === B(0x63, 7 bits) || consumer === B(0x67, 7 bits)
         val loadReady = m(6 downto 0) === B(0x03, 7 bits) && m(14 downto 12) === B(2, 3 bits) &&
-          memory.arbitration.isFiring && (if (study == "both") !branch else True)
+          loadCanForward && (if (study == "both") !branch else True)
         val memValid = memory.arbitration.isValid && memory.input(REGFILE_WRITE_VALID)
         val aluReady = alu && memory.input(BYPASSABLE_MEMORY_STAGE)
         val loadData = memory.output(dbus.MEMORY_READ_DATA)

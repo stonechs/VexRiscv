@@ -31,7 +31,17 @@ class TargetStaticBranchPlugin extends BranchPlugin(earlyBranch = true, catchAdd
     execute plug new Area {
       import execute._
 
-      val less = input(SRC_LESS)
+      val groupedCompare = Set("compare", "combo").contains(sys.env.getOrElse("VEX_TIMING_STUDY", "none"))
+      val less = if (groupedCompare) {
+        val a = input(SRC1).asUInt
+        val b = input(SRC2).asUInt
+        def eq8(hi: Int, lo: Int): Bool = a(hi downto lo) === b(hi downto lo)
+        def lt8(hi: Int, lo: Int): Bool = a(hi downto lo) < b(hi downto lo)
+        val hi = lt8(31, 24) || (eq8(31, 24) && lt8(23, 16))
+        val lo = lt8(15, 8) || (eq8(15, 8) && lt8(7, 0))
+        val unsignedLess = hi || (eq8(31, 16) && lo)
+        Mux(a(31) =/= b(31), Mux(input(SRC_LESS_UNSIGNED), b(31), a(31)), unsignedLess)
+      } else input(SRC_LESS)
       val eq = input(SRC1) === input(SRC2)
 
       insert(BRANCH_COND_RESULT) := input(BRANCH_CTRL).mux(

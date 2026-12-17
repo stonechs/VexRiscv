@@ -65,3 +65,23 @@ ALU 372，BSRAM 10。Fmax 按 Gowin setup slack 换算。末级 MUX 最差路径
 ## 采用 Load 直连末级
 
 当前 `-LoadBypassStudy both` 默认选择 `finalmux`，显式指定 `legacy` 或 `onehot` 可复现实验。重新构建和布线得到 Fmax 24.712 MHz，Dhrystone 68018 拍，回归通过。27 MHz 约束未满足，未上板。节点分析见 [时序报告](docs/load_finalmux_timing.md)。
+
+## Loader、Load 就绪与分组比较实验
+
+基线 28847d8，采用 Load 直连末级 MUX。保持原有三级流水。hold 方案等待 SoC 复位传播后授予 Loader RAM 所有权，CPU 侧握手去除 loaderHold 门控。ready 方案以有效响应和未冲刷状态判断旁路数据可用。compare 方案将分支大小比较拆为四组 8 位并行比较并分层合并。combo 使用三项。
+
+| 配置 | Fmax MHz | 27 MHz slack ns | LUT | ALU | FF | Dhrystone 周期 |
+|---|---:|---:|---:|---:|---:|---:|
+| 基线 | 24.712 | -3.429 | 1798 | 372 | 1175 | 68018 |
+| hold | 24.454 | -3.856 | 1815 | 372 | 1179 | 68018 |
+| ready | 24.224 | -4.244 | 1786 | 372 | 1175 | 68018 |
+| compare | 24.603 | -3.608 | 1828 | 410 | 1175 | 68018 |
+| combo | 22.847 | -6.733 | 1838 | 410 | 1179 | 68018 |
+
+BSRAM 均为 10。Fmax 由布线 setup slack 换算。hold 和 ready 的最差路径转为 EX→MEM 指令寄存器到取指 BSRAM；compare 从 Decode→EX 指令寄存器到取指 BSRAM。combo 布线最差。
+
+四版 Dhrystone、JTAG、地址向量和主机测试通过。compare/combo 的 40016 组有符号和无符号分支比较通过，hold/combo 的板级包装仿真验证了复位、RAM 授权、写入与释放顺序。未上板。hold/combo 依赖该板级复位与授权协议，独立使用 SoC 时需保持相同约定。
+
+复现构建使用现有 targetstatic、LoadBypassStudy both 配置，加 `-TimingStudy hold|ready|compare|combo`。测试使用 `tools/harvard/test_fast_paths.ps1 -Variant Both -BranchStudy targetstatic -LoadBypassStudy both -TimingStudy <mode>`。日志在 build/build_<mode>.log、build/rebuild_<mode>.log、build/test_<mode>.log 和 build/test_final_<mode>.log。
+
+本次单次布局布线结果均未超过基线。保留基线作为当前推荐配置。不同布局种子可能改变排序，尚未做多种子测试。

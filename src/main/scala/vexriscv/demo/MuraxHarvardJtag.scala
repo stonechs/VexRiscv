@@ -155,7 +155,8 @@ case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false, th
       iBus.cmd.pc < U(0x80000000l + onChipRamSize, 32 bits) && iBus.cmd.pc(1 downto 0) === 0
     val loaderAddressValid = io.loaderAdr < U(onChipRamSize, 32 bits) &&
       io.loaderAdr(1 downto 0) === 0
-    iBus.cmd.ready := !io.loaderHold && instructionRam.io.bus.cmd.ready
+    val isolateLoader = Set("hold", "combo").contains(sys.env.getOrElse("VEX_TIMING_STUDY", "none"))
+    iBus.cmd.ready := (if (isolateLoader) instructionRam.io.bus.cmd.ready else !io.loaderHold && instructionRam.io.bus.cmd.ready)
     // Invalid fetches still return zero through instructionRspAddressValid.
     // Reading the RAM unconditionally removes the range check from its enable path.
     val fetchRamEnable = if (fastFetchEnable) iBus.cmd.fire else iBus.cmd.fire && instructionAddressValid
@@ -178,8 +179,8 @@ case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false, th
     ram.io.bus.cmd.data := Mux(io.loaderHold, io.loaderDat, cpuRamBus.cmd.data)
     ram.io.bus.cmd.mask := Mux(io.loaderHold, io.loaderSel, cpuRamBus.cmd.mask)
     ram.io.bus.cmd.write := Mux(io.loaderHold, io.loaderWe, cpuRamBus.cmd.write)
-    cpuRamBus.cmd.ready := !io.loaderHold && ram.io.bus.cmd.ready
-    cpuRamBus.rsp.valid := !io.loaderHold && ram.io.bus.rsp.valid
+    cpuRamBus.cmd.ready := (if (isolateLoader) ram.io.bus.cmd.ready else !io.loaderHold && ram.io.bus.cmd.ready)
+    cpuRamBus.rsp.valid := (if (isolateLoader) ram.io.bus.rsp.valid else !io.loaderHold && ram.io.bus.rsp.valid)
     cpuRamBus.rsp.data := ram.io.bus.rsp.data
     io.loaderRdt := ram.io.bus.rsp.data
 

@@ -1,4 +1,4 @@
-param([ValidateSet('legacy','finalmux','onehot')][string]$LoadSelectStudy = 'legacy', [ValidateSet('none','branchguard','lwonly','both')][string]$LoadBypassStudy = 'none', [ValidateSet('Address','Operands','Both')][string]$Variant = 'Both', [switch]$Generate,
+param([ValidateSet('none','hold','ready','compare','combo')][string]$TimingStudy = 'none', [ValidateSet('legacy','finalmux','onehot')][string]$LoadSelectStudy = 'legacy', [ValidateSet('none','branchguard','lwonly','both')][string]$LoadBypassStudy = 'none', [ValidateSet('Address','Operands','Both')][string]$Variant = 'Both', [switch]$Generate,
       [ValidateSet('none','jal','target','redirect','static','jalr','targetstatic')][string]$BranchStudy = 'none')
 $ErrorActionPreference = 'Stop'
 if (!$PSBoundParameters.ContainsKey('LoadSelectStudy') -and $LoadBypassStudy -eq 'both') {
@@ -12,11 +12,12 @@ $vvp = (Get-Command vvp -ErrorAction Stop).Source
 $suffix = switch ($Variant) { 'Address' { 'addr' } 'Operands' { 'sel' } 'Both' { 'addr_sel' } }
 if ($Generate) {
     & (Join-Path $root 'tools/jtag_port/build.ps1') -Harvard -ThreeStage -AluOnlyMemoryBypass -FastFetchEnable `
-        -FastAddress:($Variant -ne 'Operands') -FastOperands:($Variant -ne 'Address') -BranchStudy $BranchStudy -LoadBypassStudy $LoadBypassStudy -LoadSelectStudy $LoadSelectStudy -GenerateOnly
+        -FastAddress:($Variant -ne 'Operands') -FastOperands:($Variant -ne 'Address') -BranchStudy $BranchStudy -LoadBypassStudy $LoadBypassStudy -LoadSelectStudy $LoadSelectStudy -TimingStudy $TimingStudy -GenerateOnly
 }
 if ($BranchStudy -ne 'none') { $suffix += "_study_$BranchStudy" }
 if ($LoadBypassStudy -ne "none") { $suffix += "_load_$LoadBypassStudy" }
 if ($LoadSelectStudy -ne "legacy") { $suffix += "_select_$LoadSelectStudy" }
+if ($TimingStudy -ne "none") { $suffix += "_timing_$TimingStudy" }
 $generated = Join-Path $root "build/jtag_harvard_three_stage_alu_fast_${suffix}_no_uart/generated"
 $out = Join-Path $root "build/test_fast_${suffix}"
 New-Item -ItemType Directory -Force -Path $out | Out-Null
@@ -41,6 +42,20 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Address test compilation failed' }
         & $vvp 'addr.vvp'
         if ($LASTEXITCODE -ne 0) { throw 'Address test failed' }
+    }
+    if ($TimingStudy -in @('compare','combo')) {
+        & $iverilog '-g2012' '-s' 'branch_compare_tb' '-o' 'branch.vvp' 'MuraxJtag.v' "$root/tests/harvard/branch_compare_tb.v"
+        if ($LASTEXITCODE -ne 0) { throw 'Branch comparison compilation failed' }
+        & $vvp 'branch.vvp'
+        if ($LASTEXITCODE -ne 0) { throw 'Branch comparison failed' }
+    }
+    if ($TimingStudy -in @('hold','combo')) {
+        $wrapper = Join-Path (Split-Path $generated -Parent) 'murax_tangnano4k_jtag.v'
+        & $iverilog '-g2012' '-s' 'loader_grant_tb' '-o' 'grant.vvp' 'MuraxJtag.v' $wrapper `
+            "$root/src/jtag/jtag_user1_word_loader_sync_ip.v" "$root/src/jtag/jtag_user1_word_loader_ram.v" "$root/tests/harvard/loader_grant_tb.v"
+        if ($LASTEXITCODE -ne 0) { throw 'Loader grant compilation failed' }
+        & $vvp 'grant.vvp'
+        if ($LASTEXITCODE -ne 0) { throw 'Loader grant failed' }
     }
     $env:PYTHONDONTWRITEBYTECODE = '1'
     & python "$root/tests/jtag/test_host.py"
