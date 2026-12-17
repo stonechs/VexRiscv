@@ -143,3 +143,7 @@ V1.1 交付目录为 [dist/V1.1](../dist/V1.1/README.md)，包含 Gowin 工程�
 ## JALR 优化分析
 
 2026-12-17，链接松弛将 Dhrystone 周期由 65518 降至 61718，RTL 仿真通过。4 项返回地址栈在退休序列模拟中命中 1700 次返回，尚未实现 RTL。见 [分析](dhrystone_jalr_optimization.md)。
+
+## RAS 深度实验
+
+2026-12-17，1/2 项 RAS 布线 Fmax 分别为 25.307/23.186 MHz，基线 26.145 MHz。回归及错误预测恢复通过，未上板。见 [分析](ras_depth_study.md)。

@@ -1,4 +1,4 @@
-param([ValidateSet('none','mask','split','retime')][string]$FetchValidStudy = 'none', [ValidateSet('none','flat','decision','combo')][string]$PcFeedbackStudy = 'none', [ValidateSet('none','hold','ready','compare','combo')][string]$TimingStudy = 'none', [ValidateSet('legacy','finalmux','onehot')][string]$LoadSelectStudy = 'legacy', [ValidateSet('none','branchguard','lwonly','both')][string]$LoadBypassStudy = 'none', [switch]$GenerateOnly, [switch]$V21, [switch]$Harvard, [switch]$ThreeStage, [switch]$NoMemoryBypass, [switch]$AluOnlyMemoryBypass, [switch]$FastFetchEnable, [switch]$FastAddress, [switch]$FastOperands, [ValidateSet('none','jal','target','redirect','static','jalr','targetstatic')][string]$BranchStudy = 'none', [ValidateSet('default','injector','fork','buffer','decoupled','early')][string]$FetchMode = 'default', [switch]$Bypass, [switch]$TwoStage, [switch]$TwoStageBypass, [switch]$TwoStageBarrel, [switch]$TwoStageMulDiv, [switch]$DirectDBus, [switch]$TwoStageBypassDirect, [switch]$MuraxDefault, [switch]$TwoStageNoBypassDirect, [switch]$TwoStageNoInjector, [switch]$TwoStageAsyncInjector, [switch]$TwoStageNoInjectorSync, [switch]$TwoStageNoBypassNoInjectorSync)
+param([ValidateSet('0','1','2')][string]$RasDepth = '0', [ValidateSet('none','mask','split','retime')][string]$FetchValidStudy = 'none', [ValidateSet('none','flat','decision','combo')][string]$PcFeedbackStudy = 'none', [ValidateSet('none','hold','ready','compare','combo')][string]$TimingStudy = 'none', [ValidateSet('legacy','finalmux','onehot')][string]$LoadSelectStudy = 'legacy', [ValidateSet('none','branchguard','lwonly','both')][string]$LoadBypassStudy = 'none', [switch]$GenerateOnly, [switch]$V21, [switch]$Harvard, [switch]$ThreeStage, [switch]$NoMemoryBypass, [switch]$AluOnlyMemoryBypass, [switch]$FastFetchEnable, [switch]$FastAddress, [switch]$FastOperands, [ValidateSet('none','jal','target','redirect','static','jalr','targetstatic')][string]$BranchStudy = 'none', [ValidateSet('default','injector','fork','buffer','decoupled','early')][string]$FetchMode = 'default', [switch]$Bypass, [switch]$TwoStage, [switch]$TwoStageBypass, [switch]$TwoStageBarrel, [switch]$TwoStageMulDiv, [switch]$DirectDBus, [switch]$TwoStageBypassDirect, [switch]$MuraxDefault, [switch]$TwoStageNoBypassDirect, [switch]$TwoStageNoInjector, [switch]$TwoStageAsyncInjector, [switch]$TwoStageNoInjectorSync, [switch]$TwoStageNoBypassNoInjectorSync)
 $ErrorActionPreference = 'Stop'
 if (!$PSBoundParameters.ContainsKey('LoadSelectStudy') -and $LoadBypassStudy -eq 'both') {
     $LoadSelectStudy = 'finalmux'
@@ -7,6 +7,9 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $upstream = Join-Path (Split-Path $root -Parent) 'upstream'
 if (!(Test-Path -LiteralPath $upstream)) { $upstream = 'D:/2026work/Vex/upstream' }
 if (@(@($Harvard, $V21, $Bypass, $TwoStage, $TwoStageBypass, $TwoStageBarrel, $TwoStageMulDiv, $DirectDBus, $TwoStageBypassDirect, $MuraxDefault, $TwoStageNoBypassDirect, $TwoStageNoInjector, $TwoStageAsyncInjector, $TwoStageNoInjectorSync, $TwoStageNoBypassNoInjectorSync) | Where-Object { $_ }).Count -gt 1) { throw 'Choose one variant' }
+if ($RasDepth -ne '0' -and (!$Harvard -or !$ThreeStage -or !$FastAddress -or !$FastOperands -or $BranchStudy -ne 'targetstatic')) {
+    throw 'RAS requires Harvard, ThreeStage, FastAddress, FastOperands and targetstatic'
+}
 if ($FastOperands -and (!$ThreeStage -or !$AluOnlyMemoryBypass -or !$FastFetchEnable)) { throw 'FastOperands requires -ThreeStage -AluOnlyMemoryBypass -FastFetchEnable' }
 if ($FastAddress -and (!$ThreeStage -or !$AluOnlyMemoryBypass -or !$FastFetchEnable)) { throw 'FastAddress requires -ThreeStage -AluOnlyMemoryBypass -FastFetchEnable' }
 if ($FastFetchEnable -and (!$ThreeStage -or $NoMemoryBypass)) { throw 'FastFetchEnable requires -ThreeStage without -NoMemoryBypass' }
@@ -19,6 +22,7 @@ $entry = if ($Harvard) { 'MuraxTangNano4KJtagHarvard' } elseif ($V21) { 'MuraxTa
 if ($FastFetchEnable) { $variant += '_fast' }
 if ($FastAddress) { $variant += '_addr' }
 if ($FastOperands) { $variant += '_sel' }
+$env:VEX_RAS_DEPTH = $RasDepth
 $env:VEX_FETCH_VALID_STUDY = $FetchValidStudy
 $env:VEX_PC_FEEDBACK_STUDY = $PcFeedbackStudy
 $env:VEX_TIMING_STUDY = $TimingStudy
@@ -31,6 +35,7 @@ if ($LoadSelectStudy -ne "legacy") { $variant += "_select_$LoadSelectStudy" }
 if ($TimingStudy -ne "none") { $variant += "_timing_$TimingStudy" }
 if ($PcFeedbackStudy -ne "none") { $variant += "_pc_$PcFeedbackStudy" }
 if ($FetchValidStudy -ne "none") { $variant += "_valid_$FetchValidStudy" }
+if ($RasDepth -ne "0") { $variant += "_ras_$RasDepth" }
 $out = Join-Path $root "build/${variant}_no_uart"
 $generated = Join-Path $out 'generated'
 $javaHome = 'C:/Program Files/Eclipse Adoptium/jdk-17.0.21.10002-hotspot'
@@ -57,6 +62,8 @@ if ($FastAddress -or $FastOperands) {
     if ($LASTEXITCODE -ne 0) { throw 'Fetch experiment patch failed' }
     & python -B (Join-Path $root 'tools/harvard/patch_raw_regfile.py') $stage $LoadSelectStudy
     if ($LASTEXITCODE -ne 0) { throw 'Register file patch failed' }
+    & python -B (Join-Path $root 'tools/harvard/patch_ras_fetch.py') $stage $RasDepth
+    if ($LASTEXITCODE -ne 0) { throw 'RAS experiment patch failed' }
     $upstream = $stage
 }
 $gowin = 'C:/Gowin/Gowin_V1.9.11.03_Education_x64/IDE/bin/gw_sh.exe'

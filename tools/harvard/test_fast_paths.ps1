@@ -1,4 +1,4 @@
-param([ValidateSet('none','mask','split','retime')][string]$FetchValidStudy = 'none', [ValidateSet('none','flat','decision','combo')][string]$PcFeedbackStudy = 'none', [ValidateSet('none','hold','ready','compare','combo')][string]$TimingStudy = 'none', [ValidateSet('legacy','finalmux','onehot')][string]$LoadSelectStudy = 'legacy', [ValidateSet('none','branchguard','lwonly','both')][string]$LoadBypassStudy = 'none', [ValidateSet('Address','Operands','Both')][string]$Variant = 'Both', [switch]$Generate,
+param([ValidateSet('0','1','2')][string]$RasDepth = '0', [ValidateSet('none','mask','split','retime')][string]$FetchValidStudy = 'none', [ValidateSet('none','flat','decision','combo')][string]$PcFeedbackStudy = 'none', [ValidateSet('none','hold','ready','compare','combo')][string]$TimingStudy = 'none', [ValidateSet('legacy','finalmux','onehot')][string]$LoadSelectStudy = 'legacy', [ValidateSet('none','branchguard','lwonly','both')][string]$LoadBypassStudy = 'none', [ValidateSet('Address','Operands','Both')][string]$Variant = 'Both', [switch]$Generate,
       [ValidateSet('none','jal','target','redirect','static','jalr','targetstatic')][string]$BranchStudy = 'none')
 $ErrorActionPreference = 'Stop'
 if (!$PSBoundParameters.ContainsKey('LoadSelectStudy') -and $LoadBypassStudy -eq 'both') {
@@ -12,7 +12,7 @@ $vvp = (Get-Command vvp -ErrorAction Stop).Source
 $suffix = switch ($Variant) { 'Address' { 'addr' } 'Operands' { 'sel' } 'Both' { 'addr_sel' } }
 if ($Generate) {
     & (Join-Path $root 'tools/jtag_port/build.ps1') -Harvard -ThreeStage -AluOnlyMemoryBypass -FastFetchEnable `
-        -FastAddress:($Variant -ne 'Operands') -FastOperands:($Variant -ne 'Address') -BranchStudy $BranchStudy -LoadBypassStudy $LoadBypassStudy -LoadSelectStudy $LoadSelectStudy -TimingStudy $TimingStudy -PcFeedbackStudy $PcFeedbackStudy -FetchValidStudy $FetchValidStudy -GenerateOnly
+        -FastAddress:($Variant -ne 'Operands') -FastOperands:($Variant -ne 'Address') -BranchStudy $BranchStudy -LoadBypassStudy $LoadBypassStudy -LoadSelectStudy $LoadSelectStudy -TimingStudy $TimingStudy -PcFeedbackStudy $PcFeedbackStudy -FetchValidStudy $FetchValidStudy -RasDepth $RasDepth -GenerateOnly
 }
 if ($BranchStudy -ne 'none') { $suffix += "_study_$BranchStudy" }
 if ($LoadBypassStudy -ne "none") { $suffix += "_load_$LoadBypassStudy" }
@@ -20,6 +20,7 @@ if ($LoadSelectStudy -ne "legacy") { $suffix += "_select_$LoadSelectStudy" }
 if ($TimingStudy -ne "none") { $suffix += "_timing_$TimingStudy" }
 if ($PcFeedbackStudy -ne "none") { $suffix += "_pc_$PcFeedbackStudy" }
 if ($FetchValidStudy -ne "none") { $suffix += "_valid_$FetchValidStudy" }
+if ($RasDepth -ne "0") { $suffix += "_ras_$RasDepth" }
 $generated = Join-Path $root "build/jtag_harvard_three_stage_alu_fast_${suffix}_no_uart/generated"
 $out = Join-Path $root "build/test_fast_${suffix}"
 New-Item -ItemType Directory -Force -Path $out | Out-Null
@@ -44,6 +45,12 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Address test compilation failed' }
         & $vvp 'addr.vvp'
         if ($LASTEXITCODE -ne 0) { throw 'Address test failed' }
+    }
+    if ($RasDepth -ne '0') {
+        & $iverilog '-g2012' '-s' 'harvard_dhrystone_tb' '-DHARVARD' '-o' 'ras_recovery.vvp' 'MuraxJtag.v' "$root/tests/harvard/ras_recovery_tb.v"
+        if ($LASTEXITCODE -ne 0) { throw 'RAS recovery compilation failed' }
+        & $vvp 'ras_recovery.vvp'
+        if ($LASTEXITCODE -ne 0) { throw 'RAS recovery failed' }
     }
     if ($FetchValidStudy -ne 'none') {
         & $iverilog '-g2012' '-s' 'fetch_valid_tb' '-o' 'fetch_valid.vvp' 'MuraxJtag.v' "$root/tests/harvard/fetch_valid_tb.v"

@@ -5,6 +5,12 @@ import vexriscv.Riscv._
 import spinal.core._
 import spinal.lib._
 
+// Prediction is carried with the instruction so EX can verify the target.
+object HarvardRasPrediction {
+  object VALID extends Stageable(Bool)
+  object TARGET extends Stageable(UInt(32 bits))
+}
+
 class TargetStaticBranchPlugin extends BranchPlugin(earlyBranch = true, catchAddressMisaligned = false) {
   override def buildDecodePrediction(pipeline: VexRiscv): Unit = {
     object PREDICTION_HAD_BRANCHED extends Stageable(Bool)
@@ -67,13 +73,18 @@ class TargetStaticBranchPlugin extends BranchPlugin(earlyBranch = true, catchAdd
         default             ->  imm.b_sext(1)
       ))
 
-      insert(BRANCH_DO) := input(PREDICTION_HAD_BRANCHED) =/= input(BRANCH_COND_RESULT) || missAlignedTarget
-
       //Calculation of the branch target / correction
       val branchAdder = Mux(input(BRANCH_CTRL) === BranchCtrlEnum.JALR,
         input(RS1).asUInt + imm.i_sext.asUInt,
         Mux(input(PREDICTION_HAD_BRANCHED), input(PC_FALLTHROUGH), input(PC_REL_TARGET)))
-      insert(BRANCH_CALC) := branchAdder(31 downto 1) @@ U"0"
+      val target = branchAdder(31 downto 1) @@ U"0"
+      insert(BRANCH_CALC) := target
+      val rasMismatch = if (sys.env.getOrElse("VEX_RAS_DEPTH", "0").toInt > 0) {
+        input(BRANCH_CTRL) === BranchCtrlEnum.JALR &&
+          input(HarvardRasPrediction.VALID) && target =/= input(HarvardRasPrediction.TARGET)
+      } else False
+      insert(BRANCH_DO) := (input(PREDICTION_HAD_BRANCHED) =/= input(BRANCH_COND_RESULT)) ||
+        missAlignedTarget || rasMismatch
     }
 
 
