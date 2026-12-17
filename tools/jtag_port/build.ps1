@@ -37,6 +37,9 @@ if ($FastAddress -or $FastOperands) {
         }
         Copy-Item -LiteralPath (Join-Path $upstream 'src/main') -Destination (Join-Path $stage 'src') -Recurse
     }
+    $fetchStudy = if ($BranchStudy -eq 'targetstatic') { 'opt3' } else { 'none' }
+    & python -B (Join-Path $root 'tools/harvard/patch_branch_fetch.py') $stage $fetchStudy
+    if ($LASTEXITCODE -ne 0) { throw 'Fetch experiment patch failed' }
     $upstream = $stage
 }
 $gowin = 'C:/Gowin/Gowin_V1.9.11.03_Education_x64/IDE/bin/gw_sh.exe'

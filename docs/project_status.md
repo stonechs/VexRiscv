@@ -99,3 +99,7 @@ V1.1 交付目录为 [dist/V1.1](../dist/V1.1/README.md)，包含 Gowin 工程�
 ## 目标预计算与静态预测组合
 
 2026-12-17，组合版 Fmax 约 25.00 MHz，Dhrystone 68,318 拍。见 [分析](target_static.md)。
+
+## 取指 PC 独热选择合入
+
+2026-12-17，目标预计算加静态预测版合入 PC 独热选择。布线 Fmax 27.020 MHz，LUT 1690，FF 1175。Dhrystone 68318 拍，回归通过，未上板。见 [分析](target_static.md)。
