@@ -121,3 +121,16 @@ Fmax 取 Gowin 布线报告，基线沿用前次记录的舍入值。retime 比�
 各版 Dhrystone、JTAG、32768 组地址生成、10007 组取指有效性和主机测试通过。PC combo 另通过 10000 组 PC 优先级与 40016 组分支比较测试。未上板。retime 仅在 RAM 区域大小为满足约束的二次幂时启用，默认配置保持原样。27 MHz 仅有 0.023 ns 正裕量，单次布线结果不足以确认稳定裕量。
 
 构建沿用 -Harvard -ThreeStage -AluOnlyMemoryBypass -FastFetchEnable -FastAddress -FastOperands -BranchStudy targetstatic -LoadBypassStudy both，增加 -FetchValidStudy mask|split|retime。组合另加 -PcFeedbackStudy combo。测试使用 tools/harvard/test_fast_paths.ps1 -BranchStudy targetstatic -LoadBypassStudy both -FetchValidStudy <mode>，组合另加 -PcFeedbackStudy combo。日志见 build/build_<mode>.log 和 build/test_<mode>.log，组合日志名为 split_combo、retime_combo。
+
+## 地址比较后移与全 Load 旁路
+
+基线 2ec6af2 的 retime，恢复所有 Load 的 MEM→EX 旁路并取消分支/JALR 消费端限制。使用 legacy 旁路选择，保持三级流水和取指响应拍数。
+
+| 配置 | 布线 Fmax MHz | 27 MHz setup slack ns | LUT | ALU | FF | BSRAM | 周期 | DMIPS/MHz | 按 Fmax 估算 DMIPS |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 仅 LW，分支/JALR 等待 | 27.016 | +0.023 | 1784 | 372 | 1193 | 10 | 68018 | 0.8368 | 22.61 |
+| 全 Load 旁路 | 26.145 | -1.211 | 1872 | 372 | 1193 | 10 | 65518 | 0.8687 | 22.71 |
+
+全旁路周期减少 3.68%，Fmax 降低 3.22%，估算吞吐量提高约 0.47%。全旁路最差路径从数据 RAM DO[7] 经 RS1 选择、加法和取指 PC 到地址高位寄存器。27 MHz 未满足时序。单次布线差异不足以确认稳定收益，未上板。
+
+构建使用 `tools/jtag_port/build.ps1 -Harvard -ThreeStage -AluOnlyMemoryBypass -FastFetchEnable -FastAddress -FastOperands -BranchStudy targetstatic -LoadBypassStudy none -LoadSelectStudy legacy -FetchValidStudy retime`。测试使用 `tools/harvard/test_fast_paths.ps1 -BranchStudy targetstatic -LoadBypassStudy none -LoadSelectStudy legacy -FetchValidStudy retime`。Dhrystone、JTAG、32768 地址、10007 取指有效性和主机测试通过。日志见 build/build_retime_full.log、build/test_retime_full.log。

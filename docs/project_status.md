@@ -131,3 +131,7 @@ V1.1 交付目录为 [dist/V1.1](../dist/V1.1/README.md)，包含 Gowin 工程�
 ## 取指地址有效性实验
 
 2026-12-17，基线 49ee6d4。比较 mask、split、retime 及分支反馈组合。retime 单次布线达到 27.016 MHz，1193 FF，Dhrystone 68018 拍。五版回归通过，未上板，时序裕量仅 0.023 ns。默认配置保持不变。见 [实验记录](../EXPERIMENT.md)。
+
+## 地址比较后移与全 Load 旁路
+
+2026-12-17，恢复全 Load 旁路后 Dhrystone 65518 拍，布线 Fmax 26.145 MHz，回归通过。27 MHz 未满足，未上板。详见 [实验记录](../EXPERIMENT.md)。
