@@ -44,8 +44,14 @@ $out = Join-Path $root "build/test_fast_${suffix}"
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 Copy-Item -LiteralPath (Join-Path $generated 'MuraxJtag.v') -Destination $out -Force
 Get-ChildItem -LiteralPath $generated -Filter '*.bin' -File | Copy-Item -Destination $out -Force
-& (Join-Path $root 'tests/dhrystone/build.ps1') -Iterations 100
-& python -B (Join-Path $root 'tools/harvard/prepare_lanes.py') (Join-Path $root 'build/dhrystone/run-100/dhrystone.bin') $out
+if ($Optimized) {
+    & (Join-Path $root 'tests/dhrystone/build.ps1') -Iterations 100 -V22
+    $dhrystone = 'build/dhrystone/relax/o3/noinline/word/run-100/dhrystone.bin'
+} else {
+    & (Join-Path $root 'tests/dhrystone/build.ps1') -Iterations 100
+    $dhrystone = 'build/dhrystone/run-100/dhrystone.bin'
+}
+& python -B (Join-Path $root 'tools/harvard/prepare_lanes.py') (Join-Path $root $dhrystone) $out
 if ($LASTEXITCODE -ne 0) { throw 'Lane preparation failed' }
 Push-Location $out
 try {

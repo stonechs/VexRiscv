@@ -1,6 +1,7 @@
-param([int]$Iterations = 50000, [switch]$Rv32im, [switch]$Relax, [switch]$O3, [switch]$NoInline, [Alias('V22')][switch]$Optimized, [switch]$AllowInline)
+param([int]$Iterations = 50000, [switch]$Rv32im, [switch]$Relax, [switch]$O3, [switch]$NoInline, [Alias('V22')][switch]$Optimized, [switch]$AllowInline, [switch]$ByteStrings)
 $ErrorActionPreference = 'Stop'
 if ($AllowInline -and !$Optimized) { throw 'AllowInline requires Optimized' }
+if ($ByteStrings -and !$Optimized) { throw 'ByteStrings requires Optimized' }
 if ($Optimized) {
     if ($Rv32im -or $Relax -or $O3 -or $NoInline) { throw 'Optimized cannot be combined with compiler options' }
     $Relax = $O3 = $true
@@ -16,6 +17,8 @@ foreach ($tool in @($gcc, $objcopy, $size)) {
     if (!(Test-Path -LiteralPath $tool)) { throw "Missing $tool" }
 }
 $variant = if ($Rv32im) { "rv32im/run-$Iterations" } else { "run-$Iterations" }
+if ($Optimized -and !$ByteStrings) { $variant = "word/$variant" }
+if ($ByteStrings) { $variant = "byte/$variant" }
 if ($NoInline) { $variant = "noinline/$variant" }
 if ($O3) { $variant = "o3/$variant" }
 if ($Relax) { $variant = "relax/$variant" }
@@ -33,6 +36,7 @@ $flags = @('-std=gnu89') + $optimization + @('-fno-builtin',
     '-mabi=ilp32', '-msmall-data-limit=0', $relaxCompile,
     '-nostdlib', '-nostartfiles', '-DTIME', "-DDHRY_ITERS=$Iterations",
     "-Wl,$relaxLink,-Map,$out/dhrystone.map", '-T', (Join-Path $PSScriptRoot 'ram.ld'))
+if ($Optimized -and !$ByteStrings) { $flags += '-DDHRY_WORD_STRINGS' }
 & $gcc @flags (Join-Path $PSScriptRoot 'start.S') (Join-Path $PSScriptRoot 'dhry_1.c') (Join-Path $PSScriptRoot 'dhry_2.c') (Join-Path $PSScriptRoot 'runtime_fixed.c') '-lgcc' '-o' $elf
 if ($LASTEXITCODE -ne 0) { throw 'Compilation failed' }
 & $objcopy '-O' 'binary' $elf $binary

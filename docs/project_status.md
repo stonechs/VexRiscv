@@ -2,7 +2,7 @@
 
 ## 2026-12-17 V2.2 正式三级流水
 
-正式版本定为 V2.2，构建与测试使用 `-V22` 或 `-Optimized`。默认 JTAG 构建采用三级流水、独立 I/D RAM、完整数据旁路、单项 RAS 和取指时序优化。Dhrystone 编译预设使用 RV32I、O3、禁内联及链接松弛。布线结果为 25.361 MHz，禁内联 RTL 仿真为 0.9451 DMIPS/MHz。构建方式和测量条件见 [正式配置](official_harvard.md)。
+正式版本定为 V2.2，构建与测试使用 `-V22` 或 `-Optimized`。默认 JTAG 构建采用三级流水、独立 I/D RAM、完整数据旁路、单项 RAS 和取指时序优化。Dhrystone 编译预设使用 RV32I、O3、禁内联、字符串字操作及链接松弛。布线结果为 25.361 MHz，RTL 仿真为 1.1178 DMIPS/MHz。字节字符串基线为 0.9451 DMIPS/MHz。构建方式和测量条件见 [正式配置](official_harvard.md)。
 
 ## 2026-12-17 预测请求修正
 
