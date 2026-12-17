@@ -87,3 +87,7 @@ V1.1 交付目录为 [dist/V1.1](../dist/V1.1/README.md)，包含 Gowin 工程�
 ## 三级流水时序优化
 
 2026-12-16，限制 MEM 旁路并简化取指 RAM 使能后，Gowin 布线 Fmax 达 27.021 MHz，27 MHz setup 余量 +0.030 ns。Dhrystone 100 次为 73,116 拍，各变体 Dhrystone 和 JTAG RTL 回归通过。尚未上板，后续应增加时序余量并核验时钟布线警告。详见 [时序实验报告](harvard_timing.md)。
+
+## 三级流水地址与操作数优化
+
+2026-12-16，独立访存地址计算和 Decode 独热操作数选择的组合版达到约 27.114 MHz，Dhrystone 仍为 73,116 拍。RTL 回归及地址向量测试通过，尚未上板。详见 [实验记录](../EXPERIMENT.md)。

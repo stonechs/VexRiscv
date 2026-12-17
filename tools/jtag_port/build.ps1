@@ -1,8 +1,10 @@
-param([switch]$GenerateOnly, [switch]$V21, [switch]$Harvard, [switch]$ThreeStage, [switch]$NoMemoryBypass, [switch]$AluOnlyMemoryBypass, [switch]$FastFetchEnable, [ValidateSet('default','injector','fork','buffer','decoupled','early')][string]$FetchMode = 'default', [switch]$Bypass, [switch]$TwoStage, [switch]$TwoStageBypass, [switch]$TwoStageBarrel, [switch]$TwoStageMulDiv, [switch]$DirectDBus, [switch]$TwoStageBypassDirect, [switch]$MuraxDefault, [switch]$TwoStageNoBypassDirect, [switch]$TwoStageNoInjector, [switch]$TwoStageAsyncInjector, [switch]$TwoStageNoInjectorSync, [switch]$TwoStageNoBypassNoInjectorSync)
+param([switch]$GenerateOnly, [switch]$V21, [switch]$Harvard, [switch]$ThreeStage, [switch]$NoMemoryBypass, [switch]$AluOnlyMemoryBypass, [switch]$FastFetchEnable, [switch]$FastAddress, [switch]$FastOperands, [ValidateSet('default','injector','fork','buffer','decoupled','early')][string]$FetchMode = 'default', [switch]$Bypass, [switch]$TwoStage, [switch]$TwoStageBypass, [switch]$TwoStageBarrel, [switch]$TwoStageMulDiv, [switch]$DirectDBus, [switch]$TwoStageBypassDirect, [switch]$MuraxDefault, [switch]$TwoStageNoBypassDirect, [switch]$TwoStageNoInjector, [switch]$TwoStageAsyncInjector, [switch]$TwoStageNoInjectorSync, [switch]$TwoStageNoBypassNoInjectorSync)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $upstream = Join-Path (Split-Path $root -Parent) 'upstream'
 if (@(@($Harvard, $V21, $Bypass, $TwoStage, $TwoStageBypass, $TwoStageBarrel, $TwoStageMulDiv, $DirectDBus, $TwoStageBypassDirect, $MuraxDefault, $TwoStageNoBypassDirect, $TwoStageNoInjector, $TwoStageAsyncInjector, $TwoStageNoInjectorSync, $TwoStageNoBypassNoInjectorSync) | Where-Object { $_ }).Count -gt 1) { throw 'Choose one variant' }
+if ($FastOperands -and (!$ThreeStage -or !$AluOnlyMemoryBypass -or !$FastFetchEnable)) { throw 'FastOperands requires -ThreeStage -AluOnlyMemoryBypass -FastFetchEnable' }
+if ($FastAddress -and (!$ThreeStage -or !$AluOnlyMemoryBypass -or !$FastFetchEnable)) { throw 'FastAddress requires -ThreeStage -AluOnlyMemoryBypass -FastFetchEnable' }
 if ($FastFetchEnable -and (!$ThreeStage -or $NoMemoryBypass)) { throw 'FastFetchEnable requires -ThreeStage without -NoMemoryBypass' }
 if ($AluOnlyMemoryBypass -and (!$ThreeStage -or $NoMemoryBypass)) { throw 'AluOnlyMemoryBypass requires -ThreeStage without -NoMemoryBypass' }
 if ($NoMemoryBypass -and !$ThreeStage) { throw 'NoMemoryBypass requires -ThreeStage' }
@@ -11,11 +13,29 @@ if (!$Harvard -and $FetchMode -ne 'default') { throw 'FetchMode requires -Harvar
 $variant = if ($AluOnlyMemoryBypass) { 'jtag_harvard_three_stage_alu' } elseif ($NoMemoryBypass) { 'jtag_harvard_three_stage_nomb' } elseif ($ThreeStage) { 'jtag_harvard_three_stage' } elseif ($Harvard -and $FetchMode -ne 'default') { "jtag_harvard_$FetchMode" } elseif ($Harvard) { 'jtag_harvard' } elseif ($V21) { 'jtag_v21_final' } elseif ($TwoStageNoBypassNoInjectorSync) { 'jtag_two_stage_no_bypass_no_injector_sync' } elseif ($TwoStageNoInjectorSync) { 'jtag_two_stage_no_injector_sync' } elseif ($TwoStageAsyncInjector) { 'jtag_two_stage_async_injector' } elseif ($TwoStageNoInjector) { 'jtag_two_stage_no_injector' } elseif ($TwoStageNoBypassDirect) { 'jtag_two_stage_no_bypass_direct' } elseif ($MuraxDefault) { 'jtag' } elseif ($DirectDBus) { 'jtag_direct_dbus' } elseif ($TwoStageMulDiv) { 'jtag_two_stage_muldiv' } elseif ($TwoStageBarrel) { 'jtag_two_stage_barrel' } elseif ($TwoStageBypass) { 'jtag_two_stage_bypass' } elseif ($TwoStage) { 'jtag_two_stage' } elseif ($Bypass) { 'jtag_bypass' } elseif ($TwoStageBypassDirect) { 'jtag_two_stage_bypass_direct' } else { 'jtag_two_stage_no_injector_sync' }
 $entry = if ($Harvard) { 'MuraxTangNano4KJtagHarvard' } elseif ($V21) { 'MuraxTangNano4KJtagV21' } elseif ($TwoStageNoBypassNoInjectorSync) { 'MuraxTangNano4KJtagTwoStageNoBypassNoInjectorSync' } elseif ($TwoStageNoInjectorSync) { 'MuraxTangNano4KJtagTwoStageNoInjectorSync' } elseif ($TwoStageAsyncInjector) { 'MuraxTangNano4KJtagTwoStageAsyncInjector' } elseif ($TwoStageNoInjector) { 'MuraxTangNano4KJtagTwoStageNoInjector' } elseif ($TwoStageNoBypassDirect) { 'MuraxTangNano4KJtagTwoStageNoBypassDirect' } elseif ($MuraxDefault) { 'MuraxTangNano4KJtag' } elseif ($DirectDBus) { 'MuraxTangNano4KJtagTwoStageDirectDBus' } elseif ($TwoStageMulDiv) { 'MuraxTangNano4KJtagTwoStageMulDiv' } elseif ($TwoStageBarrel) { 'MuraxTangNano4KJtagTwoStageBarrel' } elseif ($TwoStageBypass) { 'MuraxTangNano4KJtagTwoStageBypass' } elseif ($TwoStage) { 'MuraxTangNano4KJtagTwoStage' } elseif ($Bypass) { 'MuraxTangNano4KJtagBypass' } elseif ($TwoStageBypassDirect) { 'MuraxTangNano4KJtagTwoStageBypassDirect' } else { 'MuraxTangNano4KJtagTwoStageNoInjectorSync' }
 if ($FastFetchEnable) { $variant += '_fast' }
+if ($FastAddress) { $variant += '_addr' }
+if ($FastOperands) { $variant += '_sel' }
 $out = Join-Path $root "build/${variant}_no_uart"
 $generated = Join-Path $out 'generated'
 $javaHome = 'C:/Program Files/Eclipse Adoptium/jdk-17.0.21.10002-hotspot'
 $java = Join-Path $javaHome 'bin/java.exe'
 $launcher = Join-Path $root 'build/sbt-launch-1.6.0.jar'
+if ($FastAddress -or $FastOperands) {
+    if (!(Test-Path -LiteralPath $launcher)) {
+        New-Item -ItemType Directory -Force -Path (Split-Path $launcher -Parent) | Out-Null
+        Copy-Item -LiteralPath (Join-Path (Split-Path $root -Parent) 'harvard-split/build/sbt-launch-1.6.0.jar') -Destination $launcher
+    }
+    $stage = Join-Path $root 'build/fast_address_sbt'
+    if (!(Test-Path -LiteralPath (Join-Path $stage 'build.sbt'))) {
+        New-Item -ItemType Directory -Force -Path (Join-Path $stage 'project'), (Join-Path $stage 'src') | Out-Null
+        Copy-Item -LiteralPath (Join-Path $upstream 'build.sbt') -Destination $stage
+        foreach ($file in @('build.properties', 'plugins.sbt')) {
+            Copy-Item -LiteralPath (Join-Path $upstream "project/$file") -Destination (Join-Path $stage 'project')
+        }
+        Copy-Item -LiteralPath (Join-Path $upstream 'src/main') -Destination (Join-Path $stage 'src') -Recurse
+    }
+    $upstream = $stage
+}
 $gowin = 'C:/Gowin/Gowin_V1.9.11.03_Education_x64/IDE/bin/gw_sh.exe'
 $gwJtag = 'C:/Gowin/Gowin_V1.9.11.03_Education_x64/IDE/data/ipcores/gw_jtag.v'
 foreach ($required in @($java, $launcher, $upstream, $gowin, $gwJtag)) {
@@ -28,7 +48,7 @@ $source = (Join-Path $root 'src/main/scala').Replace('\', '/')
 $output = $generated.Replace('\', '/')
 Push-Location $upstream
 try {
-    $mode = if ($FastFetchEnable -and $AluOnlyMemoryBypass) { ' three_alu_fast' } elseif ($FastFetchEnable) { ' three_fast' } elseif ($AluOnlyMemoryBypass) { ' three_alu' } elseif ($NoMemoryBypass) { ' three_nomb' } elseif ($ThreeStage) { ' three' } elseif ($Harvard -and $FetchMode -ne 'default') { " $FetchMode" } else { '' }
+    $mode = if ($FastOperands -and $FastAddress) { ' three_alu_fast_both' } elseif ($FastOperands) { ' three_alu_fast_sel' } elseif ($FastAddress) { ' three_alu_fast_addr' } elseif ($FastFetchEnable -and $AluOnlyMemoryBypass) { ' three_alu_fast' } elseif ($FastFetchEnable) { ' three_fast' } elseif ($AluOnlyMemoryBypass) { ' three_alu' } elseif ($NoMemoryBypass) { ' three_nomb' } elseif ($ThreeStage) { ' three' } elseif ($Harvard -and $FetchMode -ne 'default') { " $FetchMode" } else { '' }
     & $java '-Dsbt.supershell=false' '-Dsbt.log.noformat=true' '-jar' $launcher "set Compile / unmanagedSourceDirectories += file(`"$source`")" "runMain vexriscv.demo.$entry $output$mode"
     if ($LASTEXITCODE -ne 0) { throw 'RTL generation failed' }
 } finally { Pop-Location }

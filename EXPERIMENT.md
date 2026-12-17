@@ -1,36 +1,36 @@
-# I-Bus / D-Bus 独立 RAM 实验
+# 三级流水组合路径优化
 
-## 基线与目标
+基于 `563f390`，在 `exp/three-stage-fast-address` 分支恢复三级组合优化版。保持同步寄存器堆、双 RAM、选择性 MEM 旁路和快速取指，不增加数据通路拍数。
 
-- 基线 V2.1，提交 `7e6ed33328baeb093154921a9197c680e2329e96`。
-- 分支 `exp/harvard-split`，2026-12-16 开始。验证消除取指与数据访存对共享 RAM 的争用能提升多少吞吐。
+## 修改
 
-## 实现
+- 地址版将 LOAD/STORE 的地址生成改为 `RS1 + 符号扩展偏移`，绕过通用 ALU 操作数选择和加减控制。
+- 操作数版在 Decode 将 SRC1/SRC2 选择译成独热信号，EX 用掩码选择后合并。
+- 组合版同时启用两项修改。
 
-- 保留 V2.1 两级流水、数据旁路、同步寄存器堆、无取指注入级、直接 D-Bus、RV32I 和无 UART 配置。
-- I-Bus 接独立同步 8 KiB RAM。D-Bus 接另一块 8 KiB RAM 和原 APB 外设。两侧 RAM 均映射到 `0x80000000` 起的相同地址范围。
-- JTAG HOLD 期间下载写入两块 RAM，读回来自数据 RAM。CPU 的普通 store 仅修改数据 RAM，运行时修改代码不会同步到指令 RAM。
+## 布线与仿真结果
 
-## 验证与测量
+| 指标 | 基线 | 地址版 | 操作数版 | 组合版 |
+|---|---:|---:|---:|---:|
+| Fmax MHz | 27.021 | 27.023 | 27.080 | 27.114 |
+| 27 MHz setup 余量 ns | +0.030 | +0.031 | +0.109 | +0.156 |
+| LUT | 1,679 | 1,600 | 1,660 | 1,639 |
+| ALU | 278 | 311 | 278 | 311 |
+| FF | 1,110 | 1,110 | 1,113 | 1,113 |
+| BSRAM | 10 | 10 | 10 | 10 |
+| Dhrystone 100 次周期 | 73,116 | 73,116 | 73,116 | 73,116 |
 
-| 项目 | V2.1 共享 RAM | 独立 RAM |
-|---|---:|---:|
-| Dhrystone 100 次 RTL 自检 | 通过 | 通过 |
-| 计时周期 | 87,720 | 82,718 |
-| DMIPS/MHz（按 1757 折算） | 0.6488 | 0.6881 |
-| 27 MHz 标称折算 DMIPS | 17.52 | 18.58 |
-| LUT | 1,531 | 1,528 |
-| ALU | 264 | 263 |
-| FF | 1,010 | 1,015 |
-| BSRAM | 6 | 10 |
-| 布线 Fmax | 27.058 MHz | 27.119 MHz |
+Fmax 由 Gowin 布线后的 27 MHz 约束和最差 setup 余量折算。组合版频率提升约 0.34%，余量仍很小。总逻辑资源（LUT+ALU）由 1,957 降至 1,950。PR1014 时钟布线警告仍存在，未上板。
 
-双 RAM 同周期 I/D RAM 请求 8,858 次。计时周期减少 5.70%，等频吞吐提高 6.05%。JTAG 同步下载与程序执行联合仿真通过。Gowin V1.9.11.03 完成综合、布线及位流生成，BSRAM 已满。未进行单板下载或实测。基线资源取自 [V2.1 报告](docs/v2.1.md)。
+组合版最差路径仍经过指令寄存器、ALU 进位链和取指地址相关逻辑，终点为取指 PC 寄存器。下一步应检查 PC 更新和总线控制的组合依赖。
+
+三个版本的 Dhrystone、JTAG RTL 和主机测试均通过。地址版和组合版另通过 32,768 组 I/S 型偏移与基址组合测试。
 
 ## 复现
 
-在实验工作树运行 `./tools/harvard/test.ps1`，生成两种 RTL 并运行相同 RV32I 固件。已有 RTL 可用 `-SkipGenerate`。使用 `./tools/jtag_port/build.ps1 -Harvard` 生成 Gowin 工程与位流，输出在 `build/jtag_harvard_no_uart/`。构建沿用项目的本机工具链路径，SBT 使用工作树同级父目录下的 `upstream` 源码副本。
+```powershell
+.\tools\jtag_port\build.ps1 -Harvard -ThreeStage -AluOnlyMemoryBypass -FastFetchEnable -FastAddress -FastOperands
+.\tools\harvard\test_fast_paths.ps1 -Variant Both
+```
 
-## 限制
-
-结果为 RTL 仿真和工具布线报告。27 MHz 为标称频率，尚未实测板载时钟。双 RAM 无运行时指令/数据一致性机制。
+仅地址或操作数版分别使用 `-FastAddress` 或 `-FastOperands`。仿真脚本的 `-Variant` 可选 `Address`、`Operands`、`Both`，加 `-Generate` 可先生成 RTL。报告和日志在 `build/` 下。

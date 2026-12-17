@@ -5,7 +5,7 @@ import vexriscv.plugin._
 
 object MuraxTangNano4KJtagHarvard {
   def main(args: Array[String]): Unit = {
-    require(args.length == 1 || (args.length == 2 && Set("injector", "fork", "buffer", "decoupled", "early", "three", "three_nomb", "three_alu", "three_fast", "three_alu_fast").contains(args(1))))
+    require(args.length == 1 || (args.length == 2 && Set("injector", "fork", "buffer", "decoupled", "early", "three", "three_nomb", "three_alu", "three_fast", "three_alu_fast", "three_alu_fast_addr", "three_alu_fast_sel", "three_alu_fast_both").contains(args(1))))
     val mode = if (args.length == 2) args(1) else "default"
     val config = MuraxConfig.default.copy(
       coreFrequency = 27 MHz,
@@ -27,7 +27,7 @@ object MuraxTangNano4KJtagHarvard {
     config.cpuPlugins(indexOf(_.isInstanceOf[BranchPlugin])) = new BranchPlugin(
       earlyBranch = true, catchAddressMisaligned = false
     )
-    config.cpuPlugins(indexOf(_.isInstanceOf[SrcPlugin])) = new V21SrcPlugin(
+    config.cpuPlugins(indexOf(_.isInstanceOf[SrcPlugin])) = if (mode == "three_alu_fast_addr") new FastAddressSrcPlugin(executeInsertion = true) else if (mode == "three_alu_fast_sel" || mode == "three_alu_fast_both") new PredecodedSrcPlugin(executeInsertion = true, fastAddress = mode == "three_alu_fast_both") else new V21SrcPlugin(
       separatedAddSub = false, executeInsertion = true
     )
     config.cpuPlugins(indexOf(_.isInstanceOf[HazardSimplePlugin])) = if (mode.startsWith("three_alu")) {
@@ -42,7 +42,7 @@ object MuraxTangNano4KJtagHarvard {
     )
     SpinalConfig(targetDirectory = args(0)).generateVerilog {
       val threeStage = mode.startsWith("three")
-      val soc = MuraxHarvardJtag(config, twoStage = !threeStage, threeStage = threeStage, fastFetchEnable = mode.endsWith("fast"))
+      val soc = MuraxHarvardJtag(config, twoStage = !threeStage, threeStage = threeStage, fastFetchEnable = mode.endsWith("fast") || mode == "three_alu_fast_addr" || mode == "three_alu_fast_sel" || mode == "three_alu_fast_both")
       soc.setDefinitionName("MuraxJtag")
       soc
     }
