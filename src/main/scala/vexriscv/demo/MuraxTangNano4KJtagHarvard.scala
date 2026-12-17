@@ -1,0 +1,51 @@
+package vexriscv.demo
+
+import spinal.core._
+import vexriscv.plugin._
+
+object MuraxTangNano4KJtagHarvard {
+  def main(args: Array[String]): Unit = {
+    require(args.length == 1 || (args.length == 2 && Set("injector", "fork", "buffer", "decoupled", "early", "three", "three_nomb", "three_alu", "three_fast", "three_alu_fast", "three_alu_fast_addr", "three_alu_fast_sel", "three_alu_fast_both").contains(args(1))))
+    val mode = if (args.length == 2) args(1) else "default"
+    val study = sys.env.getOrElse("VEX_BRANCH_STUDY", "none")
+    val config = MuraxConfig.default.copy(
+      coreFrequency = 27 MHz,
+      pipelineDBus = false,
+      onChipRamHexFile = "src/main/ressource/hex/muraxDemo.hex"
+    )
+    def indexOf(matches: Any => Boolean): Int = {
+      val index = config.cpuPlugins.indexWhere(matches)
+      require(index >= 0)
+      index
+    }
+    config.cpuPlugins(indexOf(_.isInstanceOf[IBusSimplePlugin])) = if (mode == "early" || study == "redirect") {
+      new HarvardEarlyIBusPlugin(resetVector = 0x80000000l)
+    } else new IBusSimplePlugin(
+      resetVector = 0x80000000l, cmdForkOnSecondStage = mode == "fork" || mode == "decoupled",
+      cmdForkPersistence = mode == "buffer" || mode == "decoupled", prediction = if (study == "static" || study == "targetstatic") STATIC else NONE, catchAccessFault = false,
+      compressedGen = false, injectorStage = mode == "injector"
+    )
+    config.cpuPlugins(indexOf(_.isInstanceOf[BranchPlugin])) = if (study == "targetstatic") new TargetStaticBranchPlugin else if (Set("jal", "target", "jalr").contains(study)) new StudyBranchPlugin(study) else new BranchPlugin(
+      earlyBranch = true, catchAddressMisaligned = false
+    )
+    config.cpuPlugins(indexOf(_.isInstanceOf[SrcPlugin])) = if (mode == "three_alu_fast_addr") new FastAddressSrcPlugin(executeInsertion = true) else if (mode == "three_alu_fast_sel" || mode == "three_alu_fast_both") new PredecodedSrcPlugin(executeInsertion = true, fastAddress = mode == "three_alu_fast_both") else new V21SrcPlugin(
+      separatedAddSub = false, executeInsertion = true
+    )
+    config.cpuPlugins(indexOf(_.isInstanceOf[HazardSimplePlugin])) = if (mode.startsWith("three_alu")) {
+      new HarvardSelectiveBypass
+    } else new HazardSimplePlugin(
+      bypassExecute = true, bypassMemory = mode != "three_nomb", bypassWriteBack = true,
+      bypassWriteBackBuffer = true, pessimisticUseSrc = false,
+      pessimisticWriteRegFile = false, pessimisticAddressMatch = false
+    )
+    config.cpuPlugins(indexOf(_.isInstanceOf[RegFilePlugin])) = new RegFilePlugin(
+      regFileReadyKind = vexriscv.plugin.SYNC, zeroBoot = false, readInExecute = true
+    )
+    SpinalConfig(targetDirectory = args(0)).generateVerilog {
+      val threeStage = mode.startsWith("three")
+      val soc = MuraxHarvardJtag(config, twoStage = !threeStage, threeStage = threeStage, fastFetchEnable = mode.endsWith("fast") || mode == "three_alu_fast_addr" || mode == "three_alu_fast_sel" || mode == "three_alu_fast_both")
+      soc.setDefinitionName("MuraxJtag")
+      soc
+    }
+  }
+}

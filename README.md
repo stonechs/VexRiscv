@@ -1,5 +1,7 @@
 # Murax Tang Nano 4K V2.1
 
+当前默认 JTAG 构建采用[正式三级流水配置](docs/official_harvard.md)，包含独立 I/D RAM、完整数据旁路和单项 RAS。运行 `./tools/jtag_port/build.ps1 -Optimized` 构建。历史 V2.1 交付件保持原样。
+
 V2.1 恢复数据旁路并优化组合加减法。27 MHz 约束下布线 Fmax 为 27.058 MHz，余量很小。交付件见 [dist/V2.1](dist/V2.1/README.md)，详情见 [V2.1 报告](docs/v2.1.md)。
 
 ## V2.0
