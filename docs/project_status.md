@@ -95,3 +95,7 @@ V1.1 交付目录为 [dist/V1.1](../dist/V1.1/README.md)，包含 Gowin 工程�
 ## 分支跳转优化实验
 
 2026-12-17，JAL 提前跳转、目标预计算、提前取指、静态预测及 JALR 独立加法均通过 RTL 回归。见 [分析报告](branch_study.md)。未上板。
+
+## 目标预计算与静态预测组合
+
+2026-12-17，组合版 Fmax 约 25.00 MHz，Dhrystone 68,318 拍。见 [分析](target_static.md)。

@@ -1,5 +1,5 @@
 param([ValidateSet('Address','Operands','Both')][string]$Variant = 'Both', [switch]$Generate,
-      [ValidateSet('none','jal','target','redirect','static','jalr')][string]$BranchStudy = 'none')
+      [ValidateSet('none','jal','target','redirect','static','jalr','targetstatic')][string]$BranchStudy = 'none')
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $suite = 'C:/Users/maco/AppData/Local/oss-cad-suite/environment.ps1'

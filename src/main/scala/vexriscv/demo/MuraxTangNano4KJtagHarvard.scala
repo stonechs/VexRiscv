@@ -22,10 +22,10 @@ object MuraxTangNano4KJtagHarvard {
       new HarvardEarlyIBusPlugin(resetVector = 0x80000000l)
     } else new IBusSimplePlugin(
       resetVector = 0x80000000l, cmdForkOnSecondStage = mode == "fork" || mode == "decoupled",
-      cmdForkPersistence = mode == "buffer" || mode == "decoupled", prediction = if (study == "static") STATIC else NONE, catchAccessFault = false,
+      cmdForkPersistence = mode == "buffer" || mode == "decoupled", prediction = if (study == "static" || study == "targetstatic") STATIC else NONE, catchAccessFault = false,
       compressedGen = false, injectorStage = mode == "injector"
     )
-    config.cpuPlugins(indexOf(_.isInstanceOf[BranchPlugin])) = if (Set("jal", "target", "jalr").contains(study)) new StudyBranchPlugin(study) else new BranchPlugin(
+    config.cpuPlugins(indexOf(_.isInstanceOf[BranchPlugin])) = if (study == "targetstatic") new TargetStaticBranchPlugin else if (Set("jal", "target", "jalr").contains(study)) new StudyBranchPlugin(study) else new BranchPlugin(
       earlyBranch = true, catchAddressMisaligned = false
     )
     config.cpuPlugins(indexOf(_.isInstanceOf[SrcPlugin])) = if (mode == "three_alu_fast_addr") new FastAddressSrcPlugin(executeInsertion = true) else if (mode == "three_alu_fast_sel" || mode == "three_alu_fast_both") new PredecodedSrcPlugin(executeInsertion = true, fastAddress = mode == "three_alu_fast_both") else new V21SrcPlugin(

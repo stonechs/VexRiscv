@@ -1,0 +1,92 @@
+// Adapted from upstream BranchPlugin.buildDecodePrediction (baf7dc82).
+package vexriscv.plugin
+import vexriscv._
+import vexriscv.Riscv._
+import spinal.core._
+import spinal.lib._
+
+class TargetStaticBranchPlugin extends BranchPlugin(earlyBranch = true, catchAddressMisaligned = false) {
+  override def buildDecodePrediction(pipeline: VexRiscv): Unit = {
+    object PREDICTION_HAD_BRANCHED extends Stageable(Bool)
+
+    import pipeline._
+    import pipeline.config._
+
+
+    decode plug new Area {
+      import decode._
+      insert(PREDICTION_HAD_BRANCHED) := decodePrediction.cmd.hadBranch
+    }
+
+    object PC_REL_TARGET extends Stageable(UInt(32 bits))
+    object PC_FALLTHROUGH extends Stageable(UInt(32 bits))
+    decode plug new Area {
+      import decode._
+      val imm = IMM(input(INSTRUCTION))
+      insert(PC_REL_TARGET) := input(PC) + ((input(BRANCH_CTRL) === BranchCtrlEnum.JAL) ? imm.j_sext | imm.b_sext).asUInt
+      insert(PC_FALLTHROUGH) := input(PC) + 4
+    }
+
+    //Do real branch calculation
+    execute plug new Area {
+      import execute._
+
+      val less = input(SRC_LESS)
+      val eq = input(SRC1) === input(SRC2)
+
+      insert(BRANCH_COND_RESULT) := input(BRANCH_CTRL).mux(
+        BranchCtrlEnum.INC  -> False,
+        BranchCtrlEnum.JAL  -> True,
+        BranchCtrlEnum.JALR -> True,
+        BranchCtrlEnum.B    -> input(INSTRUCTION)(14 downto 12).mux(
+          B"000"  -> eq  ,
+          B"001"  -> !eq  ,
+          B"101"  -> !less,
+          B"111"  -> !less,
+          default -> less
+        )
+      )
+
+      val imm = IMM(input(INSTRUCTION))
+      val missAlignedTarget = if(pipeline.config.withRvc) False else (input(BRANCH_COND_RESULT) && input(BRANCH_CTRL).mux(
+        BranchCtrlEnum.JALR -> (imm.i_sext(1) ^ input(RS1)(1)),
+        BranchCtrlEnum.JAL  ->  imm.j_sext(1),
+        default             ->  imm.b_sext(1)
+      ))
+
+      insert(BRANCH_DO) := input(PREDICTION_HAD_BRANCHED) =/= input(BRANCH_COND_RESULT) || missAlignedTarget
+
+      //Calculation of the branch target / correction
+      val branchAdder = Mux(input(BRANCH_CTRL) === BranchCtrlEnum.JALR,
+        input(RS1).asUInt + imm.i_sext.asUInt,
+        Mux(input(PREDICTION_HAD_BRANCHED), input(PC_FALLTHROUGH), input(PC_REL_TARGET)))
+      insert(BRANCH_CALC) := branchAdder(31 downto 1) @@ U"0"
+    }
+
+
+    // branch JALR or JAL/Bxx prediction miss corrections
+    val branchStage = execute
+    branchStage plug new Area {
+      import branchStage._
+      jumpInterface.valid := arbitration.isValid && input(BRANCH_DO) && !hasHazardOnBranch
+      jumpInterface.payload := input(BRANCH_CALC)
+      arbitration.flushNext setWhen(jumpInterface.valid)
+
+      if(catchAddressMisalignedForReal) {
+        val unalignedJump = input(BRANCH_DO) && input(BRANCH_CALC)(1)
+        branchExceptionPort.valid := arbitration.isValid && unalignedJump
+        branchExceptionPort.code := 0
+        branchExceptionPort.badAddr := input(BRANCH_CALC) //pipeline.stages(pipeline.indexOf(branchStage)-1).input
+
+        if(branchStage == execute) branchExceptionPort.valid clearWhen(service(classOf[HazardService]).hazardOnExecuteRS)
+      }
+    }
+
+    decodePrediction.rsp.wasWrong := jumpInterface.valid
+  }
+
+
+
+
+
+}
