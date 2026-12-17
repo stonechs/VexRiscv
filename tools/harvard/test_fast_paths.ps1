@@ -1,5 +1,5 @@
 param([ValidateSet('none','load','jalr','pc','ras')][string]$TimingOpt = 'none', [ValidateSet('0','1','2')][string]$RasDepth = '0', [ValidateSet('none','mask','split','retime')][string]$FetchValidStudy = 'none', [ValidateSet('none','flat','decision','combo')][string]$PcFeedbackStudy = 'none', [ValidateSet('none','hold','ready','compare','combo')][string]$TimingStudy = 'none', [ValidateSet('legacy','finalmux','onehot','fullfinal')][string]$LoadSelectStudy = 'legacy', [ValidateSet('none','branchguard','lwonly','both')][string]$LoadBypassStudy = 'none', [ValidateSet('Address','Operands','Both')][string]$Variant = 'Both', [switch]$Generate,
-      [ValidateSet('none','jal','target','redirect','static','jalr','targetstatic')][string]$BranchStudy = 'none', [switch]$Optimized)
+      [ValidateSet('none','jal','target','redirect','static','jalr','targetstatic')][string]$BranchStudy = 'none', [Alias('V22')][switch]$Optimized)
 $ErrorActionPreference = 'Stop'
 if ($Optimized) {
     if ($RasDepth -ne '0' -or $FetchValidStudy -ne 'none' -or $BranchStudy -ne 'none' -or $TimingOpt -ne 'none' -or $Variant -ne 'Both' -or $LoadSelectStudy -ne 'legacy' -or $LoadBypassStudy -ne 'none' -or $TimingStudy -ne 'none' -or $PcFeedbackStudy -ne 'none') {
@@ -38,7 +38,7 @@ if ($PcFeedbackStudy -ne "none") { $suffix += "_pc_$PcFeedbackStudy" }
 if ($FetchValidStudy -ne "none") { $suffix += "_valid_$FetchValidStudy" }
 if ($RasDepth -ne "0") { $suffix += "_ras_$RasDepth" }
 if ($TimingOpt -ne "none") { $suffix += "_opt_$TimingOpt" }
-if ($Optimized) { $suffix += '_official' }
+if ($Optimized) { $suffix += '_v22' }
 $generated = Join-Path $root "build/jtag_harvard_three_stage_alu_fast_${suffix}_no_uart/generated"
 $out = Join-Path $root "build/test_fast_${suffix}"
 New-Item -ItemType Directory -Force -Path $out | Out-Null

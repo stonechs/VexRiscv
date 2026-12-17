@@ -1,17 +1,17 @@
-# 正式三级流水配置
+# V2.2 正式三级流水配置
 
 2026-12-17 合入。采用独立 I/D RAM、三级流水、同步寄存器堆和完整数据旁路。保留目标地址预计算、静态分支预测、单项 RAS、取指 PC 独热选择、地址有效性比较后移，以及操作数和地址路径优化。预测请求仅在 Decode 前进时发送。JALR 和条件分支的 MEM→EX 旁路均保留。
 
 ## 构建
 
 ```powershell
-./tools/jtag_port/build.ps1 -Optimized
-./tools/harvard/test_fast_paths.ps1 -Optimized -Generate
-./tests/dhrystone/build.ps1 -Iterations 100 -Optimized
-./tests/dhrystone/build.ps1 -Iterations 100 -Optimized -AllowInline
+./tools/jtag_port/build.ps1 -V22
+./tools/harvard/test_fast_paths.ps1 -V22 -Generate
+./tests/dhrystone/build.ps1 -Iterations 100 -V22
+./tests/dhrystone/build.ps1 -Iterations 100 -V22 -AllowInline
 ```
 
-不传配置参数时，JTAG 构建也使用正式配置。Dhrystone 的 `-Optimized` 使用 RV32I、GCC `-O3 -fno-inline -mrelax`，链接启用松弛并禁用 GP 松弛。允许内联时使用 `-AllowInline`。
+不传配置参数时，JTAG 构建也使用 V2.2 配置。`-Optimized` 仍可作为 `-V22` 的等价入口。Dhrystone 的 V2.2 预设使用 RV32I、GCC `-O3 -fno-inline -mrelax`，链接启用松弛并禁用 GP 松弛。允许内联时使用 `-AllowInline`。
 
 ## 已测结果
 

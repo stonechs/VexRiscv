@@ -1,4 +1,4 @@
-param([int]$Iterations = 50000, [switch]$Rv32im, [switch]$Relax, [switch]$O3, [switch]$NoInline, [switch]$Optimized, [switch]$AllowInline)
+param([int]$Iterations = 50000, [switch]$Rv32im, [switch]$Relax, [switch]$O3, [switch]$NoInline, [Alias('V22')][switch]$Optimized, [switch]$AllowInline)
 $ErrorActionPreference = 'Stop'
 if ($AllowInline -and !$Optimized) { throw 'AllowInline requires Optimized' }
 if ($Optimized) {
