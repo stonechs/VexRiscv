@@ -19,7 +19,7 @@ import scala.collection.mutable.ArrayBuffer
 import scala.collection.Seq
 import spinal.lib.com.jtag.JtagTapInstructionCtrl
 
-case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false, threeStage : Boolean = false) extends Component{
+case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false, threeStage : Boolean = false, fastFetchEnable : Boolean = false) extends Component{
   import config._
   require(!(twoStage && threeStage))
 
@@ -156,8 +156,10 @@ case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false, th
     val loaderAddressValid = io.loaderAdr < U(onChipRamSize, 32 bits) &&
       io.loaderAdr(1 downto 0) === 0
     iBus.cmd.ready := !io.loaderHold && instructionRam.io.bus.cmd.ready
-    instructionRam.io.bus.cmd.valid := Mux(io.loaderHold, io.loaderCyc && loaderAddressValid,
-      iBus.cmd.fire && instructionAddressValid)
+    // Invalid fetches still return zero through instructionRspAddressValid.
+    // Reading the RAM unconditionally removes the range check from its enable path.
+    val fetchRamEnable = if (fastFetchEnable) iBus.cmd.fire else iBus.cmd.fire && instructionAddressValid
+    instructionRam.io.bus.cmd.valid := Mux(io.loaderHold, io.loaderCyc && loaderAddressValid, fetchRamEnable)
     instructionRam.io.bus.cmd.address := Mux(io.loaderHold, io.loaderAdr, iBus.cmd.pc)
     instructionRam.io.bus.cmd.data := io.loaderDat
     instructionRam.io.bus.cmd.mask := io.loaderSel

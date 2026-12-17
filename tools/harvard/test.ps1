@@ -1,5 +1,6 @@
-param([switch]$SkipGenerate, [switch]$FetchModes, [switch]$ThreeStage)
+param([switch]$SkipGenerate, [switch]$FetchModes, [switch]$ThreeStage, [switch]$TimingVariants)
 $ErrorActionPreference = 'Stop'
+if ($TimingVariants -and !$ThreeStage) { throw 'TimingVariants requires -ThreeStage' }
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $suite = 'C:/Users/maco/AppData/Local/oss-cad-suite/environment.ps1'
 if (Test-Path -LiteralPath $suite) { . $suite }
@@ -10,6 +11,13 @@ if (!$SkipGenerate) {
     & (Join-Path $root 'tools/jtag_port/build.ps1') -Harvard -GenerateOnly
     if ($ThreeStage) {
         & (Join-Path $root 'tools/jtag_port/build.ps1') -Harvard -ThreeStage -GenerateOnly
+    }
+    if ($TimingVariants) {
+        $build = Join-Path $root 'tools/jtag_port/build.ps1'
+        & $build -Harvard -ThreeStage -NoMemoryBypass -GenerateOnly
+        & $build -Harvard -ThreeStage -AluOnlyMemoryBypass -GenerateOnly
+        & $build -Harvard -ThreeStage -FastFetchEnable -GenerateOnly
+        & $build -Harvard -ThreeStage -AluOnlyMemoryBypass -FastFetchEnable -GenerateOnly
     }
     if ($FetchModes) {
         foreach ($mode in @('injector', 'fork', 'buffer', 'decoupled', 'early')) {
@@ -22,6 +30,10 @@ $image = Join-Path $root 'build/dhrystone/run-100/dhrystone.bin'
 $results = @{}
 $variants = @('jtag_v21_final_no_uart', 'jtag_harvard_no_uart')
 if ($ThreeStage) { $variants += 'jtag_harvard_three_stage_no_uart' }
+if ($TimingVariants) {
+    $variants += @('jtag_harvard_three_stage_nomb_no_uart', 'jtag_harvard_three_stage_alu_no_uart',
+        'jtag_harvard_three_stage_fast_no_uart', 'jtag_harvard_three_stage_alu_fast_no_uart')
+}
 if ($FetchModes) {
     $variants += @('injector', 'fork', 'buffer', 'decoupled', 'early') | ForEach-Object { "jtag_harvard_${_}_no_uart" }
 }
