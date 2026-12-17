@@ -1,0 +1,43 @@
+param([switch]$SkipGenerate)
+$ErrorActionPreference = 'Stop'
+$root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+$suite = 'C:/Users/maco/AppData/Local/oss-cad-suite/environment.ps1'
+if (Test-Path -LiteralPath $suite) { . $suite }
+$iverilog = (Get-Command iverilog -ErrorAction Stop).Source
+$vvp = (Get-Command vvp -ErrorAction Stop).Source
+if (!$SkipGenerate) {
+    & (Join-Path $root 'tools/jtag_port/build.ps1') -V21 -GenerateOnly
+    & (Join-Path $root 'tools/jtag_port/build.ps1') -Harvard -GenerateOnly
+}
+& (Join-Path $root 'tests/dhrystone/build.ps1') -Iterations 100
+$image = Join-Path $root 'build/dhrystone/run-100/dhrystone.bin'
+$results = @{}
+foreach ($variant in @('jtag_v21_final_no_uart', 'jtag_harvard_no_uart')) {
+    $generated = Join-Path $root "build/$variant/generated"
+    $out = Join-Path $root "build/harvard_compare/$variant"
+    New-Item -ItemType Directory -Force -Path $out | Out-Null
+    Copy-Item -LiteralPath (Join-Path $generated 'MuraxJtag.v') -Destination $out -Force
+    Get-ChildItem -LiteralPath $generated -Filter '*.bin' -File | ForEach-Object {
+        Copy-Item -LiteralPath $_.FullName -Destination $out -Force
+    }
+    & python -B (Join-Path $PSScriptRoot 'prepare_lanes.py') $image $out
+    if ($LASTEXITCODE -ne 0) { throw 'Lane preparation failed' }
+    Push-Location $out
+    try {
+        $defines = @()
+        if ($variant -eq 'jtag_harvard_no_uart') { $defines += '-DHARVARD' }
+        & $iverilog '-g2012' '-s' 'harvard_dhrystone_tb' @defines '-o' 'sim.vvp' `
+            'MuraxJtag.v' "$root/tests/harvard/dhrystone_tb.v"
+        if ($LASTEXITCODE -ne 0) { throw "Compilation failed for $variant" }
+        $log = & $vvp 'sim.vvp' 2>&1 | Tee-Object -FilePath 'sim.log' | Out-String
+        if ($LASTEXITCODE -ne 0 -or $log -notmatch 'PASS Dhrystone cycles=(\d+)') {
+            throw "Simulation failed for $variant : $log"
+        }
+        $results[$variant] = [long]$Matches[1]
+        Write-Output "$variant : $log"
+    } finally { Pop-Location }
+}
+$base = $results['jtag_v21_final_no_uart']
+$split = $results['jtag_harvard_no_uart']
+Write-Output "Cycles: shared=$base split=$split"
+Write-Output ("Throughput change at equal clock: {0:F2}%" -f (($base / $split - 1) * 100))

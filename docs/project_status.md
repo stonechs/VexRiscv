@@ -73,3 +73,7 @@ V1.1 交付目录为 [dist/V1.1](../dist/V1.1/README.md)，包含 Gowin 工程�
 ## V2.1 有旁路时序优化
 
 恢复数据旁路并调整组合加减法进位结构。27 MHz 约束下布线 Fmax 为 27.058 MHz，setup slack 为 +0.080 ns。交付目录为 [dist/V2.1](../dist/V2.1/README.md)。详见 [V2.1 报告](v2.1.md)。
+
+## I-Bus / D-Bus 独立 RAM 实验
+
+2026-12-16，基于 V2.1 的双 RAM 版本通过 Dhrystone 和 JTAG RTL 仿真。100 次 Dhrystone 为 82,718 拍，等频吞吐提高 6.05%。Gowin 布线 Fmax 为 27.119 MHz，BSRAM 使用 10/10，尚未上板。详见 [实验记录](../EXPERIMENT.md)。

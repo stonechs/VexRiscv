@@ -1,0 +1,254 @@
+// Based on VexRiscv Murax.scala, upstream baf7dc82.
+package vexriscv.demo
+
+import spinal.core._
+import spinal.lib._
+import spinal.lib.bus.amba3.apb._
+import spinal.lib.bus.misc.SizeMapping
+import spinal.lib.bus.simple.PipelinedMemoryBus
+import spinal.lib.com.jtag.Jtag
+import spinal.lib.com.spi.ddr.SpiXdrMaster
+import spinal.lib.io.{InOutWrapper, TriStateArray}
+import spinal.lib.misc.{InterruptCtrl, Prescaler, Timer}
+import spinal.lib.soc.pinsec.{PinsecTimerCtrl, PinsecTimerCtrlExternal}
+import vexriscv.plugin._
+import vexriscv.{VexRiscv, VexRiscvConfig, plugin}
+import spinal.lib.com.spi.ddr._
+import spinal.lib.bus.simple._
+import scala.collection.mutable.ArrayBuffer
+import scala.collection.Seq
+import spinal.lib.com.jtag.JtagTapInstructionCtrl
+
+case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false) extends Component{
+  import config._
+
+  val io = new Bundle {
+    //Clocks / reset
+    val asyncReset = in Bool()
+    val mainClk = in Bool()
+    val loaderHold = in Bool()
+    val loaderCyc = in Bool()
+    val loaderWe = in Bool()
+    val loaderAdr = in UInt(32 bits)
+    val loaderDat = in Bits(32 bits)
+    val loaderSel = in Bits(4 bits)
+    val loaderRdt = out Bits(32 bits)
+    val debugPc = out Bits(32 bits)
+    val debugMailbox = out Bits(40 bits)
+
+    //Main components IO
+    val jtag = ifGen(!config.withNativeJtag) (slave(Jtag()))
+
+    //Peripherals IO
+    val gpioA = master(TriStateArray(gpioWidth bits))
+
+    val xip = ifGen(genXip)(master(SpiXdrMaster(xipConfig.ctrl.spi)))
+  }
+
+  val jtagNative = withNativeJtag generate new ClockingArea(debugClockDomain){
+    val jtagCtrl = JtagTapInstructionCtrl()
+    val tap = jtagCtrl.fromXilinxBscane2(userId = 2)
+  }
+
+  val resetCtrlClockDomain = ClockDomain(
+    clock = io.mainClk,
+    config = ClockDomainConfig(
+      resetKind = BOOT
+    )
+  )
+
+  val resetCtrl = new ClockingArea(resetCtrlClockDomain) {
+    val mainClkResetUnbuffered  = False
+
+    //Implement an counter to keep the reset axiResetOrder high 64 cycles
+    // Also this counter will automatically do a reset when the system boot.
+    val systemClkResetCounter = Reg(UInt(6 bits)) init(0)
+    when(systemClkResetCounter =/= U(systemClkResetCounter.range -> true)){
+      systemClkResetCounter := systemClkResetCounter + 1
+      mainClkResetUnbuffered := True
+    }
+    when(BufferCC(io.asyncReset)){
+      systemClkResetCounter := 0
+    }
+
+    //Create all reset used later in the design
+    val mainClkReset = RegNext(mainClkResetUnbuffered)
+    val systemReset  = RegNext(mainClkResetUnbuffered)
+  }
+
+
+  val systemClockDomain = ClockDomain(
+    clock = io.mainClk,
+    reset = resetCtrl.systemReset,
+    frequency = FixedFrequency(coreFrequency)
+  )
+
+  val debugClockDomain = ClockDomain(
+    clock = io.mainClk,
+    reset = resetCtrl.mainClkReset,
+    frequency = FixedFrequency(coreFrequency)
+  )
+
+  val system = new ClockingArea(systemClockDomain) {
+    val pipelinedMemoryBusConfig = PipelinedMemoryBusConfig(
+      addressWidth = 32,
+      dataWidth = 32
+    )
+
+    val bigEndianDBus = config.cpuPlugins.exists(_ match{ case plugin : DBusSimplePlugin => plugin.bigEndian case _ => false})
+
+    require(!pipelineDBus && !pipelineMainBus && !genXip)
+
+    //Instanciate the CPU
+    val cpu = new VexRiscv(
+      config = VexRiscvConfig(
+        withMemoryStage = !twoStage,
+        withWriteBackStage = !twoStage,
+        plugins = cpuPlugins += new DebugPlugin(debugClockDomain, hardwareBreakpointCount)
+      )
+    )
+
+    //Checkout plugins used to instanciate the CPU to connect them to the SoC
+    val timerInterrupt = False
+    val externalInterrupt = False
+    for(plugin <- cpu.plugins) plugin match{
+      case plugin : CsrPlugin        => {
+        plugin.externalInterrupt := externalInterrupt
+        plugin.timerInterrupt := timerInterrupt
+      }
+      case plugin : DebugPlugin         => plugin.debugClockDomain{
+        resetCtrl.systemReset setWhen(RegNext(plugin.io.resetOut))
+        if (withNativeJtag) {
+          jtagNative.jtagCtrl <> plugin.io.bus.fromJtagInstructionCtrl(ClockDomain(jtagNative.tap.TCK),0)
+        } else {
+          io.jtag <> plugin.io.bus.fromJtag()
+        }
+      }
+      case _ =>
+    }
+
+
+
+    val iBus = cpu.plugins.collectFirst { case p: IBusSimplePlugin => p.iBus }.get
+    val dBus = cpu.plugins.collectFirst { case p: DBusSimplePlugin => p.dBus }.get
+    val dataMaster = dBus.toPipelinedMemoryBus()
+    dBus.rsp.error := False
+
+    //****** MainBus slaves ********
+    val mainBusMapping = ArrayBuffer[(PipelinedMemoryBus,SizeMapping)]()
+    val ram = new MuraxPipelinedMemoryBusRam(
+      onChipRamSize = onChipRamSize,
+      onChipRamHexFile = onChipRamHexFile,
+      pipelinedMemoryBusConfig = pipelinedMemoryBusConfig,
+      bigEndian = bigEndianDBus
+    )
+    // Instruction RAM has its own synchronous port. The loader writes both
+    // memories while the CPU is held in reset. CPU stores affect only data RAM.
+    val instructionRam = new MuraxPipelinedMemoryBusRam(
+      onChipRamSize = onChipRamSize,
+      onChipRamHexFile = onChipRamHexFile,
+      pipelinedMemoryBusConfig = pipelinedMemoryBusConfig,
+      bigEndian = bigEndianDBus
+    )
+    val instructionAddressValid = iBus.cmd.pc >= U(0x80000000l, 32 bits) &&
+      iBus.cmd.pc < U(0x80000000l + onChipRamSize, 32 bits) && iBus.cmd.pc(1 downto 0) === 0
+    val loaderAddressValid = io.loaderAdr < U(onChipRamSize, 32 bits) &&
+      io.loaderAdr(1 downto 0) === 0
+    iBus.cmd.ready := !io.loaderHold && instructionRam.io.bus.cmd.ready
+    instructionRam.io.bus.cmd.valid := Mux(io.loaderHold, io.loaderCyc && loaderAddressValid,
+      iBus.cmd.fire && instructionAddressValid)
+    instructionRam.io.bus.cmd.address := Mux(io.loaderHold, io.loaderAdr, iBus.cmd.pc)
+    instructionRam.io.bus.cmd.data := io.loaderDat
+    instructionRam.io.bus.cmd.mask := io.loaderSel
+    instructionRam.io.bus.cmd.write := io.loaderHold && io.loaderWe
+    val instructionRspValid = RegNext(iBus.cmd.fire) init(False)
+    val instructionRspAddressValid = RegNext(instructionAddressValid) init(False)
+    iBus.rsp.valid := instructionRspValid
+    iBus.rsp.inst := Mux(instructionRspAddressValid, instructionRam.io.bus.rsp.data, B(0, 32 bits))
+    iBus.rsp.error := !instructionRspAddressValid
+
+    val cpuRamBus = PipelinedMemoryBus(pipelinedMemoryBusConfig)
+    mainBusMapping += cpuRamBus -> (0x80000000l, onChipRamSize)
+    // The board wrapper holds the SoC in reset while the loader owns RAM.
+    ram.io.bus.cmd.valid := Mux(io.loaderHold, io.loaderCyc && loaderAddressValid, cpuRamBus.cmd.valid)
+    ram.io.bus.cmd.address := Mux(io.loaderHold, io.loaderAdr, cpuRamBus.cmd.address)
+    ram.io.bus.cmd.data := Mux(io.loaderHold, io.loaderDat, cpuRamBus.cmd.data)
+    ram.io.bus.cmd.mask := Mux(io.loaderHold, io.loaderSel, cpuRamBus.cmd.mask)
+    ram.io.bus.cmd.write := Mux(io.loaderHold, io.loaderWe, cpuRamBus.cmd.write)
+    cpuRamBus.cmd.ready := !io.loaderHold && ram.io.bus.cmd.ready
+    cpuRamBus.rsp.valid := !io.loaderHold && ram.io.bus.rsp.valid
+    cpuRamBus.rsp.data := ram.io.bus.rsp.data
+    io.loaderRdt := ram.io.bus.rsp.data
+
+    val apbBridge = new PipelinedMemoryBusToApbBridge(
+      apb3Config = Apb3Config(
+        addressWidth = 20,
+        dataWidth = 32
+      ),
+      pipelineBridge = pipelineApbBridge,
+      pipelinedMemoryBusConfig = pipelinedMemoryBusConfig
+    )
+    mainBusMapping += apbBridge.io.pipelinedMemoryBus -> (0xF0000000l, 1 MB)
+
+
+
+    //******** APB peripherals *********
+    val apbMapping = ArrayBuffer[(Apb3, SizeMapping)]()
+    val gpioACtrl = Apb3Gpio(gpioWidth = gpioWidth, withReadSync = true)
+    io.gpioA <> gpioACtrl.io.gpio
+    apbMapping += gpioACtrl.io.apb -> (0x00000, 4 kB)
+
+    val timer = new MuraxApb3Timer()
+    timerInterrupt setWhen(timer.io.interrupt)
+    apbMapping += timer.io.apb     -> (0x20000, 4 kB)
+
+    val mailbox = new MuraxDebugMailbox
+    apbMapping += mailbox.io.apb -> (0x30000, 4 kB)
+    io.debugMailbox := mailbox.io.snapshot
+
+    val xip = ifGen(genXip)(new Area{
+      val ctrl = Apb3SpiXdrMasterCtrl(xipConfig)
+      ctrl.io.spi <> io.xip
+      externalInterrupt setWhen(ctrl.io.interrupt)
+      apbMapping += ctrl.io.apb     -> (0x1F000, 4 kB)
+
+      val accessBus = new PipelinedMemoryBus(PipelinedMemoryBusConfig(24,32))
+      mainBusMapping += accessBus -> (0xE0000000l, 16 MB)
+
+      ctrl.io.xip.fromPipelinedMemoryBus() << accessBus
+      val bootloader = Apb3Rom("src/main/c/murax/xipBootloader/crt.bin")
+      apbMapping += bootloader.io.apb     -> (0x1E000, 4 kB)
+    })
+
+
+
+    //******** Memory mappings *********
+    val apbDecoder = Apb3Decoder(
+      master = apbBridge.io.apb,
+      slaves = apbMapping.toSeq
+    )
+
+    val mainBusDecoder = new Area {
+      val logic = new MuraxPipelinedMemoryBusDecoder(
+        master = dataMaster,
+        specification = mainBusMapping.toSeq,
+        pipelineMaster = pipelineMainBus
+      )
+    }
+  }
+
+  val cpuDebug = system.cpu.rework {
+    val pc = out Bits(32 bits)
+    val valid = out Bool()
+    pc := system.cpu.lastStagePc.asBits
+    valid := system.cpu.lastStageIsFiring
+    (pc, valid)
+  }
+  val debug = new ClockingArea(systemClockDomain) {
+    val pc = Reg(Bits(32 bits)) init(0)
+    when(cpuDebug._2) {
+      pc := cpuDebug._1
+    }
+  }
+  io.debugPc := debug.pc
+}

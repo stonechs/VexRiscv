@@ -1,45 +1,36 @@
-# Experiment record: v21-timing
+# I-Bus / D-Bus 独立 RAM 实验
 
-## Goal
-- Hypothesis: 合并加减法进位链可在不增加数据通路拍数的情况下满足 27 MHz。
-- Question this experiment should answer: 恢复旁路后能否满足 27 MHz 布线时序。
+## 基线与目标
 
-## Baseline
-- Repository: D:\2026work\Vex\murax_tangnano4k
-- Base ref: HEAD
-- Base commit: 7062b399ce4afeec4714f663177610837bc66423
-- Experiment mode (detached / long-lived branch): Branch
-- Started (local time): 2026-12-16 20:53:48 -05:00
+- 基线 V2.1，提交 `7e6ed33328baeb093154921a9197c680e2329e96`。
+- 分支 `exp/harvard-split`，2026-12-16 开始。验证消除取指与数据访存对共享 RAM 的争用能提升多少吞吐。
 
-## Changes
-- 恢复 V1.1 数据旁路。新增组合加减法进位实现和 V2.1 生成入口，保持流水级与总线配置。
-- 上游 baf7dc82 使用独立归档副本构建，所有实验输出保存在本工作树。
+## 实现
 
-## Build and test
-| Type | Exact command | Result |
-|---|---|---|
-| Build | ./tools/jtag_port/build.ps1 -V21 | SBT、Gowin 综合布线和位流成功 |
-| Package | ./tools/release_v21/package_v21.ps1 -SkipBuild | 29 项文件哈希 |
-| Test | ./tools/jtag_port/test.ps1 -V21；交付 RTL Dhrystone 100 次；独立 Gowin 重建 | PASS，87,720 拍，10,000 组算术通过，Fmax 27.058 MHz |
+- 保留 V2.1 两级流水、数据旁路、同步寄存器堆、无取指注入级、直接 D-Bus、RV32I 和无 UART 配置。
+- I-Bus 接独立同步 8 KiB RAM。D-Bus 接另一块 8 KiB RAM 和原 APB 外设。两侧 RAM 均映射到 `0x80000000` 起的相同地址范围。
+- JTAG HOLD 期间下载写入两块 RAM，读回来自数据 RAM。CPU 的普通 store 仅修改数据 RAM，运行时修改代码不会同步到指令 RAM。
 
-## Measurements
-| Metric | Baseline | Experiment | Method |
-|---|---:|---:|---|
-| Fmax MHz | 26.575 | 27.058 | Gowin 布线 STA，27 MHz 约束 |
-| Setup slack ns | -0.592 | +0.080 | Gowin timing_paths |
-| LUT | 1542 | 1531 | Gowin PnR |
-| ALU | 264 | 264 | Gowin PnR |
-| FF | 1010 | 1010 | Gowin PnR |
-| BSRAM | 6 | 6 | Gowin PnR |
+## 验证与测量
 
-其他独立布线试验使用分离加减法得到 25.105 MHz，8 位分段进位得到 21.495 MHz，组合总线 ready 改写得到 27.003 MHz。选用单条进位链。
+| 项目 | V2.1 共享 RAM | 独立 RAM |
+|---|---:|---:|
+| Dhrystone 100 次 RTL 自检 | 通过 | 通过 |
+| 计时周期 | 87,720 | 82,718 |
+| DMIPS/MHz（按 1757 折算） | 0.6488 | 0.6881 |
+| 27 MHz 标称折算 DMIPS | 17.52 | 18.58 |
+| LUT | 1,531 | 1,528 |
+| ALU | 264 | 263 |
+| FF | 1,010 | 1,015 |
+| BSRAM | 6 | 10 |
+| 布线 Fmax | 27.058 MHz | 27.119 MHz |
 
-## Conclusion
-- Result: 达到 27 MHz 约束，保留原数据通路拍数。
-- Limitations / uncertainty: +0.080 ns 余量很小，PR1014 警告仍在，未写单板。
-- Follow-up: 单板运行及实测时钟需另行验证。
+双 RAM 同周期 I/D RAM 请求 8,858 次。计时周期减少 5.70%，等频吞吐提高 6.05%。JTAG 同步下载与程序执行联合仿真通过。Gowin V1.9.11.03 完成综合、布线及位流生成，BSRAM 已满。未进行单板下载或实测。基线资源取自 [V2.1 报告](docs/v2.1.md)。
 
-## Archive
-- Commit: 见 exp/v21-timing 的最新提交
-- Branch or tag: exp/v21-timing
-- Kept outputs: dist/V2.1；试验综合报告保存在 build/ 下。
+## 复现
+
+在实验工作树运行 `./tools/harvard/test.ps1`，生成两种 RTL 并运行相同 RV32I 固件。已有 RTL 可用 `-SkipGenerate`。使用 `./tools/jtag_port/build.ps1 -Harvard` 生成 Gowin 工程与位流，输出在 `build/jtag_harvard_no_uart/`。构建沿用项目的本机工具链路径，SBT 使用工作树同级父目录下的 `upstream` 源码副本。
+
+## 限制
+
+结果为 RTL 仿真和工具布线报告。27 MHz 为标称频率，尚未实测板载时钟。双 RAM 无运行时指令/数据一致性机制。

@@ -1,0 +1,46 @@
+`timescale 1ns/1ps
+module harvard_dhrystone_tb;
+  reg clk = 0, rst = 1;
+  wire [39:0] mailbox;
+  always #10 clk = ~clk;
+  MuraxJtag dut (
+    .io_mainClk(clk), .io_asyncReset(rst),
+    .io_loaderHold(1'b0), .io_loaderCyc(1'b0), .io_loaderWe(1'b0),
+    .io_loaderAdr(32'd0), .io_loaderDat(32'd0), .io_loaderSel(4'd0),
+    .io_jtag_tms(1'b0), .io_jtag_tdi(1'b0), .io_jtag_tck(1'b0),
+    .io_gpioA_read(32'd0), .io_debugMailbox(mailbox)
+  );
+`ifdef HARVARD
+  integer simultaneous = 0;
+  always @(posedge clk)
+    if (!rst && dut.system_instructionRam.io_bus_cmd_valid && dut.system_ram.io_bus_cmd_valid)
+      simultaneous = simultaneous + 1;
+`endif
+  initial begin
+    #1;
+    $readmemh("lane0.hex", dut.system_ram.ram_symbol0);
+    $readmemh("lane1.hex", dut.system_ram.ram_symbol1);
+    $readmemh("lane2.hex", dut.system_ram.ram_symbol2);
+    $readmemh("lane3.hex", dut.system_ram.ram_symbol3);
+`ifdef HARVARD
+    $readmemh("lane0.hex", dut.system_instructionRam.ram_symbol0);
+    $readmemh("lane1.hex", dut.system_instructionRam.ram_symbol1);
+    $readmemh("lane2.hex", dut.system_instructionRam.ram_symbol2);
+    $readmemh("lane3.hex", dut.system_instructionRam.ram_symbol3);
+`endif
+    repeat (5) @(negedge clk);
+    rst = 0;
+    wait (mailbox[39:32] != 0);
+    if (mailbox[31:30] !== 2'b10)
+      $fatal(1, "Dhrystone failed: %h", mailbox);
+    $display("PASS Dhrystone cycles=%0d", mailbox[29:0]);
+`ifdef HARVARD
+    $display("Simultaneous instruction/data RAM requests=%0d", simultaneous);
+`endif
+    $finish;
+  end
+  initial begin
+    #10000000;
+    $fatal(1, "Dhrystone timeout: %h", mailbox);
+  end
+endmodule
