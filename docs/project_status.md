@@ -54,3 +54,7 @@
 ## 无旁路、无注入级
 
 同步寄存器堆版本 Dhrystone 100 次自检通过，101,321 拍，约 0.5617 DMIPS/MHz。访存和 JTAG 仿真通过。见 [报告](dhrystone_no_bypass_no_injector.md)。
+
+## V1.0.1
+
+同步寄存器堆、有旁路、无注入级为默认 JTAG 构建。RTL 回归及 SRAM 校验通过，板上 Dhrystone 自检通过，43,900,020 拍。27 MHz 标称折算 17.502 DMIPS。Fmax 26.367 MHz，27 MHz 时序未满足。详见 [V1.0.1](v1.0.1.md)。
