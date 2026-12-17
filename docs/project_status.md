@@ -44,3 +44,7 @@
 ## 关闭取指注入级实验
 
 异步读寄存器堆下关闭 injectorStage 后，Dhrystone 100 次自检通过，耗时 87,720 拍。同步读直接关闭版本未通过。详见 [实验报告](dhrystone_no_injector.md)。
+
+## 同步寄存器堆、关闭注入级
+
+使用 SYNC、readInExecute=true，保留数据旁路。Dhrystone 100 次自检 87,720 拍，访存和 JTAG 仿真通过。尚未综合或上板。见 [实验报告](dhrystone_no_injector.md)。
