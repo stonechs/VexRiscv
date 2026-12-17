@@ -5,7 +5,8 @@ import vexriscv.plugin._
 
 object MuraxTangNano4KJtagHarvard {
   def main(args: Array[String]): Unit = {
-    require(args.length == 1)
+    require(args.length == 1 || (args.length == 2 && Set("injector", "fork", "buffer", "decoupled", "early").contains(args(1))))
+    val mode = if (args.length == 2) args(1) else "default"
     val config = MuraxConfig.default.copy(
       coreFrequency = 27 MHz,
       pipelineDBus = false,
@@ -16,10 +17,12 @@ object MuraxTangNano4KJtagHarvard {
       require(index >= 0)
       index
     }
-    config.cpuPlugins(indexOf(_.isInstanceOf[IBusSimplePlugin])) = new IBusSimplePlugin(
-      resetVector = 0x80000000l, cmdForkOnSecondStage = false,
-      cmdForkPersistence = false, prediction = NONE, catchAccessFault = false,
-      compressedGen = false, injectorStage = false
+    config.cpuPlugins(indexOf(_.isInstanceOf[IBusSimplePlugin])) = if (mode == "early") {
+      new HarvardEarlyIBusPlugin(resetVector = 0x80000000l)
+    } else new IBusSimplePlugin(
+      resetVector = 0x80000000l, cmdForkOnSecondStage = mode == "fork" || mode == "decoupled",
+      cmdForkPersistence = mode == "buffer" || mode == "decoupled", prediction = NONE, catchAccessFault = false,
+      compressedGen = false, injectorStage = mode == "injector"
     )
     config.cpuPlugins(indexOf(_.isInstanceOf[BranchPlugin])) = new BranchPlugin(
       earlyBranch = true, catchAddressMisaligned = false

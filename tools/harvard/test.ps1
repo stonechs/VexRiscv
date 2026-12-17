@@ -1,4 +1,4 @@
-param([switch]$SkipGenerate)
+param([switch]$SkipGenerate, [switch]$FetchModes)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $suite = 'C:/Users/maco/AppData/Local/oss-cad-suite/environment.ps1'
@@ -8,11 +8,20 @@ $vvp = (Get-Command vvp -ErrorAction Stop).Source
 if (!$SkipGenerate) {
     & (Join-Path $root 'tools/jtag_port/build.ps1') -V21 -GenerateOnly
     & (Join-Path $root 'tools/jtag_port/build.ps1') -Harvard -GenerateOnly
+    if ($FetchModes) {
+        foreach ($mode in @('injector', 'fork', 'buffer', 'decoupled', 'early')) {
+            & (Join-Path $root 'tools/jtag_port/build.ps1') -Harvard -FetchMode $mode -GenerateOnly
+        }
+    }
 }
 & (Join-Path $root 'tests/dhrystone/build.ps1') -Iterations 100
 $image = Join-Path $root 'build/dhrystone/run-100/dhrystone.bin'
 $results = @{}
-foreach ($variant in @('jtag_v21_final_no_uart', 'jtag_harvard_no_uart')) {
+$variants = @('jtag_v21_final_no_uart', 'jtag_harvard_no_uart')
+if ($FetchModes) {
+    $variants += @('injector', 'fork', 'buffer', 'decoupled', 'early') | ForEach-Object { "jtag_harvard_${_}_no_uart" }
+}
+foreach ($variant in $variants) {
     $generated = Join-Path $root "build/$variant/generated"
     $out = Join-Path $root "build/harvard_compare/$variant"
     New-Item -ItemType Directory -Force -Path $out | Out-Null
@@ -25,7 +34,7 @@ foreach ($variant in @('jtag_v21_final_no_uart', 'jtag_harvard_no_uart')) {
     Push-Location $out
     try {
         $defines = @()
-        if ($variant -eq 'jtag_harvard_no_uart') { $defines += '-DHARVARD' }
+        if ($variant -like 'jtag_harvard*') { $defines += '-DHARVARD' }
         & $iverilog '-g2012' '-s' 'harvard_dhrystone_tb' @defines '-o' 'sim.vvp' `
             'MuraxJtag.v' "$root/tests/harvard/dhrystone_tb.v"
         if ($LASTEXITCODE -ne 0) { throw "Compilation failed for $variant" }
