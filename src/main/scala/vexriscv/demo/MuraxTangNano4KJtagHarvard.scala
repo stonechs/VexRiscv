@@ -11,7 +11,7 @@ object MuraxTangNano4KJtagHarvard {
     val config = MuraxConfig.default.copy(
       coreFrequency = 27 MHz,
       pipelineDBus = false,
-      onChipRamHexFile = "src/main/ressource/hex/muraxDemo.hex"
+      onChipRamHexFile = if (sys.env.getOrElse("VEX_DATA_SP4K", "0") == "1") sys.env("VEX_V23_BOOT_HEX") else "src/main/ressource/hex/muraxDemo.hex"
     )
     def indexOf(matches: Any => Boolean): Int = {
       val index = config.cpuPlugins.indexWhere(matches)

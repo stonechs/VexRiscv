@@ -1,7 +1,13 @@
-param([ValidateSet('none','load','jalr','pc','ras')][string]$TimingOpt = 'none', [ValidateSet('0','1','2')][string]$RasDepth = '0', [ValidateSet('none','mask','split','retime')][string]$FetchValidStudy = 'none', [ValidateSet('none','flat','decision','combo')][string]$PcFeedbackStudy = 'none', [ValidateSet('none','hold','ready','compare','combo')][string]$TimingStudy = 'none', [ValidateSet('legacy','finalmux','onehot','fullfinal')][string]$LoadSelectStudy = 'legacy', [ValidateSet('none','branchguard','lwonly','both')][string]$LoadBypassStudy = 'none', [switch]$GenerateOnly, [Alias('V22')][switch]$Optimized, [switch]$V21, [switch]$Harvard, [switch]$ThreeStage, [switch]$NoMemoryBypass, [switch]$AluOnlyMemoryBypass, [switch]$FastFetchEnable, [switch]$FastAddress, [switch]$FastOperands, [ValidateSet('none','jal','target','redirect','static','jalr','targetstatic')][string]$BranchStudy = 'none', [ValidateSet('default','injector','fork','buffer','decoupled','early')][string]$FetchMode = 'default', [switch]$Bypass, [switch]$TwoStage, [switch]$TwoStageBypass, [switch]$TwoStageBarrel, [switch]$TwoStageMulDiv, [switch]$DirectDBus, [switch]$TwoStageBypassDirect, [switch]$MuraxDefault, [switch]$TwoStageNoBypassDirect, [switch]$TwoStageNoInjector, [switch]$TwoStageAsyncInjector, [switch]$TwoStageNoInjectorSync, [switch]$TwoStageNoBypassNoInjectorSync)
+param([switch]$V23, [ValidateSet('full','none','wb','load','alu')][string]$BypassStudy = 'full', [ValidateSet('none','load','jalr','pc','ras')][string]$TimingOpt = 'none', [ValidateSet('0','1','2')][string]$RasDepth = '0', [ValidateSet('none','mask','split','retime')][string]$FetchValidStudy = 'none', [ValidateSet('none','flat','decision','combo')][string]$PcFeedbackStudy = 'none', [ValidateSet('none','hold','ready','compare','combo')][string]$TimingStudy = 'none', [ValidateSet('legacy','finalmux','onehot','fullfinal')][string]$LoadSelectStudy = 'legacy', [ValidateSet('none','branchguard','lwonly','both')][string]$LoadBypassStudy = 'none', [switch]$GenerateOnly, [Alias('V22')][switch]$Optimized, [switch]$V21, [switch]$Harvard, [switch]$ThreeStage, [switch]$NoMemoryBypass, [switch]$AluOnlyMemoryBypass, [switch]$FastFetchEnable, [switch]$FastAddress, [switch]$FastOperands, [ValidateSet('none','jal','target','redirect','static','jalr','targetstatic')][string]$BranchStudy = 'none', [ValidateSet('default','injector','fork','buffer','decoupled','early')][string]$FetchMode = 'default', [switch]$Bypass, [switch]$TwoStage, [switch]$TwoStageBypass, [switch]$TwoStageBarrel, [switch]$TwoStageMulDiv, [switch]$DirectDBus, [switch]$TwoStageBypassDirect, [switch]$MuraxDefault, [switch]$TwoStageNoBypassDirect, [switch]$TwoStageNoInjector, [switch]$TwoStageAsyncInjector, [switch]$TwoStageNoInjectorSync, [switch]$TwoStageNoBypassNoInjectorSync)
 $ErrorActionPreference = 'Stop'
-$configurationArgs = @($PSBoundParameters.Keys | Where-Object { $_ -notin @('GenerateOnly', 'Optimized') })
+$configurationArgs = @($PSBoundParameters.Keys | Where-Object { $_ -notin @('GenerateOnly', 'Optimized', 'BypassStudy', 'V23') })
 if ($Optimized -and $configurationArgs.Count) { throw 'Optimized cannot be combined with other configuration options' }
+if (!$PSBoundParameters.Count -or ($PSBoundParameters.Count -eq 1 -and $GenerateOnly)) { $V23 = $true }
+if ($V23) {
+    if ($configurationArgs.Count -or $Optimized -or $PSBoundParameters.ContainsKey('BypassStudy')) { throw 'V23 cannot be combined with other configuration options' }
+    $BypassStudy = 'alu'
+    $Optimized = $true
+}
 if ($Optimized -or !$configurationArgs.Count) {
     $Optimized = $true
     $Harvard = $ThreeStage = $AluOnlyMemoryBypass = $FastFetchEnable = $FastAddress = $FastOperands = $true
@@ -38,6 +44,10 @@ $entry = if ($Harvard) { 'MuraxTangNano4KJtagHarvard' } elseif ($V21) { 'MuraxTa
 if ($FastFetchEnable) { $variant += '_fast' }
 if ($FastAddress) { $variant += '_addr' }
 if ($FastOperands) { $variant += '_sel' }
+if ($BypassStudy -ne 'full' -and !$Optimized) { throw 'BypassStudy requires V22' }
+$env:VEX_DATA_SP4K = if ($V23) { '1' } else { '0' }
+$env:VEX_V23_BOOT_HEX = Join-Path $root "src/main/ressource/hex/muraxV23Boot.hex"
+$env:VEX_BYPASS_STUDY = $BypassStudy
 $env:VEX_TIMING_OPT = $TimingOpt
 $env:VEX_RAS_DEPTH = $RasDepth
 $env:VEX_FETCH_VALID_STUDY = $FetchValidStudy
@@ -54,7 +64,8 @@ if ($PcFeedbackStudy -ne "none") { $variant += "_pc_$PcFeedbackStudy" }
 if ($FetchValidStudy -ne "none") { $variant += "_valid_$FetchValidStudy" }
 if ($RasDepth -ne "0") { $variant += "_ras_$RasDepth" }
 if ($TimingOpt -ne "none") { $variant += "_opt_$TimingOpt" }
-if ($Optimized) { $variant += '_v22' }
+if ($V23) { $variant += '_v23' } elseif ($Optimized) { $variant += '_v22' }
+if (!$V23 -and $BypassStudy -ne 'full') { $variant += "_bypass_$BypassStudy" }
 $out = Join-Path $root "build/${variant}_no_uart"
 $generated = Join-Path $out 'generated'
 $javaHome = 'C:/Program Files/Eclipse Adoptium/jdk-17.0.21.10002-hotspot'
@@ -148,6 +159,7 @@ $project = @'
 </FileList></Project>
 '@
 $tcl = "open_project murax_jtag.gprj`nset_option -verilog_std sysv2017`nset_option -top_module murax_tangnano4k_jtag`nset_option -use_jtag_as_gpio 0`nset_option -bit_security 0`nrun all`nexit`n"
+if ($V23) { $project = $project.Replace('../../src/jtag/murax_tangnano4k_jtag.v', '../../src/jtag/murax_tangnano4k_jtag_v23.v') }
 if ($TimingStudy -in @('hold','combo')) {
     & python -B (Join-Path $root 'tools/harvard/prepare_loader_grant.py') $root $out
     if ($LASTEXITCODE -ne 0) { throw 'Loader wrapper preparation failed' }

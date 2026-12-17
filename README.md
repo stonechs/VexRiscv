@@ -1,6 +1,8 @@
-# Murax Tang Nano 4K V2.2
+# Murax Tang Nano 4K V2.3
 
-V2.2 默认 JTAG 构建采用[正式三级流水配置](docs/official_harvard.md)，包含独立 I/D RAM、完整数据旁路和单项 RAS。运行 `./tools/jtag_port/build.ps1 -V22` 构建。历史 V2.1 交付件保持原样。
+V2.3 使用简单 ALU 和写回缓冲旁路，8 KiB 指令 RAM 与 4 KiB 单端口数据 RAM。运行 `./tools/jtag_port/build.ps1 -V23` 构建。交付件见 [dist/V2.3](dist/V2.3/README.md)，详情见 [V2.3 配置](docs/official_v23.md)。
+
+V2.2 JTAG 构建采用[正式三级流水配置](docs/official_harvard.md)，包含独立 I/D RAM、完整数据旁路和单项 RAS。运行 `./tools/jtag_port/build.ps1 -V22` 构建。历史 V2.1 交付件保持原样。
 
 V2.2 交付件见 [dist/V2.2](dist/V2.2/README.md)。使用 `./tools/release_v22/package_v22.ps1` 可重新构建和打包到不存在的输出目录。
 

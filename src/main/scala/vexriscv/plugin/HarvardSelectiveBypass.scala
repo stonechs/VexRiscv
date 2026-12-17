@@ -17,10 +17,12 @@ class HarvardSelectiveBypass extends HazardSimplePlugin(
 ) {
   import Riscv._
   override def build(pipeline: VexRiscv): Unit = {
-    val bypassExecute = true
-    val bypassMemory = true
-    val bypassWriteBack = true
-    val bypassWriteBackBuffer = true
+    val bypassStudy = sys.env.getOrElse("VEX_BYPASS_STUDY", "full")
+    require(Set("full", "none", "wb", "load", "alu").contains(bypassStudy))
+    val bypassExecute = bypassStudy == "full"
+    val bypassMemory = Set("full", "load", "alu").contains(bypassStudy)
+    val bypassWriteBack = bypassStudy == "full"
+    val bypassWriteBackBuffer = bypassStudy != "none"
     val pessimisticUseSrc = false
     val pessimisticWriteRegFile = false
     val pessimisticAddressMatch = false
@@ -60,10 +62,10 @@ class HarvardSelectiveBypass extends HazardSimplePlugin(
         val loadTypeAllowed = if (study == "lwonly" || study == "both")
           insn(14 downto 12) === B(2, 3 bits) else True
         val consumerAllowed = if (study == "branchguard" || study == "both") !branchConsumer else True
-        val fastLoad = if (memoryAlu) {
+        val fastLoad = if (memoryAlu && Set("full", "load").contains(bypassStudy)) {
           insn(6 downto 0) === B(0x03, 7 bits) && loadCanForward && loadTypeAllowed && consumerAllowed
         } else False
-        val normalBypassable = if (memoryAlu) baseBypassable && simpleAlu else baseBypassable
+        val normalBypassable = if (memoryAlu) baseBypassable && simpleAlu && Bool(Set("full", "alu").contains(bypassStudy)) else baseBypassable
         val runtimeBypassableValue = normalBypassable || fastLoad
         // Use the registered execute result. The MEM output also contains
         // the load-response mux, which would retain a RAM-to-EX path.

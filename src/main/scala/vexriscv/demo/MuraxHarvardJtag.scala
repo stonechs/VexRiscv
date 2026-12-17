@@ -132,17 +132,21 @@ case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false, th
 
     val iBus = cpu.plugins.collectFirst { case p: IBusSimplePlugin => p.iBus }.get
     val dBus = cpu.plugins.collectFirst { case p: DBusSimplePlugin => p.dBus }.get
+    val dataSp4k = sys.env.getOrElse("VEX_DATA_SP4K", "0") == "1"
     val dataMaster = dBus.toPipelinedMemoryBus()
     dBus.rsp.error := False
 
     //****** MainBus slaves ********
     val mainBusMapping = ArrayBuffer[(PipelinedMemoryBus,SizeMapping)]()
-    val ram = new MuraxPipelinedMemoryBusRam(
+    val ram = if (!dataSp4k) new MuraxPipelinedMemoryBusRam(
       onChipRamSize = onChipRamSize,
       onChipRamHexFile = onChipRamHexFile,
       pipelinedMemoryBusConfig = pipelinedMemoryBusConfig,
       bigEndian = bigEndianDBus
-    )
+    ) else null
+    val spRam = if (dataSp4k) new MuraxDataSp4k else null
+    val ramBus = PipelinedMemoryBus(pipelinedMemoryBusConfig)
+    if (dataSp4k) ramBus <> spRam.io.bus else ramBus <> ram.io.bus
     // Instruction RAM has its own synchronous port. The loader writes both
     // memories while the CPU is held in reset. CPU stores affect only data RAM.
     val instructionRam = new MuraxPipelinedMemoryBusRam(
@@ -167,14 +171,15 @@ case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false, th
       (iBus.cmd.pc(31 downto regionBits) === U(BigInt(0x80000000L) >> regionBits, (32 - regionBits) bits)) &&
         iBus.cmd.pc(1 downto 0) === 0
     }
-    val loaderAddressValid = io.loaderAdr < U(onChipRamSize, 32 bits) &&
+    val loaderAddressValid = io.loaderAdr < U(if (dataSp4k) BigInt(12288) else onChipRamSize, 32 bits) &&
       io.loaderAdr(1 downto 0) === 0
+    val loaderData = if (dataSp4k) io.loaderAdr >= U(8192, 32 bits) else False
     val isolateLoader = Set("hold", "combo").contains(sys.env.getOrElse("VEX_TIMING_STUDY", "none"))
     iBus.cmd.ready := (if (isolateLoader) instructionRam.io.bus.cmd.ready else !io.loaderHold && instructionRam.io.bus.cmd.ready)
     // Invalid fetches still return zero through instructionRspAddressValid.
     // Reading the RAM unconditionally removes the range check from its enable path.
     val fetchRamEnable = if (fastFetchEnable) iBus.cmd.fire else iBus.cmd.fire && instructionAddressValid
-    instructionRam.io.bus.cmd.valid := Mux(io.loaderHold, io.loaderCyc && loaderAddressValid, fetchRamEnable)
+    instructionRam.io.bus.cmd.valid := Mux(io.loaderHold, io.loaderCyc && loaderAddressValid && !loaderData, fetchRamEnable)
     instructionRam.io.bus.cmd.address := Mux(io.loaderHold, io.loaderAdr, iBus.cmd.pc)
     instructionRam.io.bus.cmd.data := io.loaderDat
     instructionRam.io.bus.cmd.mask := io.loaderSel
@@ -197,17 +202,20 @@ case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false, th
     iBus.rsp.error := !instructionRspAddressValid
 
     val cpuRamBus = PipelinedMemoryBus(pipelinedMemoryBusConfig)
-    mainBusMapping += cpuRamBus -> (0x80000000l, onChipRamSize)
+    if (dataSp4k) mainBusMapping += cpuRamBus -> (0x80002000l, 4 kB)
+    else mainBusMapping += cpuRamBus -> (0x80000000l, onChipRamSize)
     // The board wrapper holds the SoC in reset while the loader owns RAM.
-    ram.io.bus.cmd.valid := Mux(io.loaderHold, io.loaderCyc && loaderAddressValid, cpuRamBus.cmd.valid)
-    ram.io.bus.cmd.address := Mux(io.loaderHold, io.loaderAdr, cpuRamBus.cmd.address)
-    ram.io.bus.cmd.data := Mux(io.loaderHold, io.loaderDat, cpuRamBus.cmd.data)
-    ram.io.bus.cmd.mask := Mux(io.loaderHold, io.loaderSel, cpuRamBus.cmd.mask)
-    ram.io.bus.cmd.write := Mux(io.loaderHold, io.loaderWe, cpuRamBus.cmd.write)
-    cpuRamBus.cmd.ready := (if (isolateLoader) ram.io.bus.cmd.ready else !io.loaderHold && ram.io.bus.cmd.ready)
-    cpuRamBus.rsp.valid := (if (isolateLoader) ram.io.bus.rsp.valid else !io.loaderHold && ram.io.bus.rsp.valid)
-    cpuRamBus.rsp.data := ram.io.bus.rsp.data
-    io.loaderRdt := ram.io.bus.rsp.data
+    ramBus.cmd.valid := Mux(io.loaderHold, io.loaderCyc && loaderAddressValid && (if (dataSp4k) loaderData else True), cpuRamBus.cmd.valid)
+    ramBus.cmd.address := Mux(io.loaderHold, io.loaderAdr, cpuRamBus.cmd.address)
+    ramBus.cmd.data := Mux(io.loaderHold, io.loaderDat, cpuRamBus.cmd.data)
+    ramBus.cmd.mask := Mux(io.loaderHold, io.loaderSel, cpuRamBus.cmd.mask)
+    ramBus.cmd.write := Mux(io.loaderHold, io.loaderWe, cpuRamBus.cmd.write)
+    cpuRamBus.cmd.ready := (if (isolateLoader) ramBus.cmd.ready else !io.loaderHold && ramBus.cmd.ready)
+    cpuRamBus.rsp.valid := (if (isolateLoader) ramBus.rsp.valid else !io.loaderHold && ramBus.rsp.valid)
+    cpuRamBus.rsp.data := ramBus.rsp.data
+    // The CPU clock domain remains in reset during loading. The loader holds
+    // its address until acknowledgement, so select the readback directly.
+    io.loaderRdt := (if (dataSp4k) Mux(loaderData, ramBus.rsp.data, instructionRam.io.bus.rsp.data) else ramBus.rsp.data)
 
     val apbBridge = new PipelinedMemoryBusToApbBridge(
       apb3Config = Apb3Config(

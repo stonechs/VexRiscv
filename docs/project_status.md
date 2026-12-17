@@ -1,5 +1,11 @@
 # 项目状态
 
+## 2026-12-17 V2.3 正式版本
+
+采用三级流水、简单 ALU 与写回缓冲旁路、8 KiB 指令 RAM 和 4 KiB SP 数据 RAM。已生成 [V2.3 交付件](../dist/V2.3/README.md)。Dhrystone RTL 仿真为 52,019 拍，1.0941 DMIPS/MHz。布线 Fmax 27.029 MHz，余量仅 0.041 ns。访存、加载边界及 JTAG 仿真通过。尚未进行单板验证。见 [V2.3 配置](official_v23.md)。
+
+
+
 ## V2.2 交付
 
 已生成 [dist/V2.2](../dist/V2.2/README.md)，包含 Gowin 工程、位流、下载与调试脚本、Dhrystone 固件及 SHA256 清单。交付件在独立副本中重建得到 25.361 MHz，Dhrystone RTL 仿真为 50,919 拍。校验值、工程路径和脚本语法检查通过。位流尚未写入单板。
