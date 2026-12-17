@@ -102,3 +102,22 @@ BSRAM 均为 10。Fmax 由布线 setup slack 换算。hold 和 ready 的最差�
 三版 Dhrystone、JTAG、地址向量和主机测试通过。flat/combo 的 10000 组 PC 优先级测试通过，decision/combo 的 40016 组分支比较通过。测试台修正了 Icarus force 位选和减法控制初值。未上板。
 
 复现时在原 targetstatic、LoadBypassStudy both 构建命令后加入 `-PcFeedbackStudy flat|decision|combo`，测试脚本使用相同参数。日志 build/build_<mode>.log、build/test_<mode>.log。保留默认版本，实验分支独立保存。
+
+## 取指地址有效性检查实验
+
+基线 49ee6d4，三级流水、I/D RAM 分离、targetstatic、Load 末级 MUX。保持响应拍数与 CPU 数据通路级数不变。mask 用高位相等判断替代上下界比较。split 分别寄存高位、中位和对齐判断，响应端合并。retime 先寄存 PC 高位与对齐结果，再比较区域。combo 在原分支 PC 反馈组合上叠加 split 或 retime。
+
+| 方案 | 布线 Fmax MHz | 27 MHz setup slack ns | LUT | ALU | FF | BSRAM | Dhrystone 周期 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 基线 | 24.712 | -3.429 | 1798 | 372 | 1175 | 10 | 68018 |
+| mask | 24.711 | -3.429 | 1798 | 372 | 1175 | 10 | 68018 |
+| split | 24.093 | -4.468 | 1776 | 372 | 1176 | 10 | 68018 |
+| retime | 27.016 | 0.023 | 1784 | 372 | 1193 | 10 | 68018 |
+| split + PC combo | 24.205 | -4.277 | 1786 | 372 | 1176 | 10 | 68018 |
+| retime + PC combo | 24.004 | -4.622 | 1785 | 372 | 1193 | 10 | 68018 |
+
+Fmax 取 Gowin 布线报告，基线沿用前次记录的舍入值。retime 比基线提高约 9.3%，增加 18 个 FF，减少 14 个 LUT。Dhrystone 均为约 0.8368 DMIPS/MHz。retime 最差路径从 execute_to_memory_INSTRUCTION_8 经操作数选择、加法及 PC 选择到指令 RAM 地址，数据延迟 36.971 ns。第二条路径到地址有效性寄存器，slack 0.212 ns。与 PC combo 叠加后没有保持频率收益。
+
+各版 Dhrystone、JTAG、32768 组地址生成、10007 组取指有效性和主机测试通过。PC combo 另通过 10000 组 PC 优先级与 40016 组分支比较测试。未上板。retime 仅在 RAM 区域大小为满足约束的二次幂时启用，默认配置保持原样。27 MHz 仅有 0.023 ns 正裕量，单次布线结果不足以确认稳定裕量。
+
+构建沿用 -Harvard -ThreeStage -AluOnlyMemoryBypass -FastFetchEnable -FastAddress -FastOperands -BranchStudy targetstatic -LoadBypassStudy both，增加 -FetchValidStudy mask|split|retime。组合另加 -PcFeedbackStudy combo。测试使用 tools/harvard/test_fast_paths.ps1 -BranchStudy targetstatic -LoadBypassStudy both -FetchValidStudy <mode>，组合另加 -PcFeedbackStudy combo。日志见 build/build_<mode>.log 和 build/test_<mode>.log，组合日志名为 split_combo、retime_combo。

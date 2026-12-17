@@ -151,8 +151,22 @@ case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false, th
       pipelinedMemoryBusConfig = pipelinedMemoryBusConfig,
       bigEndian = bigEndianDBus
     )
-    val instructionAddressValid = iBus.cmd.pc >= U(0x80000000l, 32 bits) &&
-      iBus.cmd.pc < U(0x80000000l + onChipRamSize, 32 bits) && iBus.cmd.pc(1 downto 0) === 0
+    // Optional experiments keep the response latency unchanged.
+    val fetchValidStudy = sys.env.getOrElse("VEX_FETCH_VALID_STUDY", "none")
+    require(Set("none", "mask", "split", "retime").contains(fetchValidStudy))
+    val regionBits = onChipRamSize.bitLength - 1
+    if (fetchValidStudy != "none") {
+      require(onChipRamSize > 0 && (onChipRamSize & (onChipRamSize - 1)) == 0)
+      require(regionBits > 2 && regionBits < 22)
+      require((BigInt(0x80000000L) & (onChipRamSize - 1)) == 0)
+    }
+    val instructionAddressValid = if (fetchValidStudy == "none") {
+      iBus.cmd.pc >= U(0x80000000l, 32 bits) &&
+        iBus.cmd.pc < U(0x80000000l + onChipRamSize, 32 bits) && iBus.cmd.pc(1 downto 0) === 0
+    } else {
+      (iBus.cmd.pc(31 downto regionBits) === U(BigInt(0x80000000L) >> regionBits, (32 - regionBits) bits)) &&
+        iBus.cmd.pc(1 downto 0) === 0
+    }
     val loaderAddressValid = io.loaderAdr < U(onChipRamSize, 32 bits) &&
       io.loaderAdr(1 downto 0) === 0
     val isolateLoader = Set("hold", "combo").contains(sys.env.getOrElse("VEX_TIMING_STUDY", "none"))
@@ -166,7 +180,18 @@ case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false, th
     instructionRam.io.bus.cmd.mask := io.loaderSel
     instructionRam.io.bus.cmd.write := io.loaderHold && io.loaderWe
     val instructionRspValid = RegNext(iBus.cmd.fire) init(False)
-    val instructionRspAddressValid = RegNext(instructionAddressValid) init(False)
+    val instructionRspAddressValid = if (fetchValidStudy == "split") {
+      val high = RegNext(iBus.cmd.pc(31 downto 22) === U(0x200, 10 bits)) init(False)
+      val middle = RegNext(iBus.cmd.pc(21 downto regionBits) === 0) init(False)
+      val aligned = RegNext(iBus.cmd.pc(1 downto 0) === 0) init(False)
+      high && middle && aligned
+    } else if (fetchValidStudy == "retime") {
+      val high = RegNext(iBus.cmd.pc(31 downto regionBits)) init(0)
+      val aligned = RegNext(iBus.cmd.pc(1 downto 0) === 0) init(False)
+      (high === U(BigInt(0x80000000L) >> regionBits, (32 - regionBits) bits)) && aligned
+    } else {
+      RegNext(instructionAddressValid) init(False)
+    }
     iBus.rsp.valid := instructionRspValid
     iBus.rsp.inst := Mux(instructionRspAddressValid, instructionRam.io.bus.rsp.data, B(0, 32 bits))
     iBus.rsp.error := !instructionRspAddressValid
