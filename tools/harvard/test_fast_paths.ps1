@@ -1,6 +1,10 @@
-param([ValidateSet('0','1','2')][string]$RasDepth = '0', [ValidateSet('none','mask','split','retime')][string]$FetchValidStudy = 'none', [ValidateSet('none','flat','decision','combo')][string]$PcFeedbackStudy = 'none', [ValidateSet('none','hold','ready','compare','combo')][string]$TimingStudy = 'none', [ValidateSet('legacy','finalmux','onehot')][string]$LoadSelectStudy = 'legacy', [ValidateSet('none','branchguard','lwonly','both')][string]$LoadBypassStudy = 'none', [ValidateSet('Address','Operands','Both')][string]$Variant = 'Both', [switch]$Generate,
+param([ValidateSet('none','load','jalr','pc','ras')][string]$TimingOpt = 'none', [ValidateSet('0','1','2')][string]$RasDepth = '0', [ValidateSet('none','mask','split','retime')][string]$FetchValidStudy = 'none', [ValidateSet('none','flat','decision','combo')][string]$PcFeedbackStudy = 'none', [ValidateSet('none','hold','ready','compare','combo')][string]$TimingStudy = 'none', [ValidateSet('legacy','finalmux','onehot','fullfinal')][string]$LoadSelectStudy = 'legacy', [ValidateSet('none','branchguard','lwonly','both')][string]$LoadBypassStudy = 'none', [ValidateSet('Address','Operands','Both')][string]$Variant = 'Both', [switch]$Generate,
       [ValidateSet('none','jal','target','redirect','static','jalr','targetstatic')][string]$BranchStudy = 'none')
 $ErrorActionPreference = 'Stop'
+if ($TimingOpt -eq 'load') {
+    if ($LoadBypassStudy -ne 'none') { throw 'TimingOpt load requires LoadBypassStudy none' }
+    $LoadSelectStudy = 'fullfinal'
+}
 if (!$PSBoundParameters.ContainsKey('LoadSelectStudy') -and $LoadBypassStudy -eq 'both') {
     $LoadSelectStudy = 'finalmux'
 }
@@ -12,7 +16,7 @@ $vvp = (Get-Command vvp -ErrorAction Stop).Source
 $suffix = switch ($Variant) { 'Address' { 'addr' } 'Operands' { 'sel' } 'Both' { 'addr_sel' } }
 if ($Generate) {
     & (Join-Path $root 'tools/jtag_port/build.ps1') -Harvard -ThreeStage -AluOnlyMemoryBypass -FastFetchEnable `
-        -FastAddress:($Variant -ne 'Operands') -FastOperands:($Variant -ne 'Address') -BranchStudy $BranchStudy -LoadBypassStudy $LoadBypassStudy -LoadSelectStudy $LoadSelectStudy -TimingStudy $TimingStudy -PcFeedbackStudy $PcFeedbackStudy -FetchValidStudy $FetchValidStudy -RasDepth $RasDepth -GenerateOnly
+        -FastAddress:($Variant -ne 'Operands') -FastOperands:($Variant -ne 'Address') -BranchStudy $BranchStudy -LoadBypassStudy $LoadBypassStudy -LoadSelectStudy $LoadSelectStudy -TimingStudy $TimingStudy -PcFeedbackStudy $PcFeedbackStudy -FetchValidStudy $FetchValidStudy -RasDepth $RasDepth -TimingOpt $TimingOpt -GenerateOnly
 }
 if ($BranchStudy -ne 'none') { $suffix += "_study_$BranchStudy" }
 if ($LoadBypassStudy -ne "none") { $suffix += "_load_$LoadBypassStudy" }
@@ -21,6 +25,7 @@ if ($TimingStudy -ne "none") { $suffix += "_timing_$TimingStudy" }
 if ($PcFeedbackStudy -ne "none") { $suffix += "_pc_$PcFeedbackStudy" }
 if ($FetchValidStudy -ne "none") { $suffix += "_valid_$FetchValidStudy" }
 if ($RasDepth -ne "0") { $suffix += "_ras_$RasDepth" }
+if ($TimingOpt -ne "none") { $suffix += "_opt_$TimingOpt" }
 $generated = Join-Path $root "build/jtag_harvard_three_stage_alu_fast_${suffix}_no_uart/generated"
 $out = Join-Path $root "build/test_fast_${suffix}"
 New-Item -ItemType Directory -Force -Path $out | Out-Null
@@ -46,8 +51,16 @@ try {
         & $vvp 'addr.vvp'
         if ($LASTEXITCODE -ne 0) { throw 'Address test failed' }
     }
+    if ($TimingOpt -eq 'jalr') {
+        & $iverilog '-g2012' '-s' 'jalr_target_tb' '-o' 'jalr_target.vvp' 'MuraxJtag.v' "$root/tests/harvard/jalr_target_tb.v"
+        if ($LASTEXITCODE -ne 0) { throw 'JALR target compilation failed' }
+        & $vvp 'jalr_target.vvp'
+        if ($LASTEXITCODE -ne 0) { throw 'JALR target failed' }
+    }
     if ($RasDepth -ne '0') {
-        & $iverilog '-g2012' '-s' 'harvard_dhrystone_tb' '-DHARVARD' '-o' 'ras_recovery.vvp' 'MuraxJtag.v' "$root/tests/harvard/ras_recovery_tb.v"
+        $rasDefines = @('-DHARVARD')
+        if ($TimingOpt -eq 'ras') { $rasDefines += '-DRAS_LIVE' }
+        & $iverilog '-g2012' '-s' 'harvard_dhrystone_tb' @rasDefines '-o' 'ras_recovery.vvp' 'MuraxJtag.v' "$root/tests/harvard/ras_recovery_tb.v"
         if ($LASTEXITCODE -ne 0) { throw 'RAS recovery compilation failed' }
         & $vvp 'ras_recovery.vvp'
         if ($LASTEXITCODE -ne 0) { throw 'RAS recovery failed' }
@@ -81,4 +94,26 @@ try {
     $env:PYTHONDONTWRITEBYTECODE = '1'
     & python "$root/tests/jtag/test_host.py"
     if ($LASTEXITCODE -ne 0) { throw 'Host tests failed' }
+    $bin = 'C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin'
+    $directed = Join-Path $out 'directed_load'
+    New-Item -ItemType Directory -Force -Path $directed | Out-Null
+    $compileArgs = @('-march=rv32i', '-mabi=ilp32', '-mno-relax', '-nostdlib', '-Wl,--no-relax', '-T',
+        "$root/tests/dhrystone/ram.ld", "$root/tests/harvard/load_forward.S", '-o', "$directed/load.elf")
+    & "$bin/riscv-none-elf-gcc.exe" @compileArgs
+    if ($LASTEXITCODE -ne 0) { throw 'Load test compilation failed' }
+    & "$bin/riscv-none-elf-objcopy.exe" '-O' 'binary' "$directed/load.elf" "$directed/load.bin"
+    if ($LASTEXITCODE -ne 0) { throw 'Load test objcopy failed' }
+    & python -B "$root/tools/harvard/prepare_lanes.py" "$directed/load.bin" $directed
+    if ($LASTEXITCODE -ne 0) { throw 'Load test lanes failed' }
+    Get-ChildItem -Filter '*.bin' -File | Copy-Item -Destination $directed -Force
+    & $iverilog '-g2012' '-s' 'harvard_dhrystone_tb' '-DHARVARD' '-o' 'directed_load.vvp' 'MuraxJtag.v' "$root/tests/harvard/dhrystone_tb.v"
+    if ($LASTEXITCODE -ne 0) { throw 'Load test RTL compilation failed' }
+    Push-Location $directed
+    try {
+        $result = & $vvp '../directed_load.vvp' 2>&1
+        if ($LASTEXITCODE -ne 0 -or $result -match 'ERROR|FATAL' -or !($result -match 'PASS Dhrystone cycles=1')) {
+            throw "Directed load test failed: $result"
+        }
+        Write-Output 'PASS directed load forwarding'
+    } finally { Pop-Location }
 } finally { Pop-Location }

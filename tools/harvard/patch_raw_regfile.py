@@ -6,7 +6,7 @@ stage = Path(sys.argv[1]).resolve()
 mode = sys.argv[2]
 if stage.name != "fast_address_sbt" or stage.parent.name != "build":
     raise SystemExit("Expected build/fast_address_sbt")
-if mode not in ("legacy", "finalmux", "onehot"):
+if mode not in ("legacy", "finalmux", "onehot", "fullfinal"):
     raise SystemExit("Invalid select mode")
 path = stage / "src/main/scala/vexriscv/plugin/RegFilePlugin.scala"
 backup = path.with_suffix(".scala.raw-original")

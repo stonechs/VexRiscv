@@ -33,10 +33,11 @@ class HarvardSelectiveBypass extends HazardSimplePlugin(
 
       val readStage = service(classOf[RegFileService]).readStage()
       val selectStudy = sys.env.getOrElse("VEX_LOAD_SELECT_STUDY", "legacy")
-      require(Set("legacy", "finalmux", "onehot").contains(selectStudy))
+      require(Set("legacy", "finalmux", "onehot", "fullfinal").contains(selectStudy))
       if (selectStudy != "legacy") {
         require(withMemoryStage && !withWriteBackStage && readStage == execute)
-        require(Set("lwonly", "both").contains(sys.env.getOrElse("VEX_LOAD_BYPASS_STUDY", "none")))
+        require(if (selectStudy == "fullfinal") sys.env.getOrElse("VEX_LOAD_BYPASS_STUDY", "none") == "none"
+          else Set("lwonly", "both").contains(sys.env.getOrElse("VEX_LOAD_BYPASS_STUDY", "none")))
       }
       val dbus = pipeline.plugins.collectFirst { case p: DBusSimplePlugin => p }.get
       val simpleReady = Set("ready", "combo").contains(sys.env.getOrElse("VEX_TIMING_STUDY", "none"))
@@ -147,7 +148,11 @@ class HarvardSelectiveBypass extends HazardSimplePlugin(
         val aluReady = alu && memory.input(BYPASSABLE_MEMORY_STAGE)
         val loadData = memory.output(dbus.MEMORY_READ_DATA)
         def memMatch(range: Range): Bool = memValid && m(rdRange) === readStage.input(INSTRUCTION)(range)
-        if (selectStudy == "finalmux") {
+        if (selectStudy == "fullfinal") {
+          val fullReady = m(6 downto 0) === B(0x03, 7 bits) && loadCanForward
+          when(memMatch(rs1Range) && fullReady) { readStage.input(RS1) := memory.output(REGFILE_WRITE_DATA) }
+          when(memMatch(rs2Range) && fullReady) { readStage.input(RS2) := memory.output(REGFILE_WRITE_DATA) }
+        } else if (selectStudy == "finalmux") {
           // Forward the raw word directly, after the ordinary bypass selections.
           when(memMatch(rs1Range) && loadReady) { readStage.input(RS1) := loadData }
           when(memMatch(rs2Range) && loadReady) { readStage.input(RS2) := loadData }

@@ -9,6 +9,8 @@ import spinal.lib._
 object HarvardRasPrediction {
   object VALID extends Stageable(Bool)
   object TARGET extends Stageable(UInt(32 bits))
+  object STABLE extends Stageable(Bool)
+  object LIVE extends Stageable(UInt(32 bits))
 }
 
 class TargetStaticBranchPlugin extends BranchPlugin(earlyBranch = true, catchAddressMisaligned = false) {
@@ -74,14 +76,39 @@ class TargetStaticBranchPlugin extends BranchPlugin(earlyBranch = true, catchAdd
       ))
 
       //Calculation of the branch target / correction
-      val branchAdder = Mux(input(BRANCH_CTRL) === BranchCtrlEnum.JALR,
-        input(RS1).asUInt + imm.i_sext.asUInt,
+      val jalrTarget = if (sys.env.getOrElse("VEX_TIMING_OPT", "none") == "jalr") {
+        // Four parallel 8-bit additions with group carry generation.
+        val a = input(RS1).asUInt
+        val b = imm.i_sext.asUInt
+        val result = UInt(32 bits)
+        val g = Vec(Bool(), 4)
+        val prop = Vec(Bool(), 4)
+        for (i <- 0 until 4) {
+          val lo = i * 8
+          val hi = lo + 7
+          val part = a(hi downto lo).resize(9) + b(hi downto lo).resize(9)
+          g(i) := part(8)
+          prop(i) := (a(hi downto lo) ^ b(hi downto lo)).andR
+          val carry = if (i == 0) False else
+            (0 until i).map { j =>
+              val above = (j + 1 until i).map(k => prop(k)).foldLeft(True: Bool)(_ && _)
+              g(j) && above
+            }.reduce(_ || _)
+          result(hi downto lo) := part(7 downto 0) + carry.asUInt.resize(8)
+        }
+        result
+      } else input(RS1).asUInt + imm.i_sext.asUInt
+      val branchAdder = Mux(input(BRANCH_CTRL) === BranchCtrlEnum.JALR, jalrTarget,
         Mux(input(PREDICTION_HAD_BRANCHED), input(PC_FALLTHROUGH), input(PC_REL_TARGET)))
       val target = branchAdder(31 downto 1) @@ U"0"
       insert(BRANCH_CALC) := target
       val rasMismatch = if (sys.env.getOrElse("VEX_RAS_DEPTH", "0").toInt > 0) {
-        input(BRANCH_CTRL) === BranchCtrlEnum.JALR &&
-          input(HarvardRasPrediction.VALID) && target =/= input(HarvardRasPrediction.TARGET)
+        val wrong = if (sys.env.getOrElse("VEX_TIMING_OPT", "none") == "ras") {
+          // Only canonical RETs are predicted; their immediate is zero.
+          val actual = input(RS1).asUInt(31 downto 1) @@ U"0"
+          !input(HarvardRasPrediction.STABLE) || actual =/= output(HarvardRasPrediction.LIVE)
+        } else target =/= input(HarvardRasPrediction.TARGET)
+        input(BRANCH_CTRL) === BranchCtrlEnum.JALR && input(HarvardRasPrediction.VALID) && wrong
       } else False
       insert(BRANCH_DO) := (input(PREDICTION_HAD_BRANCHED) =/= input(BRANCH_COND_RESULT)) ||
         missAlignedTarget || rasMismatch

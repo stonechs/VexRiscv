@@ -27,11 +27,19 @@ module harvard_dhrystone_tb;
         dut.system_cpu.IBusSimplePlugin_predictionJumpInterface_valid) begin
       injected = 1;
       force dut.system_cpu.IBusSimplePlugin_predictionJumpInterface_payload = 32'h80000000;
+`ifdef RAS_LIVE
+      force dut.system_cpu.decode_STABLE = 1'b0;
+`else
       force dut.system_cpu.decode_TARGET = 32'h80000000;
+`endif
       @(posedge clk);
       #1;
       release dut.system_cpu.IBusSimplePlugin_predictionJumpInterface_payload;
+`ifdef RAS_LIVE
+      release dut.system_cpu.decode_STABLE;
+`else
       release dut.system_cpu.decode_TARGET;
+`endif
     end
   end
   initial begin
