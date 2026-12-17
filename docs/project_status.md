@@ -135,3 +135,7 @@ V1.1 交付目录为 [dist/V1.1](../dist/V1.1/README.md)，包含 Gowin 工程�
 ## 地址比较后移与全 Load 旁路
 
 2026-12-17，恢复全 Load 旁路后 Dhrystone 65518 拍，布线 Fmax 26.145 MHz，回归通过。27 MHz 未满足，未上板。详见 [实验记录](../EXPERIMENT.md)。
+
+## Dhrystone 流水空洞
+
+2026-12-17，全旁路版 65518 拍中空洞 5703 拍，受限版 68018 拍中空洞 8203 拍。完成指令序列一致。见 [空洞分析](dhrystone_bubbles.md)。
