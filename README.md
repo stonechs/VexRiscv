@@ -1,6 +1,6 @@
 # Murax Tang Nano 4K V1.0.1
 
-默认 JTAG 构建使用 VexRiscv 两级流水、数据旁路、同步寄存器堆、关闭取指注入级、直接 D-Bus 和 RV32I 软件乘除法。
+默认 JTAG 构建使用 VexRiscv 两级流水、数据旁路、同步寄存器堆、关闭取指注入级、直接 D-Bus 和 RV32I 软件乘除法。 JTAG 版已移除 UART 控制器、APB 映射、中断连接和 UART 端口。GPIO、定时器、调试邮箱及 JTAG 保留。
 
 在本目录运行 `./tools/jtag_port/build.ps1` 生成 RTL、Gowin 工程并综合布线。仅生成 RTL 使用 `-GenerateOnly`。输出位于 `build/jtag_two_stage_no_injector_sync/`。V1.0 配置可通过 `-TwoStageBypassDirect` 构建。
 

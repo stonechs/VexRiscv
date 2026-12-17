@@ -8,7 +8,7 @@ module load_timing_tb;
     .io_loaderHold(1'b0), .io_loaderCyc(1'b0), .io_loaderWe(1'b0),
     .io_loaderAdr(32'd0), .io_loaderDat(32'd0), .io_loaderSel(4'd0),
     .io_jtag_tms(1'b0), .io_jtag_tdi(1'b0), .io_jtag_tck(1'b0),
-    .io_gpioA_read(32'd0), .io_uart_rxd(1'b1)
+    .io_gpioA_read(32'd0)
   );
   task put_word;
     input integer addr;

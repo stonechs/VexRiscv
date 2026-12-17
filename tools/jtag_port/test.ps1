@@ -4,7 +4,7 @@ $suite = 'C:/Users/maco/AppData/Local/oss-cad-suite/environment.ps1'
 if (Test-Path -LiteralPath $suite) { . $suite }
 $iverilog = (Get-Command iverilog -ErrorAction Stop).Source
 $vvp = (Get-Command vvp -ErrorAction Stop).Source
-$out = Join-Path $root 'build/jtag'
+$out = Join-Path $root 'build/jtag_two_stage_no_injector_sync_no_uart'
 Push-Location $out
 try {
     & $iverilog '-g2012' '-s' 'jtag_user1_word_loader_sync_tb' '-o' 'sim.vvp' `

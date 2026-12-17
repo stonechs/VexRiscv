@@ -58,3 +58,8 @@
 ## V1.0.1
 
 同步寄存器堆、有旁路、无注入级为默认 JTAG 构建。RTL 回归及 SRAM 校验通过，板上 Dhrystone 自检通过，43,900,020 拍。27 MHz 标称折算 17.502 DMIPS。Fmax 26.367 MHz，27 MHz 时序未满足。详见 [V1.0.1](v1.0.1.md)。
+
+
+## JTAG 版移除 UART
+
+2026-12-16，保留 GPIO、定时器、调试邮箱和 JTAG。移除 UART 控制器、APB 地址映射、中断连接及 SoC UART 端口。旧的独立点灯工程仍使用上游 Murax，未修改。RTL 仿真 Dhrystone 100 次通过，87,720 拍。JTAG 联合仿真和主机单测通过。Gowin 布线完成，26.575 MHz Fmax，27 MHz 时序仍未满足。未进行单板下载。详见 [UART 裁剪报告](uart_trim.md)。
