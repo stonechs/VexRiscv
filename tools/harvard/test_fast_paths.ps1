@@ -1,4 +1,5 @@
-param([ValidateSet('Address','Operands','Both')][string]$Variant = 'Both', [switch]$Generate)
+param([ValidateSet('Address','Operands','Both')][string]$Variant = 'Both', [switch]$Generate,
+      [ValidateSet('none','jal','target','redirect','static','jalr')][string]$BranchStudy = 'none')
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $suite = 'C:/Users/maco/AppData/Local/oss-cad-suite/environment.ps1'
@@ -8,8 +9,9 @@ $vvp = (Get-Command vvp -ErrorAction Stop).Source
 $suffix = switch ($Variant) { 'Address' { 'addr' } 'Operands' { 'sel' } 'Both' { 'addr_sel' } }
 if ($Generate) {
     & (Join-Path $root 'tools/jtag_port/build.ps1') -Harvard -ThreeStage -AluOnlyMemoryBypass -FastFetchEnable `
-        -FastAddress:($Variant -ne 'Operands') -FastOperands:($Variant -ne 'Address') -GenerateOnly
+        -FastAddress:($Variant -ne 'Operands') -FastOperands:($Variant -ne 'Address') -BranchStudy $BranchStudy -GenerateOnly
 }
+if ($BranchStudy -ne 'none') { $suffix += "_study_$BranchStudy" }
 $generated = Join-Path $root "build/jtag_harvard_three_stage_alu_fast_${suffix}_no_uart/generated"
 $out = Join-Path $root "build/test_fast_${suffix}"
 New-Item -ItemType Directory -Force -Path $out | Out-Null

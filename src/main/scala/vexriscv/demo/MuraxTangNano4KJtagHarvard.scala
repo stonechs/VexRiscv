@@ -7,6 +7,7 @@ object MuraxTangNano4KJtagHarvard {
   def main(args: Array[String]): Unit = {
     require(args.length == 1 || (args.length == 2 && Set("injector", "fork", "buffer", "decoupled", "early", "three", "three_nomb", "three_alu", "three_fast", "three_alu_fast", "three_alu_fast_addr", "three_alu_fast_sel", "three_alu_fast_both").contains(args(1))))
     val mode = if (args.length == 2) args(1) else "default"
+    val study = sys.env.getOrElse("VEX_BRANCH_STUDY", "none")
     val config = MuraxConfig.default.copy(
       coreFrequency = 27 MHz,
       pipelineDBus = false,
@@ -17,14 +18,14 @@ object MuraxTangNano4KJtagHarvard {
       require(index >= 0)
       index
     }
-    config.cpuPlugins(indexOf(_.isInstanceOf[IBusSimplePlugin])) = if (mode == "early") {
+    config.cpuPlugins(indexOf(_.isInstanceOf[IBusSimplePlugin])) = if (mode == "early" || study == "redirect") {
       new HarvardEarlyIBusPlugin(resetVector = 0x80000000l)
     } else new IBusSimplePlugin(
       resetVector = 0x80000000l, cmdForkOnSecondStage = mode == "fork" || mode == "decoupled",
-      cmdForkPersistence = mode == "buffer" || mode == "decoupled", prediction = NONE, catchAccessFault = false,
+      cmdForkPersistence = mode == "buffer" || mode == "decoupled", prediction = if (study == "static") STATIC else NONE, catchAccessFault = false,
       compressedGen = false, injectorStage = mode == "injector"
     )
-    config.cpuPlugins(indexOf(_.isInstanceOf[BranchPlugin])) = new BranchPlugin(
+    config.cpuPlugins(indexOf(_.isInstanceOf[BranchPlugin])) = if (Set("jal", "target", "jalr").contains(study)) new StudyBranchPlugin(study) else new BranchPlugin(
       earlyBranch = true, catchAddressMisaligned = false
     )
     config.cpuPlugins(indexOf(_.isInstanceOf[SrcPlugin])) = if (mode == "three_alu_fast_addr") new FastAddressSrcPlugin(executeInsertion = true) else if (mode == "three_alu_fast_sel" || mode == "three_alu_fast_both") new PredecodedSrcPlugin(executeInsertion = true, fastAddress = mode == "three_alu_fast_both") else new V21SrcPlugin(

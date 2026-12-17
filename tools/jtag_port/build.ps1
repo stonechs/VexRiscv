@@ -1,7 +1,8 @@
-param([switch]$GenerateOnly, [switch]$V21, [switch]$Harvard, [switch]$ThreeStage, [switch]$NoMemoryBypass, [switch]$AluOnlyMemoryBypass, [switch]$FastFetchEnable, [switch]$FastAddress, [switch]$FastOperands, [ValidateSet('default','injector','fork','buffer','decoupled','early')][string]$FetchMode = 'default', [switch]$Bypass, [switch]$TwoStage, [switch]$TwoStageBypass, [switch]$TwoStageBarrel, [switch]$TwoStageMulDiv, [switch]$DirectDBus, [switch]$TwoStageBypassDirect, [switch]$MuraxDefault, [switch]$TwoStageNoBypassDirect, [switch]$TwoStageNoInjector, [switch]$TwoStageAsyncInjector, [switch]$TwoStageNoInjectorSync, [switch]$TwoStageNoBypassNoInjectorSync)
+param([switch]$GenerateOnly, [switch]$V21, [switch]$Harvard, [switch]$ThreeStage, [switch]$NoMemoryBypass, [switch]$AluOnlyMemoryBypass, [switch]$FastFetchEnable, [switch]$FastAddress, [switch]$FastOperands, [ValidateSet('none','jal','target','redirect','static','jalr')][string]$BranchStudy = 'none', [ValidateSet('default','injector','fork','buffer','decoupled','early')][string]$FetchMode = 'default', [switch]$Bypass, [switch]$TwoStage, [switch]$TwoStageBypass, [switch]$TwoStageBarrel, [switch]$TwoStageMulDiv, [switch]$DirectDBus, [switch]$TwoStageBypassDirect, [switch]$MuraxDefault, [switch]$TwoStageNoBypassDirect, [switch]$TwoStageNoInjector, [switch]$TwoStageAsyncInjector, [switch]$TwoStageNoInjectorSync, [switch]$TwoStageNoBypassNoInjectorSync)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $upstream = Join-Path (Split-Path $root -Parent) 'upstream'
+if (!(Test-Path -LiteralPath $upstream)) { $upstream = 'D:/2026work/Vex/upstream' }
 if (@(@($Harvard, $V21, $Bypass, $TwoStage, $TwoStageBypass, $TwoStageBarrel, $TwoStageMulDiv, $DirectDBus, $TwoStageBypassDirect, $MuraxDefault, $TwoStageNoBypassDirect, $TwoStageNoInjector, $TwoStageAsyncInjector, $TwoStageNoInjectorSync, $TwoStageNoBypassNoInjectorSync) | Where-Object { $_ }).Count -gt 1) { throw 'Choose one variant' }
 if ($FastOperands -and (!$ThreeStage -or !$AluOnlyMemoryBypass -or !$FastFetchEnable)) { throw 'FastOperands requires -ThreeStage -AluOnlyMemoryBypass -FastFetchEnable' }
 if ($FastAddress -and (!$ThreeStage -or !$AluOnlyMemoryBypass -or !$FastFetchEnable)) { throw 'FastAddress requires -ThreeStage -AluOnlyMemoryBypass -FastFetchEnable' }
@@ -15,6 +16,8 @@ $entry = if ($Harvard) { 'MuraxTangNano4KJtagHarvard' } elseif ($V21) { 'MuraxTa
 if ($FastFetchEnable) { $variant += '_fast' }
 if ($FastAddress) { $variant += '_addr' }
 if ($FastOperands) { $variant += '_sel' }
+$env:VEX_BRANCH_STUDY = $BranchStudy
+if ($BranchStudy -ne 'none') { $variant += "_study_$BranchStudy" }
 $out = Join-Path $root "build/${variant}_no_uart"
 $generated = Join-Path $out 'generated'
 $javaHome = 'C:/Program Files/Eclipse Adoptium/jdk-17.0.21.10002-hotspot'
