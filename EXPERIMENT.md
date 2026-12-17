@@ -43,3 +43,21 @@ Fmax 由 27 MHz 约束的 setup slack 换算，DMIPS/MHz 按相同 Dhrystone 计
 ```
 
 各版 Dhrystone、JTAG RTL、32768 组地址向量和主机测试均通过。日志为 build/build_<mode>.log 和 build/test_<mode>.log。三个变体最差路径仍从数据 RAM 到指令 RAM 地址。限制消费端后静态时序仍可报告经过旁路选择和取指的组合路径。继续优化需核对映射后的实际门级路径。
+
+## Load 直连末级与独热选择
+
+基线 8dca769，保留仅 LW 快速旁路及分支/JALR 等待。对比直接将原始 LW 数据接到末级选择，以及各来源互斥掩码 OR。两版均不增加流水级。
+
+| 方案 | Fmax MHz | 27 MHz slack ns | LUT | FF | Dhrystone 周期 | DMIPS/MHz |
+|---|---:|---:|---:|---:|---:|---:|
+| 原版 | 24.083 | -4.486 | 1757 | 1175 | 68018 | 0.8368 |
+| 末级 MUX | 24.712 | -3.429 | 1798 | 1175 | 68018 | 0.8368 |
+| 独热 OR | 22.625 | -7.162 | 1762 | 1175 | 68018 | 0.8368 |
+
+ALU 372，BSRAM 10。Fmax 按 Gowin setup slack 换算。末级 MUX 最差路径从 loader hold 控制出发，经 RS1、加减法进入后续逻辑。独热版从 Decode/EX 指令寄存器出发，经选择控制和 RS1 到 D-Bus 地址。两版均未满足 27 MHz 约束。
+
+两版 Dhrystone、JTAG、32768 地址向量、主机测试及紧邻 LW→ADD 定向仿真通过。未上板。
+
+构建和测试分别使用 `-LoadBypassStudy both -LoadSelectStudy finalmux` 或 `-LoadBypassStudy both -LoadSelectStudy onehot`，其余参数沿用基线。日志位于 build/build_<mode>.log 和 build/test_<mode>.log。
+
+末级 MUX 有小幅布线频率收益，独热版控制路径较长。建议保留末级 MUX 作为后续实验基线，原始 ALU 专用旁路版仍达到 27.020 MHz。

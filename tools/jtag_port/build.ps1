@@ -1,4 +1,4 @@
-param([ValidateSet('none','branchguard','lwonly','both')][string]$LoadBypassStudy = 'none', [switch]$GenerateOnly, [switch]$V21, [switch]$Harvard, [switch]$ThreeStage, [switch]$NoMemoryBypass, [switch]$AluOnlyMemoryBypass, [switch]$FastFetchEnable, [switch]$FastAddress, [switch]$FastOperands, [ValidateSet('none','jal','target','redirect','static','jalr','targetstatic')][string]$BranchStudy = 'none', [ValidateSet('default','injector','fork','buffer','decoupled','early')][string]$FetchMode = 'default', [switch]$Bypass, [switch]$TwoStage, [switch]$TwoStageBypass, [switch]$TwoStageBarrel, [switch]$TwoStageMulDiv, [switch]$DirectDBus, [switch]$TwoStageBypassDirect, [switch]$MuraxDefault, [switch]$TwoStageNoBypassDirect, [switch]$TwoStageNoInjector, [switch]$TwoStageAsyncInjector, [switch]$TwoStageNoInjectorSync, [switch]$TwoStageNoBypassNoInjectorSync)
+param([ValidateSet('legacy','finalmux','onehot')][string]$LoadSelectStudy = 'legacy', [ValidateSet('none','branchguard','lwonly','both')][string]$LoadBypassStudy = 'none', [switch]$GenerateOnly, [switch]$V21, [switch]$Harvard, [switch]$ThreeStage, [switch]$NoMemoryBypass, [switch]$AluOnlyMemoryBypass, [switch]$FastFetchEnable, [switch]$FastAddress, [switch]$FastOperands, [ValidateSet('none','jal','target','redirect','static','jalr','targetstatic')][string]$BranchStudy = 'none', [ValidateSet('default','injector','fork','buffer','decoupled','early')][string]$FetchMode = 'default', [switch]$Bypass, [switch]$TwoStage, [switch]$TwoStageBypass, [switch]$TwoStageBarrel, [switch]$TwoStageMulDiv, [switch]$DirectDBus, [switch]$TwoStageBypassDirect, [switch]$MuraxDefault, [switch]$TwoStageNoBypassDirect, [switch]$TwoStageNoInjector, [switch]$TwoStageAsyncInjector, [switch]$TwoStageNoInjectorSync, [switch]$TwoStageNoBypassNoInjectorSync)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $upstream = Join-Path (Split-Path $root -Parent) 'upstream'
@@ -16,10 +16,12 @@ $entry = if ($Harvard) { 'MuraxTangNano4KJtagHarvard' } elseif ($V21) { 'MuraxTa
 if ($FastFetchEnable) { $variant += '_fast' }
 if ($FastAddress) { $variant += '_addr' }
 if ($FastOperands) { $variant += '_sel' }
+$env:VEX_LOAD_SELECT_STUDY = $LoadSelectStudy
 $env:VEX_LOAD_BYPASS_STUDY = $LoadBypassStudy
 $env:VEX_BRANCH_STUDY = $BranchStudy
 if ($BranchStudy -ne 'none') { $variant += "_study_$BranchStudy" }
 if ($LoadBypassStudy -ne "none") { $variant += "_load_$LoadBypassStudy" }
+if ($LoadSelectStudy -ne "legacy") { $variant += "_select_$LoadSelectStudy" }
 $out = Join-Path $root "build/${variant}_no_uart"
 $generated = Join-Path $out 'generated'
 $javaHome = 'C:/Program Files/Eclipse Adoptium/jdk-17.0.21.10002-hotspot'
@@ -42,6 +44,8 @@ if ($FastAddress -or $FastOperands) {
     $fetchStudy = if ($BranchStudy -eq 'targetstatic') { 'opt3' } else { 'none' }
     & python -B (Join-Path $root 'tools/harvard/patch_branch_fetch.py') $stage $fetchStudy
     if ($LASTEXITCODE -ne 0) { throw 'Fetch experiment patch failed' }
+    & python -B (Join-Path $root 'tools/harvard/patch_raw_regfile.py') $stage $LoadSelectStudy
+    if ($LASTEXITCODE -ne 0) { throw 'Register file patch failed' }
     $upstream = $stage
 }
 $gowin = 'C:/Gowin/Gowin_V1.9.11.03_Education_x64/IDE/bin/gw_sh.exe'
