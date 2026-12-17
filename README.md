@@ -1,4 +1,8 @@
-# Murax Tang Nano 4K V2.0
+# Murax Tang Nano 4K V2.1
+
+V2.1 恢复数据旁路并优化组合加减法。27 MHz 约束下布线 Fmax 为 27.058 MHz，余量很小。交付件见 [dist/V2.1](dist/V2.1/README.md)，详情见 [V2.1 报告](docs/v2.1.md)。
+
+## V2.0
 
 V2.0 基于 V1.1 关闭数据旁路。交付件见 [dist/V2.0](dist/V2.0/README.md)，资源、性能和时序对比见 [V2.0 报告](docs/v2.0.md)。V2.0 尚未写入单板。
 

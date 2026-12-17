@@ -69,3 +69,7 @@ V1.1 交付目录为 [dist/V1.1](../dist/V1.1/README.md)，包含 Gowin 工程�
 ## V2.0 无数据旁路
 
 [V2.0 交付目录](../dist/V2.0/README.md) 已生成。Dhrystone 100 次 RTL 自检通过，101,321 拍。Gowin 布线 Fmax 27.055 MHz，27 MHz 时序余量很小。尚未写入单板。详见 [V2.0 报告](v2.0.md)。
+
+## V2.1 有旁路时序优化
+
+恢复数据旁路并调整组合加减法进位结构。27 MHz 约束下布线 Fmax 为 27.058 MHz，setup slack 为 +0.080 ns。交付目录为 [dist/V2.1](../dist/V2.1/README.md)。详见 [V2.1 报告](v2.1.md)。
