@@ -47,4 +47,6 @@
 
 ## 同步寄存器堆、关闭注入级
 
-使用 SYNC、readInExecute=true，保留数据旁路。Dhrystone 100 次自检 87,720 拍，访存和 JTAG 仿真通过。尚未综合或上板。见 [实验报告](dhrystone_no_injector.md)。
+使用 SYNC、readInExecute=true，保留数据旁路。Dhrystone 100 次自检 87,720 拍，访存和 JTAG 仿真通过。见 [实验报告](dhrystone_no_injector.md)。
+
+同步无注入级版已完成 Gowin 综合布线，Fmax 26.367 MHz，27 MHz 时序未满足。RTL 回归通过，未上板。详见 [实验报告](dhrystone_no_injector.md)。
