@@ -1,4 +1,8 @@
-# Murax Tang Nano 4K V1.1
+# Murax Tang Nano 4K V2.0
+
+V2.0 基于 V1.1 关闭数据旁路。交付件见 [dist/V2.0](dist/V2.0/README.md)，资源、性能和时序对比见 [V2.0 报告](docs/v2.0.md)。V2.0 尚未写入单板。
+
+## V1.1
 
 V1.1 在 V1.0.1 基础上移除 JTAG 版 UART。独立交付件位于 [dist/V1.1](dist/V1.1/README.md)，包含 Gowin 工程、位流、下载脚本和 Dhrystone 镜像。布线 Fmax 为 26.575 MHz，27 MHz 时序尚未满足。V1.1 尚未进行单板下载验证。详见 [V1.1 报告](docs/v1.1.md)。
 
