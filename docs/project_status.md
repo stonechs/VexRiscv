@@ -107,3 +107,7 @@ V1.1 交付目录为 [dist/V1.1](../dist/V1.1/README.md)，包含 Gowin 工程�
 ## Load 快速旁路实验
 
 2026-12-17，Load MEM→EX 旁路实验布线 Fmax 22.326 MHz，Dhrystone 65518 拍。RTL 和主机回归通过，未上板。见 [实验记录](../EXPERIMENT.md)。
+
+## Load 旁路限制
+
+2026-12-17，分别测试分支/JALR 等待、仅 LW 快速旁路及组合。Fmax 分别为 22.739、23.510、24.083 MHz，全部回归通过，未上板。详见 [实验记录](../EXPERIMENT.md)。

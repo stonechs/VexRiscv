@@ -20,3 +20,26 @@
 Fmax 由 27 MHz 约束的 setup slack 换算，DMIPS/MHz 按相同 Dhrystone 计分方法由周期换算。最差路径从数据 RAM 输出进入 EX 操作数选择和后续运算。按各自 Fmax 折算约 22.51 与 19.40 DMIPS。未上板，实际板级频率未测。日志在 `build/load_mem_ex_build.log` 和 `build/test_load_mem_ex.log`。
 
 紧邻依赖的定向 RTL 仿真中，基线 C72 的 ADD 停顿，C73 完成 EX；实验版 C72 已完成 EX。两版结果均正确。实验版关键路径由数据 RAM 经 EX 操作数选择进入运算逻辑。
+
+## Load 旁路限制实验
+
+基线 da058a5 开放所有 Load 的 MEM→EX 快速旁路。实验分别限制消费端分支/JALR、限制生产端仅 LW，并测试组合。未增加流水级。
+
+| 方案 | Fmax MHz | 27 MHz setup slack ns | LUT | 周期 | DMIPS/MHz |
+|---|---:|---:|---:|---:|---:|
+| 原始全 Load 旁路 | 22.326 | -7.753 | 1778 | 65518 | 0.8687 |
+| 1 分支/JALR 等待 | 22.739 | -6.940 | 1771 | 68018 | 0.8368 |
+| 3 仅 LW 快速旁路 | 23.510 | -5.498 | 1801 | 67618 | 0.8417 |
+| 1 + 3 | 24.083 | -4.486 | 1757 | 68018 | 0.8368 |
+| 原始 ALU 专用快速旁路 | 27.020 | +0.027 | 1690 | 68318 | 0.8331 |
+
+各版 FF 1175、ALU 372、BSRAM 10。Fmax 从 Gowin 布线 setup slack 换算，DMIPS/MHz 从相同 Dhrystone 周期换算。按各自 Fmax 折算，三个变体约 19.03、19.79、20.15 DMIPS，ALU 专用版约 22.51 DMIPS。未上板。
+
+构建命令对 branchguard、lwonly、both 分别执行：
+
+```powershell
+.\tools\jtag_port\build.ps1 -Harvard -ThreeStage -AluOnlyMemoryBypass -FastFetchEnable -FastAddress -FastOperands -BranchStudy targetstatic -LoadBypassStudy <mode>
+.\tools\harvard\test_fast_paths.ps1 -Variant Both -BranchStudy targetstatic -LoadBypassStudy <mode>
+```
+
+各版 Dhrystone、JTAG RTL、32768 组地址向量和主机测试均通过。日志为 build/build_<mode>.log 和 build/test_<mode>.log。三个变体最差路径仍从数据 RAM 到指令 RAM 地址。限制消费端后静态时序仍可报告经过旁路选择和取指的组合路径。继续优化需核对映射后的实际门级路径。

@@ -36,8 +36,15 @@ class HarvardSelectiveBypass extends HazardSimplePlugin(
           insn(6 downto 0) === B(0x37, 7 bits) || insn(6 downto 0) === B(0x17, 7 bits)
         val memoryAlu = withMemoryStage && stage == memory
         // The last stage may forward a load only when its response can retire.
+        val study = sys.env.getOrElse("VEX_LOAD_BYPASS_STUDY", "none")
+        require(Set("none", "branchguard", "lwonly", "both").contains(study))
+        val consumerOpcode = readStage.input(INSTRUCTION)(6 downto 0)
+        val branchConsumer = consumerOpcode === B(0x63, 7 bits) || consumerOpcode === B(0x67, 7 bits)
+        val loadTypeAllowed = if (study == "lwonly" || study == "both")
+          insn(14 downto 12) === B(2, 3 bits) else True
+        val consumerAllowed = if (study == "branchguard" || study == "both") !branchConsumer else True
         val fastLoad = if (memoryAlu) {
-          insn(6 downto 0) === B(0x03, 7 bits) && stage.arbitration.isFiring
+          insn(6 downto 0) === B(0x03, 7 bits) && stage.arbitration.isFiring && loadTypeAllowed && consumerAllowed
         } else False
         val normalBypassable = if (memoryAlu) baseBypassable && simpleAlu else baseBypassable
         val runtimeBypassableValue = normalBypassable || fastLoad
