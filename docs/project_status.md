@@ -62,4 +62,6 @@
 
 ## JTAG 版移除 UART
 
+V1.1 交付目录为 [dist/V1.1](../dist/V1.1/README.md)，包含 Gowin 工程、位流、下载脚本和 Dhrystone 镜像。验证范围见 [V1.1 报告](v1.1.md)。
+
 2026-12-16，保留 GPIO、定时器、调试邮箱和 JTAG。移除 UART 控制器、APB 地址映射、中断连接及 SoC UART 端口。旧的独立点灯工程仍使用上游 Murax，未修改。RTL 仿真 Dhrystone 100 次通过，87,720 拍。JTAG 联合仿真和主机单测通过。Gowin 布线完成，26.575 MHz Fmax，27 MHz 时序仍未满足。未进行单板下载。详见 [UART 裁剪报告](uart_trim.md)。
