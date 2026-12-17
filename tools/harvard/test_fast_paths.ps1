@@ -1,6 +1,9 @@
 param([ValidateSet('legacy','finalmux','onehot')][string]$LoadSelectStudy = 'legacy', [ValidateSet('none','branchguard','lwonly','both')][string]$LoadBypassStudy = 'none', [ValidateSet('Address','Operands','Both')][string]$Variant = 'Both', [switch]$Generate,
       [ValidateSet('none','jal','target','redirect','static','jalr','targetstatic')][string]$BranchStudy = 'none')
 $ErrorActionPreference = 'Stop'
+if (!$PSBoundParameters.ContainsKey('LoadSelectStudy') -and $LoadBypassStudy -eq 'both') {
+    $LoadSelectStudy = 'finalmux'
+}
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $suite = 'C:/Users/maco/AppData/Local/oss-cad-suite/environment.ps1'
 if (Test-Path -LiteralPath $suite) { . $suite }

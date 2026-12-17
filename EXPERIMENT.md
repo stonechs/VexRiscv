@@ -61,3 +61,7 @@ ALU 372，BSRAM 10。Fmax 按 Gowin setup slack 换算。末级 MUX 最差路径
 构建和测试分别使用 `-LoadBypassStudy both -LoadSelectStudy finalmux` 或 `-LoadBypassStudy both -LoadSelectStudy onehot`，其余参数沿用基线。日志位于 build/build_<mode>.log 和 build/test_<mode>.log。
 
 末级 MUX 有小幅布线频率收益，独热版控制路径较长。建议保留末级 MUX 作为后续实验基线，原始 ALU 专用旁路版仍达到 27.020 MHz。
+
+## 采用 Load 直连末级
+
+当前 `-LoadBypassStudy both` 默认选择 `finalmux`，显式指定 `legacy` 或 `onehot` 可复现实验。重新构建和布线得到 Fmax 24.712 MHz，Dhrystone 68018 拍，回归通过。27 MHz 约束未满足，未上板。节点分析见 [时序报告](docs/load_finalmux_timing.md)。
