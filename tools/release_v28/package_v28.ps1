@@ -7,7 +7,7 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 if (!$OutputDirectory) { $OutputDirectory = Join-Path $root 'dist/V2.8' }
 if (Test-Path -LiteralPath $OutputDirectory) { throw "Output already exists: $OutputDirectory" }
 if (!$SkipBuild) {
-    & (Join-Path $root 'tools/release_v28/build.ps1')
+    & (Join-Path $root 'tools/release_v28/build.ps1') -OriginalV28 -OutputName v28_soc
     & (Join-Path $root 'tests/dhrystone/build.ps1') -Iterations 100 -V26
     & (Join-Path $root 'tests/dhrystone/build.ps1') -Iterations 50000 -V26
     & (Join-Path $root 'tools/release_v28/build_coremark.ps1')

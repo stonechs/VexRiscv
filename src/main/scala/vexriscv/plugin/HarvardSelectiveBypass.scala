@@ -41,6 +41,23 @@ class HarvardSelectiveBypass extends HazardSimplePlugin(
       val src1Hazard = False
 
       val readStage = service(classOf[RegFileService]).readStage()
+      val earlyRs1 = sys.env.getOrElse("VEX_EARLY_RS1", "0") == "1"
+      val earlyMemMatch = Bool()
+      val earlyWbMatch = Bool()
+      if (earlyRs1) {
+        require(readStage == execute && withMemoryStage && !withWriteBackStage)
+        val decRs = decode.input(INSTRUCTION)(rs1Range)
+        val exeRs = execute.input(INSTRUCTION)(rs1Range)
+        val exeRd = execute.input(INSTRUCTION)(rdRange)
+        val memRd = memory.input(INSTRUCTION)(rdRange)
+        val nextMemMatch = Mux(decode.arbitration.isFiring,
+          Mux(execute.arbitration.isFiring, decRs === exeRd, decRs === memRd),
+          exeRs === memRd)
+        val nextWbMatch = Mux(decode.arbitration.isFiring, decRs === memRd, exeRs === memRd)
+        // Refresh while EX is held, since the writeback buffer can still change.
+        earlyMemMatch := RegNext(nextMemMatch) init(False)
+        earlyWbMatch := RegNext(nextWbMatch) init(False)
+      }
       val selectStudy = sys.env.getOrElse("VEX_LOAD_SELECT_STUDY", "legacy")
       require(Set("legacy", "finalmux", "onehot", "fullfinal").contains(selectStudy))
       if (selectStudy != "legacy") {
@@ -82,7 +99,9 @@ class HarvardSelectiveBypass extends HazardSimplePlugin(
         // Use the registered execute result. The MEM output also contains
         // the load-response mux, which would retain a RAM-to-EX path.
         val bypassData = if (memoryAlu) stage.input(REGFILE_WRITE_DATA) else stage.output(REGFILE_WRITE_DATA)
-        val addr0Match = if (pessimisticAddressMatch) True else stage.input(INSTRUCTION)(rdRange) === readStage.input(INSTRUCTION)(rs1Range)
+        val addr0Match = if (pessimisticAddressMatch) True
+          else if (earlyRs1 && memoryAlu) earlyMemMatch
+          else stage.input(INSTRUCTION)(rdRange) === readStage.input(INSTRUCTION)(rs1Range)
         val addr1Match = if (pessimisticAddressMatch) True else stage.input(INSTRUCTION)(rdRange) === readStage.input(INSTRUCTION)(rs2Range)
         when(stage.arbitration.isValid && stage.input(REGFILE_WRITE_VALID)) {
           if (bypassable) {
@@ -123,7 +142,9 @@ class HarvardSelectiveBypass extends HazardSimplePlugin(
       writeBackWrites.data := stages.last.output(REGFILE_WRITE_DATA)
       val writeBackBuffer = writeBackWrites.stage()
 
-      val addr0Match = if (pessimisticAddressMatch) True else writeBackBuffer.address === readStage.input(INSTRUCTION)(rs1Range)
+      val addr0Match = if (pessimisticAddressMatch) True
+        else if (earlyRs1) earlyWbMatch
+        else writeBackBuffer.address === readStage.input(INSTRUCTION)(rs1Range)
       val addr1Match = if (pessimisticAddressMatch) True else writeBackBuffer.address === readStage.input(INSTRUCTION)(rs2Range)
       when(writeBackBuffer.valid) {
         if (bypassWriteBackBuffer && selectStudy != "onehot") {
@@ -159,7 +180,9 @@ class HarvardSelectiveBypass extends HazardSimplePlugin(
         val consumerAllowed = if (study == "branchguard" || study == "both") !branch else True
         val ready = memory.arbitration.isValid && memory.input(REGFILE_WRITE_VALID) &&
           insn(6 downto 0) === B(0x03, 7 bits) && loadCanForward && typeAllowed && consumerAllowed
-        when(ready && insn(rdRange) === readStage.input(INSTRUCTION)(rs1Range)) {
+        val loadRs1Match = if (earlyRs1) earlyMemMatch
+          else insn(rdRange) === readStage.input(INSTRUCTION)(rs1Range)
+        when(ready && loadRs1Match) {
           readStage.input(RS1) := memory.output(HarvardRawRegFile.LOAD_FORMATTED)
         }
         when(ready && insn(rdRange) === readStage.input(INSTRUCTION)(rs2Range)) {

@@ -14,7 +14,13 @@ class HarvardMemoryDecoder(master: PipelinedMemoryBus, specification: Seq[(Pipel
   val responseNoHit = RegInit(False)
   val responseSource = Reg(UInt(log2Up(specification.size) bits)) init(0)
 
-  master.cmd.ready := (hits, slaveBuses).zipped.map(_ && _.cmd.ready).orR || noHit
+  if (sys.env.getOrElse("VEX_SIMPLIFY_CMD_READY", "1") == "1") {
+    // Address mappings are disjoint. Only an unready hit blocks a command.
+    val blocked = (hits, slaveBuses).zipped.map((hit, slave) => hit && !slave.cmd.ready).orR
+    master.cmd.ready := !blocked
+  } else {
+    master.cmd.ready := (hits, slaveBuses).zipped.map(_ && _.cmd.ready).orR || noHit
+  }
   for (((slave, _), hit) <- specification.zip(hits)) {
     slave.cmd.valid := master.cmd.valid && hit
     slave.cmd.payload := master.cmd.payload.resized
