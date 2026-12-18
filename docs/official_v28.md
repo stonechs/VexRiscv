@@ -21,10 +21,10 @@ V2.7 交付件及构建脚本保留。V2.8 的构建目录为 `build/v28_soc`，
 
 ## 主线时序优化
 
-主线构建默认启用 cmd.ready 简化和 RS1 提前匹配。匹配在 EX 停顿时继续更新，覆盖写回缓冲变化。独热数据选择实验未启用。
+主线构建默认启用 cmd.ready 简化、RS1 提前匹配和仅 LW 格式化快速旁路。其他 Load 依赖等待写回缓冲。匹配在 EX 停顿时继续更新，覆盖写回缓冲变化。独热数据选择实验未启用。
 
 ```powershell
-./tools/release_v28/build.ps1 -OutputName v28_integrated_soc
+./tools/release_v28/build.ps1 -OutputName v28_lw_integrated_soc
 ```
 
-27 MHz 约束下，主线集成布线为 2053 LUT、1232 FF、346 ALU、23.901 MHz。原 V2.8 交付件保持不变。
+27 MHz 约束下，仅 LW 快速旁路为 2060 LUT、1232 FF、346 ALU、24.413 MHz。CoreMark 单次 RTL 为 330650 拍，3.0243 CoreMark/MHz。使用 `-AllLoadFast` 可恢复全部 Load 快速旁路的主线集成配置，其结果为 2053 LUT、23.901 MHz。原 V2.8 交付件保持不变。

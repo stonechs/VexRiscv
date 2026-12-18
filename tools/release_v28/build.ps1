@@ -1,7 +1,8 @@
 param(
     [switch]$GenerateOnly,
     [switch]$OriginalV28,
-    [ValidatePattern('^v28[a-zA-Z0-9_]*_soc$|^v28_soc$')][string]$OutputName = 'v28_integrated_soc',
+    [switch]$AllLoadFast,
+    [ValidatePattern('^v28[a-zA-Z0-9_]*_soc$|^v28_soc$')][string]$OutputName = 'v28_lw_integrated_soc',
     [string]$Upstream = '',
     [string]$SbtLauncher = ''
 )
@@ -66,7 +67,7 @@ $env:VEX_FETCH_VALID_STUDY = 'retime'
 $env:VEX_PC_FEEDBACK_STUDY = 'none'
 $env:VEX_TIMING_STUDY = 'none'
 $env:VEX_LOAD_SELECT_STUDY = 'legacy'
-$env:VEX_LOAD_BYPASS_STUDY = 'none'
+$env:VEX_LOAD_BYPASS_STUDY = if ($OriginalV28 -or $AllLoadFast) { 'none' } else { 'lwonly' }
 $env:VEX_BRANCH_STUDY = 'targetstatic'
 $source = $local.Replace('\', '/')
 $output = $generated.Replace('\', '/')

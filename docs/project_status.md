@@ -278,3 +278,7 @@ V2.5 版本回归和 CoreMark 仿真默认不记录波形。需要定位时使�
 ## 2026-12-18 主线 RS1 提前匹配
 
 合入 cmd.ready 简化与 RS1 提前匹配，独热数据选择未启用。27 MHz 约束布线为 2053 LUT、1232 FF、346 ALU、23.901 MHz。原 V2.8 交付件保留。RTL 全量、流水、CoreMark CRC 及匹配监视通过，CoreMark 322140 拍。尚未上板。
+
+## 2026-12-18 主线仅 LW 快速旁路
+
+默认构建仅对 LW 启用格式化快速旁路。27 MHz 约束下 2060 LUT、1232 FF、346 ALU、24.413 MHz。全量、Boot、pipeline、CoreMark 和定向旁路监视通过，CoreMark 330650 拍。未上板。
