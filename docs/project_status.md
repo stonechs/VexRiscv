@@ -1,8 +1,16 @@
 # 项目状态
 
+## 2026-12-18 V2.8
+
+主线新增 EX/MEM 两拍先粗后细推断移位，连续独立移位可重叠处理。布线得到 1989 LUT、1230 FF、23.308 MHz，未满足 27 MHz 约束。V2.7 构建与交付件保留。见 [V2.8 配置](official_v28.md)。
+
+## 2026-12-18 V2.7
+
+主线合入 Load 格式化结果直连和两级桶形移位，Shift 旁路关闭。RTL 回归通过，CoreMark 为 3.1042/MHz。布线 Fmax 25.055 MHz，未满足 27 MHz 约束。见 [V2.7 配置与验证](official_v27.md) 和 [交付件](../dist/V2.7/README.md)。尚未上板。
+
 ## 2026-12-17 V2.3 正式版本
 
-采用三级流水、简单 ALU 与写回缓冲旁路、8 KiB 指令 RAM 和 4 KiB SP 数据 RAM。已生成 [V2.3 交付件](../dist/V2.3/README.md)。Dhrystone RTL 仿真为 52,019 拍，1.0941 DMIPS/MHz。布线 Fmax 27.029 MHz，余量仅 0.041 ns。访存、加载边界及 JTAG 仿真通过。尚未进行单板验证。见 [V2.3 配置](official_v23.md)。
+采用三级流水、简单 ALU 与写回缓冲旁路、8 KiB 指令 RAM 和 4 KiB SP 数据 RAM。已生成 [V2.3 交付件](../dist/V2.3/README.md)。Dhrystone RTL 仿真为 52,019 拍，1.0941 DMIPS/MHz。布线 Actual Fmax 25.734 MHz，27 MHz 下 setup slack -1.822 ns。原记录 27.029 MHz 有误。访存、加载边界及 JTAG RTL 仿真通过，单板回读失败。见 [V2.3 配置](official_v23.md)。
 
 
 
@@ -179,3 +187,90 @@ V1.1 交付目录为 [dist/V1.1](../dist/V1.1/README.md)，包含 Gowin 工程�
 ## RAS1 时序优化实验
 
 2026-12-17，Load 末级选择、JALR 分组加法、取指 PC 分组递增和 RAS 直接校验均通过 RTL 回归，Fmax 分别为 23.850、18.515、23.449、23.541 MHz，均低于 25.307 MHz 基线。布局选项对照完成，未上板。保留基线作为推荐配置。见 [实验报告](timing_optimizations.md)。
+
+## 2026-12-17 V2.3 单板验证
+
+FPGA 配置 SRAM Program and Verify 成功。Dhrystone USER1 写入后回读失败，CPU 保持暂停，STATUS=0x10。未运行 Dhrystone，未写 Flash。详见 [已知问题](known_failures.md)。
+
+2026-12-17 只读定位发现指令 RAM lane 2 回读不稳定。交付位流对应的原始布线报告实际 Fmax 为 25.734 MHz，27 MHz 下 setup slack 为 -1.822 ns，最差路径到指令 RAM 地址。故障因果关系待确认。详见 [已知问题](known_failures.md)。
+
+## 2026-12-17 V2.3 数据 RAM 原生双 SP
+
+正式源码改为直接实例化两块 1024×16 Gowin SP，使用地址低两位作为字节写使能，READ_MODE=0。综合使用 8 块 BSRAM，其中 6 SP、2 SDPB。布线 Fmax 24.754 MHz，未满足 27 MHz 约束。Dhrystone RTL 100 次为 52,019 拍，访存及 JTAG 回归通过。未更新冻结的 dist/V2.3，未上板。
+全部 16 种字节掩码定向测试通过。可选 Boot 仿真因耗时主动中止，未完成。27 MHz 时序未达标，暂不自动提交。
+
+## 2026-12-17 双 SP 版本时序分析
+
+27 MHz 约束下最差 setup slack -3.359 ns，Fmax 24.754 MHz。前 25 条 setup 路径均起于 decode_to_execute_INSTRUCTION[23]，经操作数选择、共享加减法及取指反馈，到指令 RAM、取指 PC 或地址有效寄存器。最差路径数据延迟约 40.353 ns，其中布线约 26.567 ns。建议先验证分支比较与 ALU 加法解耦、指令 RAM 地址路径布局优化。尚未实施优化。
+
+## 2026-12-17 V2.4 正式版本
+
+已合入 RS2 末级 MUX，构建并打包 [V2.4](../dist/V2.4/README.md)。布线 Fmax 27.023 MHz，Setup 裕量 0.033 ns；Dhrystone RTL 52,019 拍。标准回归、交付件 SHA256 和独立副本 Gowin 重建通过。未上板。关键路径与后续建议见 [V2.4 分析](official_v24.md)。
+
+## 2026-12-17 V2.4 Dhrystone 流水空洞仿真
+
+正式工作树保持 V2.4，未合入后续 RS1 实验。使用 V2.4 生成 RTL 和 100 次 Dhrystone，测量窗口 52,019 拍，完成 47,516 条，空洞 4,503 拍，CPI 1.0948。仿真通过，未进行板级验证。
+
+按最近完成指令归组，分支后 2,501 拍、Load 后 1,100 拍、立即数运算后 500 拍、JALR/RET 后 300 拍、寄存器运算后 100 拍，窗口边界 2 拍。结合前一拍执行级信号，观察到 1,300 拍源操作数相关停顿（其中 1,100 拍为 Load 依赖）、500 拍移位自停顿，另有 2,701 拍与分支/返回取指空档相关。邻接归组不等同于直接因果计数。CSV、测试平台和日志位于 build/v24-bubble-profile/。本次仅仿真分析，未提交已有混合修改。
+
+## 2026-12-17 V2.4 Dhrystone GCC 内建编译实验
+
+使用 GCC 15.2.0，将原参数中的 -fno-builtin 替换为 -ffreestanding 后的 -fbuiltin，其余保持 V2.4 配置。100 次和 50,000 次均编译成功，输出在 build/dhrystone/builtin-v24-20261217-221841/。100 次 ELF 反汇编显示 strcpy 常量调用转换为 memcpy，strcmp 仍有函数调用。尚未运行 RTL 仿真，正式交付件未改动。
+
+2026-12-17 补充：V2.4 RTL 对 -fbuiltin 固件仿真通过。100 次循环每次退休 392 条、432 拍、40 拍空洞；原版每次 475 条、520 拍。含计时边界共 43,222 拍、39,219 条。记录位于 build/v24-builtin-profile/。
+
+2026-12-17 验证选择性字符串内建方案：保留 -fno-builtin，编译 dhry_1.c 和 dhry_2.c 时添加 -Dstrcpy=__builtin_strcpy -Dstrcmp=__builtin_strcmp，runtime_fixed.c 单独无宏编译。GCC 15.2 编译和链接通过，尚未进行 RTL 仿真。产物位于 build/dhrystone/select-builtin-check-20261217-222552/。
+
+2026-12-17 选择性内建固件 RTL 仿真通过，100 次主循环每次 392 条。按退休 PC 统计，软件乘法例程每轮 15 条，除法及共享无符号除法部分 24 条，strcmp 78 条。记录位于 build/v24-select-builtin-profile/。
+
+## 2026-12-17 V2.4 正式 Dhrystone 编译预设
+
+新增 -V24 固定预设，选择性启用 strcpy/strcmp 显式内建，其他函数保持 -fno-builtin。V2.4 回归及 50,000 次固件构建通过。100 次 RTL 测得 43,222 拍，按 1,757 Dhrystones/s 每 DMIPS 归一化为 1.3168 DMIPS/MHz，原版为 1.0941。新交付包已在 build/release_v24_selectbuiltin/ 生成并通过 29 项 SHA256 校验，原 dist/V2.4 保留。未上板。
+
+## 2026-12-17 CPU 资源对比
+
+Gowin GW1NSR-4C 综合层级报告中，V2.4 SoC 内 CPU 为 1,235 LUT、461 FF、236 ALU、2 BSRAM。另以 CPU 为顶层独立综合，V2.4 为 1,293 LUT、540 FF、236 ALU、2 BSRAM。上游 GenSmallest 关闭 Memory/WriteBack 级并开启必要的 earlyBranch 后，独立综合为 812 LUT、426 FF、115 ALU、2 BSRAM。均为综合映射统计，未进行布局布线。报告位于 build/v24_cpu_standalone_resource/ 和 build/smallest2_resource/。
+
+## 2026-12-17 V2.4 CPU 逐项资源分析
+
+完成 Smallest 两级到 V2.4 的 13 步配置综合及两项桥接核对。独立 CPU 顶层从 812/426/115 增至 1293/540/236（LUT/FF/ALU）；末组与正式 V2.4 综合计数一致。报告见 [CPU 资源分析](cpu_resource_v24_vs_smallest.md)。仅综合映射，未做中间配置时序或功能验证。
+
+## 2026-12-17 V2.4 逐项 Dhrystone 仿真
+
+15 组同一 -V24 固件 100 次 RTL 仿真全部通过。Smallest 式两级 SoC 为 75,423 拍、0.7546 DMIPS/MHz；V2.4 为 43,222 拍、1.3168 DMIPS/MHz。已补充 [CPU 资源与性能分析](cpu_resource_v24_vs_smallest.md)。未测各组布线频率或上板。
+
+2026-12-17 已将 CPU 逐项 LUT、FF、ALU 与 Dhrystone 周期、DMIPS/MHz 合并至 [同一张表](cpu_resource_v24_vs_smallest.md)，保留原始实验口径和限制说明。
+
+2026-12-17 CPU 资源与性能表已补充各项资源的单步百分比及相对 Smallest 的累计性能提升。仅调整文档。
+
+## 2026-12-17 V2.4 预测功能移除实验
+
+分别关闭静态预测、1 项 RAS 及同时关闭两者，四组独立 CPU 综合及 100 次 Dhrystone RTL 仿真通过。基线 1293 LUT / 540 FF / 236 ALU、1.3168 DMIPS/MHz；同时关闭后为 1083 / 447 / 177、1.2261 DMIPS/MHz。详见 [CPU 资源与性能分析](cpu_resource_v24_vs_smallest.md)。正式 RTL 未改，尚未测布线频率或上板。
+
+## 2026-12-17 预测功能移除时序验证
+
+四组 SoC 布局布线完成。基线、关闭静态预测、关闭 RAS、同时关闭的 clk27M Fmax 分别为 27.023、26.410、26.231、27.115 MHz。报告已补入 CPU 资源与性能分析。每组单次布线，未上板。
+
+## 2026-12-17 V2.5 正式版本
+
+关闭静态预测和单项 RAS，保留目标预计算与数据旁路。Gowin 布线 Fmax 27.124 MHz，100 次 Dhrystone RTL 仿真 46,420 拍、1.2261 DMIPS/MHz。交付件位于 dist/V2.5/，构建与测量见 [V2.5 配置](official_v25.md)。未上板。
+
+## 2026-12-18 V2.5 Dhrystone 指令比例
+
+使用 V2.5 RTL 与 -V24 固件，按计时器两次读取之间的退休指令统计。100 次共 39,219 条、46,420 拍，平均 CPI 1.1836。逐条记录位于 build/v25_instruction_profile/retired.csv，RTL 仿真通过。
+
+## 2026-12-18 V2.5 启动验证短延时
+
+点灯汇编增加 VEX_VERIFY_SHORT_BOOT 宏，验证延时由 0x100000 缩短为 0x1000。test_v25.ps1 -Boot 编译并加载独立短镜像。回归通过，短启动 12,374 拍；不定义宏编译的 BIN 与正式 hex 一致。位流未更改。
+
+## 2026-12-18 CoreMark 编译与裁剪
+
+V2.5 CoreMark 使用 RV32I、-O2 -flto，默认启用链接松弛。移除 main 格式化输出，CRC 和周期经邮箱报告。松弛后 .text 7144 B，较不松弛节省 196 B；数据区含 BSS 为 2816 B。仅不松弛性能种子完成一次 Icarus RTL 仿真，CRC 通过，1094262 拍。松弛版已编译，尚未仿真。详见 [CoreMark 说明](../tests/coremark/README.md)。
+
+## 2026-12-18 回归波形开关
+
+V2.5 版本回归和 CoreMark 仿真默认不记录波形。需要定位时使用 -Waveform，或直接向 vvp 传入 +WAVEFORM。默认版本回归及短 loader 波形开关验证通过，默认运行未生成 VCD/FST。
+
+## 2026-12-18 V2.5 CoreMark 松弛版仿真
+
+使用 RV32I、-O2 -flto、链接松弛，性能种子运行 1 次。Icarus RTL 仿真 CRC 通过，计时 1,083,324 拍，约 0.9231 CoreMark/MHz。默认未记录波形。此为单次短测，未上板，未完成正式长时间 CoreMark 测试。

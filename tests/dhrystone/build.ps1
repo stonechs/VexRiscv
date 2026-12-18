@@ -1,5 +1,9 @@
-param([switch]$V23, [switch]$V24, [int]$Iterations = 50000, [switch]$Rv32im, [switch]$Relax, [switch]$O3, [switch]$NoInline, [Alias('V22')][switch]$Optimized, [switch]$AllowInline, [switch]$ByteStrings)
+param([switch]$V26, [switch]$V23, [switch]$V24, [int]$Iterations = 50000, [switch]$Rv32im, [switch]$Relax, [switch]$O3, [switch]$NoInline, [Alias('V22')][switch]$Optimized, [switch]$AllowInline, [switch]$ByteStrings)
 $ErrorActionPreference = 'Stop'
+if ($V26) {
+    if ($V23 -or $V24 -or $Rv32im -or $Relax -or $O3 -or $NoInline -or $Optimized -or $AllowInline -or $ByteStrings) { throw 'V26 uses a fixed compiler preset' }
+    $V24 = $true
+}
 if ($V24) {
     if ($V23 -or $Optimized -or $Rv32im -or $Relax -or $O3 -or $NoInline -or $AllowInline -or $ByteStrings) { throw 'V24 uses a fixed compiler preset' }
     $Optimized = $true
@@ -24,13 +28,13 @@ $size = Join-Path $bin 'riscv-none-elf-size.exe'
 foreach ($tool in @($gcc, $objcopy, $size)) {
     if (!(Test-Path -LiteralPath $tool)) { throw "Missing $tool" }
 }
-$variant = if ($Rv32im) { "rv32im/run-$Iterations" } else { "run-$Iterations" }
+$variant = if ($V26) { "zmmul/run-$Iterations" } elseif ($Rv32im) { "rv32im/run-$Iterations" } else { "run-$Iterations" }
 if ($Optimized -and !$ByteStrings) { $variant = "word/$variant" }
 if ($ByteStrings) { $variant = "byte/$variant" }
 if ($NoInline) { $variant = "noinline/$variant" }
 if ($O3) { $variant = "o3/$variant" }
 if ($Relax) { $variant = "relax/$variant" }
-$march = if ($Rv32im) { 'rv32im' } else { 'rv32i' }
+$march = if ($V26) { 'rv32i_zmmul' } elseif ($Rv32im) { 'rv32im' } else { 'rv32i' }
 if ($V23) { $variant = "split4k/$variant" }
 if ($V24) { $variant = "split4k/selectbuiltin/$variant" }
 $out = Join-Path $root "build/dhrystone/$variant"

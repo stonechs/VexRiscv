@@ -8,6 +8,7 @@ import spinal.lib._
 object HarvardRawRegFile {
   object RS1_RAW extends Stageable(Bits(32 bits))
   object RS2_RAW extends Stageable(Bits(32 bits))
+  object LOAD_FORMATTED extends Stageable(Bits(32 bits))
 }
 
 class HarvardSelectiveBypass extends HazardSimplePlugin(
@@ -19,6 +20,12 @@ class HarvardSelectiveBypass extends HazardSimplePlugin(
   override def build(pipeline: VexRiscv): Unit = {
     val bypassStudy = sys.env.getOrElse("VEX_BYPASS_STUDY", "full")
     require(Set("full", "none", "wb", "load", "alu").contains(bypassStudy))
+    val experimentBypass = sys.env.getOrElse("VEX_EXPERIMENT_BYPASS", "none")
+    require(Set("none", "shift", "load", "both").contains(experimentBypass))
+    val shiftForward = Set("shift", "both").contains(experimentBypass)
+    val loadForward = Set("load", "both").contains(experimentBypass)
+    val loadPath = sys.env.getOrElse("VEX_EXPERIMENT_LOAD_PATH", "legacy")
+    require(Set("legacy", "formatted").contains(loadPath))
     val bypassExecute = bypassStudy == "full"
     val bypassMemory = Set("full", "load", "alu").contains(bypassStudy)
     val bypassWriteBack = bypassStudy == "full"
@@ -50,9 +57,12 @@ class HarvardSelectiveBypass extends HazardSimplePlugin(
       def trackHazardWithStage(stage: Stage, bypassable: Boolean, runtimeBypassable: Stageable[Bool]): Unit = {
         val baseBypassable = if (runtimeBypassable != null) stage.input(runtimeBypassable) else True
         val insn = stage.input(INSTRUCTION)
-        val simpleAlu = ((insn(6 downto 0) === B(0x13, 7 bits) || insn(6 downto 0) === B(0x33, 7 bits)) &&
+        val registerAlu = insn(6 downto 0) === B(0x33, 7 bits) && insn(31 downto 25) =/= B(1, 7 bits)
+        val simpleAlu = ((insn(6 downto 0) === B(0x13, 7 bits) || registerAlu) &&
           insn(14 downto 12) =/= B(1, 3 bits) && insn(14 downto 12) =/= B(5, 3 bits)) ||
           insn(6 downto 0) === B(0x37, 7 bits) || insn(6 downto 0) === B(0x17, 7 bits)
+        def shiftResult = ((insn(6 downto 0) === B(0x13, 7 bits)) || registerAlu) &&
+          (insn(14 downto 12) === B(1, 3 bits) || insn(14 downto 12) === B(5, 3 bits))
         val memoryAlu = withMemoryStage && stage == memory
         // The last stage may forward a load only when its response can retire.
         val study = sys.env.getOrElse("VEX_LOAD_BYPASS_STUDY", "none")
@@ -62,10 +72,12 @@ class HarvardSelectiveBypass extends HazardSimplePlugin(
         val loadTypeAllowed = if (study == "lwonly" || study == "both")
           insn(14 downto 12) === B(2, 3 bits) else True
         val consumerAllowed = if (study == "branchguard" || study == "both") !branchConsumer else True
-        val fastLoad = if (memoryAlu && Set("full", "load").contains(bypassStudy)) {
+        val fastLoad = if (memoryAlu && (loadForward || Set("full", "load").contains(bypassStudy))) {
           insn(6 downto 0) === B(0x03, 7 bits) && loadCanForward && loadTypeAllowed && consumerAllowed
         } else False
-        val normalBypassable = if (memoryAlu) baseBypassable && simpleAlu && Bool(Set("full", "alu").contains(bypassStudy)) else baseBypassable
+        val normalBypassable = if (!memoryAlu) baseBypassable
+          else if (shiftForward) baseBypassable && (simpleAlu && Bool(Set("full", "alu").contains(bypassStudy)) || shiftResult)
+          else baseBypassable && simpleAlu && Bool(Set("full", "alu").contains(bypassStudy))
         val runtimeBypassableValue = normalBypassable || fastLoad
         // Use the registered execute result. The MEM output also contains
         // the load-response mux, which would retain a RAM-to-EX path.
@@ -83,7 +95,7 @@ class HarvardSelectiveBypass extends HazardSimplePlugin(
               }
             }
             // Load data is formatted at the MEM output, after the bus response.
-            if (selectStudy == "legacy" || !memoryAlu) when(fastLoad) {
+            if ((selectStudy == "legacy" || !memoryAlu) && !(loadPath == "formatted" && memoryAlu)) when(fastLoad) {
               when(addr0Match) { readStage.input(RS1) := stage.output(REGFILE_WRITE_DATA) }
               when(addr1Match) { readStage.input(RS2) := stage.output(REGFILE_WRITE_DATA) }
             }
@@ -134,6 +146,26 @@ class HarvardSelectiveBypass extends HazardSimplePlugin(
       if (withWriteBackStage) trackHazardWithStage(writeBack, bypassWriteBack, null)
       if (withMemoryStage) trackHazardWithStage(memory, bypassMemory, BYPASSABLE_MEMORY_STAGE)
       if (readStage != execute) trackHazardWithStage(execute, bypassExecute, if (stages.last == execute) null else BYPASSABLE_EXECUTE_STAGE)
+
+      // A newer MEM load overrides the normal register and writeback-buffer
+      // selections. Tap the formatted value before the writeback result mux.
+      if (loadPath == "formatted" && loadForward) {
+        require(selectStudy == "legacy" && bypassMemory && withMemoryStage && readStage == execute)
+        val insn = memory.input(INSTRUCTION)
+        val study = sys.env.getOrElse("VEX_LOAD_BYPASS_STUDY", "none")
+        val typeAllowed = if (study == "lwonly" || study == "both") insn(14 downto 12) === B(2, 3 bits) else True
+        val consumer = readStage.input(INSTRUCTION)(6 downto 0)
+        val branch = consumer === B(0x63, 7 bits) || consumer === B(0x67, 7 bits)
+        val consumerAllowed = if (study == "branchguard" || study == "both") !branch else True
+        val ready = memory.arbitration.isValid && memory.input(REGFILE_WRITE_VALID) &&
+          insn(6 downto 0) === B(0x03, 7 bits) && loadCanForward && typeAllowed && consumerAllowed
+        when(ready && insn(rdRange) === readStage.input(INSTRUCTION)(rs1Range)) {
+          readStage.input(RS1) := memory.output(HarvardRawRegFile.LOAD_FORMATTED)
+        }
+        when(ready && insn(rdRange) === readStage.input(INSTRUCTION)(rs2Range)) {
+          readStage.input(RS2) := memory.output(HarvardRawRegFile.LOAD_FORMATTED)
+        }
+      }
 
 
       if (selectStudy != "legacy") {

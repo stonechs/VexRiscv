@@ -5,7 +5,7 @@ import vexriscv.plugin._
 
 object MuraxTangNano4KJtagHarvard {
   def main(args: Array[String]): Unit = {
-    require(args.length == 1 || (args.length == 2 && Set("injector", "fork", "buffer", "decoupled", "early", "three", "three_nomb", "three_alu", "three_fast", "three_alu_fast", "three_alu_fast_addr", "three_alu_fast_sel", "three_alu_fast_both").contains(args(1))))
+    require(args.length == 1 || (args.length == 2 && Set("injector", "fork", "buffer", "decoupled", "early", "three", "three_nomb", "three_alu", "three_fast", "three_alu_fast", "three_alu_fast_addr", "three_alu_fast_sel", "three_alu_fast_both", "three_alu_fast_sel_muldiv").contains(args(1))))
     val mode = if (args.length == 2) args(1) else "default"
     val study = sys.env.getOrElse("VEX_BRANCH_STUDY", "none")
     val config = MuraxConfig.default.copy(
@@ -28,7 +28,7 @@ object MuraxTangNano4KJtagHarvard {
     config.cpuPlugins(indexOf(_.isInstanceOf[BranchPlugin])) = if (study == "targetstatic") new TargetStaticBranchPlugin else if (Set("jal", "target", "jalr").contains(study)) new StudyBranchPlugin(study) else new BranchPlugin(
       earlyBranch = true, catchAddressMisaligned = false
     )
-    config.cpuPlugins(indexOf(_.isInstanceOf[SrcPlugin])) = if (mode == "three_alu_fast_addr") new FastAddressSrcPlugin(executeInsertion = true) else if (mode == "three_alu_fast_sel" || mode == "three_alu_fast_both") new PredecodedSrcPlugin(executeInsertion = true, fastAddress = mode == "three_alu_fast_both") else new V21SrcPlugin(
+    config.cpuPlugins(indexOf(_.isInstanceOf[SrcPlugin])) = if (mode == "three_alu_fast_addr") new FastAddressSrcPlugin(executeInsertion = true) else if (mode == "three_alu_fast_sel" || mode == "three_alu_fast_both" || mode == "three_alu_fast_sel_muldiv") new PredecodedSrcPlugin(executeInsertion = true, fastAddress = mode == "three_alu_fast_both") else new V21SrcPlugin(
       separatedAddSub = false, executeInsertion = true
     )
     config.cpuPlugins(indexOf(_.isInstanceOf[HazardSimplePlugin])) = if (mode.startsWith("three_alu")) {
@@ -41,9 +41,17 @@ object MuraxTangNano4KJtagHarvard {
     config.cpuPlugins(indexOf(_.isInstanceOf[RegFilePlugin])) = new RegFilePlugin(
       regFileReadyKind = vexriscv.plugin.SYNC, zeroBoot = false, readInExecute = true
     )
+    if (sys.env.getOrElse("VEX_PIPELINED_SHIFT", "0") == "1") {
+      config.cpuPlugins(indexOf(_.isInstanceOf[LightShifterPlugin])) = new PipelinedInferredShifterPlugin(coarseFirst = true)
+    } else if (sys.env.getOrElse("VEX_COARSE_FINE_SHIFT", "0") == "1") {
+      config.cpuPlugins(indexOf(_.isInstanceOf[LightShifterPlugin])) = new CoarseFineShifterPlugin(sys.env.getOrElse("VEX_SHIFT_STRIDE", "8").toInt)
+    }
+    if (mode == "three_alu_fast_sel_muldiv") {
+      config.cpuPlugins += new MuraxMulPlugin
+    }
     SpinalConfig(targetDirectory = args(0)).generateVerilog {
       val threeStage = mode.startsWith("three")
-      val soc = MuraxHarvardJtag(config, twoStage = !threeStage, threeStage = threeStage, fastFetchEnable = mode.endsWith("fast") || mode == "three_alu_fast_addr" || mode == "three_alu_fast_sel" || mode == "three_alu_fast_both")
+      val soc = MuraxHarvardJtag(config, twoStage = !threeStage, threeStage = threeStage, fastFetchEnable = mode.endsWith("fast") || mode == "three_alu_fast_addr" || mode == "three_alu_fast_sel" || mode == "three_alu_fast_both" || mode == "three_alu_fast_sel_muldiv")
       soc.setDefinitionName("MuraxJtag")
       soc
     }

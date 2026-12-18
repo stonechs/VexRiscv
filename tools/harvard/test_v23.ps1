@@ -2,6 +2,7 @@ param([switch]$Boot)
 $ErrorActionPreference = 'Stop'
 $r = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 . C:/Users/maco/AppData/Local/oss-cad-suite/environment.ps1
+$spModel = 'C:/Gowin/Gowin_V1.9.11.03_Education_x64/IDE/simlib/gw1n/prim_sim.v'
 $bin = 'C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin'
 $gen = "$r/build/jtag_harvard_three_stage_alu_fast_addr_sel_study_targetstatic_valid_retime_ras_1_v23_no_uart/generated"
 $out = "$r/build/v23-regression"
@@ -22,7 +23,7 @@ if ($LASTEXITCODE) { throw 'Dhrystone lanes failed' }
 if ($LASTEXITCODE) { throw 'Directed lanes failed' }
 Push-Location $out
 try {
-  & iverilog '-g2012' '-s' 'harvard_dhrystone_tb' '-o' 'dh.vvp' 'MuraxJtag.v' "$r/tests/harvard/dhrystone_v23_tb.v"
+  & iverilog '-g2012' '-s' 'harvard_dhrystone_tb' '-o' 'dh.vvp' 'MuraxJtag.v' $spModel "$r/tests/harvard/dhrystone_v23_tb.v"
   if ($LASTEXITCODE) { throw 'Dhrystone compile failed' }
   $result = & vvp 'dh.vvp' 2>&1
   $result
@@ -33,18 +34,18 @@ try {
     $result
     if ($LASTEXITCODE -or !($result -match 'PASS Dhrystone cycles=1') -or ($result -match 'ERROR:')) { throw 'Directed test failed' }
   } finally { Pop-Location }
-  & iverilog '-g2012' '-s' 'loader_split_tb' '-o' 'loader.vvp' 'MuraxJtag.v' "$r/tests/harvard/loader_split_tb.v"
+  & iverilog '-g2012' '-s' 'loader_split_tb' '-o' 'loader.vvp' 'MuraxJtag.v' $spModel "$r/tests/harvard/loader_split_tb.v"
   if ($LASTEXITCODE) { throw 'Loader compile failed' }
   & vvp 'loader.vvp'
   if ($LASTEXITCODE) { throw 'Loader failed' }
-  & iverilog '-g2012' '-s' 'jtag_user1_word_loader_sync_tb' '-o' 'jtag.vvp' 'MuraxJtag.v' "$r/src/jtag/jtag_user1_word_loader_ram.v" "$r/src/jtag/jtag_user1_word_loader_sync_ip.v" "$r/tests/jtag/murax_jtag_v23_tb.v"
+  & iverilog '-g2012' '-s' 'jtag_user1_word_loader_sync_tb' '-o' 'jtag.vvp' 'MuraxJtag.v' $spModel "$r/src/jtag/jtag_user1_word_loader_ram.v" "$r/src/jtag/jtag_user1_word_loader_sync_ip.v" "$r/tests/jtag/murax_jtag_v23_tb.v"
   if ($LASTEXITCODE) { throw 'JTAG compile failed' }
   $result = & vvp 'jtag.vvp' 2>&1
   $result | Set-Content 'jtag.log'
   if ($LASTEXITCODE -or !($result -match 'PASS jtag_user1_word_loader_sync_tb')) { throw 'JTAG failed' }
   Write-Output 'PASS JTAG USER1/USER2'
   if ($Boot) {
-    & iverilog '-g2012' '-s' 'boot_v23_tb' '-o' 'boot.vvp' 'MuraxJtag.v' "$r/tests/harvard/boot_v23_tb.v"
+    & iverilog '-g2012' '-s' 'boot_v23_tb' '-o' 'boot.vvp' 'MuraxJtag.v' $spModel "$r/tests/harvard/boot_v23_tb.v"
     if ($LASTEXITCODE) { throw 'Boot compile failed' }
     $result = & vvp 'boot.vvp' 2>&1
     $result

@@ -45,10 +45,18 @@ class PredecodedSrcPlugin(separatedAddSub : Boolean = false, executeInsertion : 
         selected(input(SRC1_SELECT)(1), pcIncrement) |
         selected(input(SRC1_SELECT)(2), imm.u.resized) |
         selected(input(SRC1_SELECT)(3), input(INSTRUCTION)(Riscv.rs1Range).resize(32))
-      insert(SRC2) := selected(input(SRC2_SELECT)(0), output(RS2)) |
-        selected(input(SRC2_SELECT)(1), imm.i_sext.resized) |
-        selected(input(SRC2_SELECT)(2), imm.s_sext.resized) |
-        selected(input(SRC2_SELECT)(3), output(PC).asBits)
+      if (sys.env.getOrElse("VEX_SRC2_RS2_MUX", "0") == "1") {
+        // RS2 is the final mux input, with highest priority.
+        insert(SRC2) := Mux(input(SRC2_SELECT)(0), output(RS2),
+          Mux(input(SRC2_SELECT)(1), imm.i_sext.resized,
+            Mux(input(SRC2_SELECT)(2), imm.s_sext.resized,
+              selected(input(SRC2_SELECT)(3), output(PC).asBits))))
+      } else {
+        insert(SRC2) := selected(input(SRC2_SELECT)(0), output(RS2)) |
+          selected(input(SRC2_SELECT)(1), imm.i_sext.resized) |
+          selected(input(SRC2_SELECT)(2), imm.s_sext.resized) |
+          selected(input(SRC2_SELECT)(3), output(PC).asBits)
+      }
     }
 
     val addSubStage = if(decodeAddSub) decode else execute

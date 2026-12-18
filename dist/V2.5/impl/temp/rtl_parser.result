@@ -1,0 +1,228 @@
+[
+ {
+  "InstFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/rtl/murax_tangnano4k_jtag_v23.v",
+  "InstLine" : 4,
+  "InstName" : "murax_tangnano4k_jtag",
+  "ModuleFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/rtl/murax_tangnano4k_jtag_v23.v",
+  "ModuleLine" : 4,
+  "ModuleName" : "murax_tangnano4k_jtag",
+  "SubInsts" : [
+   {
+    "InstFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/rtl/murax_tangnano4k_jtag_v23.v",
+    "InstLine" : 27,
+    "InstName" : "tap",
+    "ModuleFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/gw_jtag.v",
+    "ModuleLine" : 1,
+    "ModuleName" : "GW_JTAG"
+   },
+   {
+    "InstFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/rtl/murax_tangnano4k_jtag_v23.v",
+    "InstLine" : 37,
+    "InstName" : "loader",
+    "ModuleFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/rtl/jtag_user1_word_loader_sync_ip.v",
+    "ModuleLine" : 5,
+    "ModuleName" : "jtag_user1_word_loader_sync_ip",
+    "SubInsts" : [
+     {
+      "InstFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/rtl/jtag_user1_word_loader_sync_ip.v",
+      "InstLine" : 265,
+      "InstName" : "ram_controller",
+      "ModuleFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/rtl/jtag_user1_word_loader_ram.v",
+      "ModuleLine" : 7,
+      "ModuleName" : "jtag_user1_word_loader_ram"
+     }
+    ]
+   },
+   {
+    "InstFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/rtl/murax_tangnano4k_jtag_v23.v",
+    "InstLine" : 57,
+    "InstName" : "murax",
+    "ModuleFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+    "ModuleLine" : 8,
+    "ModuleName" : "MuraxJtag",
+    "SubInsts" : [
+     {
+      "InstFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+      "InstLine" : 181,
+      "InstName" : "io_asyncReset_buffercc",
+      "ModuleFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+      "ModuleLine" : 5751,
+      "ModuleName" : "BufferCC_2"
+     },
+     {
+      "InstFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+      "InstLine" : 186,
+      "InstName" : "system_cpu",
+      "ModuleFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+      "ModuleLine" : 2246,
+      "ModuleName" : "VexRiscv",
+      "SubInsts" : [
+       {
+        "InstFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+        "InstLine" : 3262,
+        "InstName" : "IBusSimplePlugin_rspJoin_rspBuffer_c",
+        "ModuleFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+        "ModuleLine" : 5954,
+        "ModuleName" : "StreamFifoLowLatency",
+        "SubInsts" : [
+         {
+          "InstFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+          "InstLine" : 5977,
+          "InstName" : "fifo",
+          "ModuleFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+          "ModuleLine" : 6027,
+          "ModuleName" : "StreamFifo"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "InstFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+      "InstLine" : 219,
+      "InstName" : "jtagBridge_1",
+      "ModuleFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+      "ModuleLine" : 1518,
+      "ModuleName" : "JtagBridge",
+      "SubInsts" : [
+       {
+        "InstFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+        "InstLine" : 1646,
+        "InstName" : "flowCCUnsafeByToggle_1",
+        "ModuleFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+        "ModuleLine" : 5882,
+        "ModuleName" : "FlowCCUnsafeByToggle",
+        "SubInsts" : [
+         {
+          "InstFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+          "InstLine" : 5907,
+          "InstName" : "inputArea_target_buffercc",
+          "ModuleFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+          "ModuleLine" : 6001,
+          "ModuleName" : "BufferCC"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "InstFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+      "InstLine" : 235,
+      "InstName" : "systemDebugger_1",
+      "ModuleFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+      "ModuleLine" : 1431,
+      "ModuleName" : "SystemDebugger"
+     },
+     {
+      "InstFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+      "InstLine" : 255,
+      "InstName" : "system_spRam",
+      "ModuleFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+      "ModuleLine" : 1352,
+      "ModuleName" : "MuraxDataSp4k"
+     },
+     {
+      "InstFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+      "InstLine" : 267,
+      "InstName" : "system_instructionRam",
+      "ModuleFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+      "ModuleLine" : 1272,
+      "ModuleName" : "MuraxPipelinedMemoryBusRam"
+     },
+     {
+      "InstFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+      "InstLine" : 279,
+      "InstName" : "system_apbBridge",
+      "ModuleFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+      "ModuleLine" : 1150,
+      "ModuleName" : "PipelinedMemoryBusToApbBridge"
+     },
+     {
+      "InstFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+      "InstLine" : 299,
+      "InstName" : "system_gpioACtrl",
+      "ModuleFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+      "ModuleLine" : 1058,
+      "ModuleName" : "Apb3Gpio",
+      "SubInsts" : [
+       {
+        "InstFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+        "InstLine" : 1085,
+        "InstName" : "io_gpio_read_buffercc",
+        "ModuleFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+        "ModuleLine" : 5863,
+        "ModuleName" : "BufferCC_1"
+       }
+      ]
+     },
+     {
+      "InstFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+      "InstLine" : 315,
+      "InstName" : "system_timer",
+      "ModuleFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+      "ModuleLine" : 767,
+      "ModuleName" : "MuraxApb3Timer",
+      "SubInsts" : [
+       {
+        "InstFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+        "InstLine" : 815,
+        "InstName" : "prescaler_1",
+        "ModuleFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+        "ModuleLine" : 5840,
+        "ModuleName" : "Prescaler"
+       },
+       {
+        "InstFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+        "InstLine" : 822,
+        "InstName" : "timerA",
+        "ModuleFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+        "ModuleLine" : 5794,
+        "ModuleName" : "Timer"
+       },
+       {
+        "InstFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+        "InstLine" : 831,
+        "InstName" : "timerB",
+        "ModuleFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+        "ModuleLine" : 5794,
+        "ModuleName" : "Timer"
+       },
+       {
+        "InstFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+        "InstLine" : 840,
+        "InstName" : "interruptCtrl_1",
+        "ModuleFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+        "ModuleLine" : 5769,
+        "ModuleName" : "InterruptCtrl"
+       }
+      ]
+     },
+     {
+      "InstFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+      "InstLine" : 328,
+      "InstName" : "system_mailbox",
+      "ModuleFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+      "ModuleLine" : 711,
+      "ModuleName" : "MuraxDebugMailbox"
+     },
+     {
+      "InstFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+      "InstLine" : 341,
+      "InstName" : "io_apb_decoder",
+      "ModuleFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+      "ModuleLine" : 661,
+      "ModuleName" : "Apb3Decoder"
+     },
+     {
+      "InstFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+      "InstLine" : 359,
+      "InstName" : "apb3Router_1",
+      "ModuleFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.5/MuraxJtag.v",
+      "ModuleLine" : 570,
+      "ModuleName" : "Apb3Router"
+     }
+    ]
+   }
+  ]
+ }
+]

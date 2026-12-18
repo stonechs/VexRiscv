@@ -4,6 +4,8 @@ module loader_split_tb;
   reg [31:0] adr=0, dat=0;
   reg [3:0] sel=4'hf;
   wire [31:0] rdt;
+  integer mask, lane;
+  reg [31:0] expected;
   always #10 clk=~clk;
   MuraxJtag dut(.io_mainClk(clk),.io_asyncReset(rst),
     .io_loaderHold(hold),.io_loaderCyc(cyc),.io_loaderWe(we),
@@ -34,6 +36,15 @@ module loader_split_tb;
     rd(32'h00001ffc,32'h55667788);
     rd(32'h00002000,32'h89abcdef);
     rd(32'h00002ffc,32'h76543210);
+    // Exercise every combination of the four native byte enables.
+    for (mask=0; mask<16; mask=mask+1) begin
+      wr(32'h00002004,32'h12345678,4'hf);
+      wr(32'h00002004,32'haabbccdd,mask[3:0]);
+      expected=32'h12345678;
+      for (lane=0; lane<4; lane=lane+1)
+        if (mask[lane]) expected[lane*8 +: 8]=32'haabbccdd >> (lane*8);
+      rd(32'h00002004,expected);
+    end
     wr(32'h00002ffc,32'h00aa0000,4'b0100);
     rd(32'h00002ffc,32'h76aa3210);
     rd(32'h00000ffc,32'h11223344);
