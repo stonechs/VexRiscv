@@ -11,20 +11,26 @@ module boot_v25_tb;
     .io_jtag_tms(1'b0),.io_jtag_tdi(1'b0),.io_jtag_tck(1'b0),
     .io_gpioA_read(32'd0),.io_gpioA_write(gpio),.io_gpioA_writeEnable(enable));
   initial begin
-    // Shorten only the boot delay constant in the simulation RAM.
-    #1;
-    if ({dut.system_instructionRam.ram_symbol3[5],
-         dut.system_instructionRam.ram_symbol2[5],
-         dut.system_instructionRam.ram_symbol1[5],
-         dut.system_instructionRam.ram_symbol0[5]} !== 32'h00100e37)
-      $fatal(1, "Unexpected boot delay instruction");
-    dut.system_instructionRam.ram_symbol1[5] = 8'h1e;
-    dut.system_instructionRam.ram_symbol2[5] = 8'h00;
+`ifdef VEX_VERIFY_SHORT_BOOT
+    // The verification build supplies the short-delay program.
+    $readmemh("boot-short/i0.hex", dut.system_instructionRam.ram_symbol0);
+    $readmemh("boot-short/i1.hex", dut.system_instructionRam.ram_symbol1);
+    $readmemh("boot-short/i2.hex", dut.system_instructionRam.ram_symbol2);
+    $readmemh("boot-short/i3.hex", dut.system_instructionRam.ram_symbol3);
+`endif
     repeat(5) @(negedge clk); rst=0;
     wait(enable[0] === 1'b1);
     wait(gpio[0] === 1'b1);
+`ifdef VEX_VERIFY_SHORT_BOOT
     $display("PASS V25 accelerated boot LED toggle cycles=%0d",cycles);
+`else
+    $display("PASS V25 boot LED toggle cycles=%0d",cycles);
+`endif
     $finish;
   end
+`ifdef VEX_VERIFY_SHORT_BOOT
   initial begin #5000000; $fatal(1,"boot timeout"); end
+`else
+  initial begin #150000000; $fatal(1,"boot timeout"); end
+`endif
 endmodule

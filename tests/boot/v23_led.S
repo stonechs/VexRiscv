@@ -8,7 +8,11 @@ _start:
     li t2, 0
 1:
     sw t2, 4(t0)
+#ifdef VEX_VERIFY_SHORT_BOOT
+    li t3, 0x1000
+#else
     li t3, 0x100000
+#endif
 2:
     addi t3, t3, -1
     bnez t3, 2b

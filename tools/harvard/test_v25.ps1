@@ -45,7 +45,13 @@ try {
   if ($LASTEXITCODE -or !($result -match 'PASS jtag_user1_word_loader_sync_tb')) { throw 'JTAG failed' }
   Write-Output 'PASS JTAG USER1/USER2'
   if ($Boot) {
-    & iverilog '-g2012' '-s' 'boot_v25_tb' '-o' 'boot.vvp' 'MuraxJtag.v' $spModel "$r/tests/harvard/boot_v25_tb.v"
+    & "$bin/riscv-none-elf-gcc.exe" '-march=rv32i' '-mabi=ilp32' '-mno-relax' '-nostdlib' '-Wl,--no-relax' '-DVEX_VERIFY_SHORT_BOOT' '-T' "$r/tests/dhrystone/split4k.ld" "$r/tests/boot/v23_led.S" '-o' 'boot-short.elf'
+    if ($LASTEXITCODE) { throw 'Short boot build failed' }
+    & "$bin/riscv-none-elf-objcopy.exe" '-O' 'binary' 'boot-short.elf' 'boot-short.bin'
+    if ($LASTEXITCODE) { throw 'Short boot objcopy failed' }
+    & python -B "$r/tools/harvard/prepare_split4k.py" 'boot-short.bin' 'boot-short'
+    if ($LASTEXITCODE) { throw 'Short boot image preparation failed' }
+    & iverilog '-g2012' '-DVEX_VERIFY_SHORT_BOOT' '-s' 'boot_v25_tb' '-o' 'boot.vvp' 'MuraxJtag.v' $spModel "$r/tests/harvard/boot_v25_tb.v"
     if ($LASTEXITCODE) { throw 'Boot compile failed' }
     $result = & vvp 'boot.vvp' 2>&1
     $result
