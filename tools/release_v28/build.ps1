@@ -2,7 +2,8 @@ param(
     [switch]$GenerateOnly,
     [switch]$OriginalV28,
     [switch]$AllLoadFast,
-    [ValidatePattern('^v28[a-zA-Z0-9_]*_soc$|^v28_soc$')][string]$OutputName = 'v28_lw_integrated_soc',
+    [switch]$EarlyRs1,
+    [ValidatePattern('^v28[a-zA-Z0-9_]*_soc$|^v28_soc$')][string]$OutputName = 'v28_no_earlyrs1_soc',
     [string]$Upstream = '',
     [string]$SbtLauncher = ''
 )
@@ -79,7 +80,7 @@ $previousBypass = $env:VEX_EXPERIMENT_BYPASS
 $previousReady = $env:VEX_SIMPLIFY_CMD_READY
 $previousEarlyRs1 = $env:VEX_EARLY_RS1
 $env:VEX_SIMPLIFY_CMD_READY = if ($OriginalV28) { '0' } else { '1' }
-$env:VEX_EARLY_RS1 = if ($OriginalV28) { '0' } else { '1' }
+$env:VEX_EARLY_RS1 = if ($EarlyRs1 -and !$OriginalV28) { '1' } else { '0' }
 $env:VEX_EXPERIMENT_BYPASS = 'load'
 $previousLoadPath = $env:VEX_EXPERIMENT_LOAD_PATH
 $env:VEX_EXPERIMENT_LOAD_PATH = 'formatted'

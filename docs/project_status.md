@@ -286,3 +286,7 @@ V2.5 版本回归和 CoreMark 仿真默认不记录波形。需要定位时使�
 ## 2026-12-18 明文网表输出
 
 V2.8 完整构建启用 Gowin Verilog 仿真网表，并复制到构建目录 netlist/murax_jtag_post_pnr.v。构建成功，27 MHz 约束下 Fmax 24.413 MHz。仅生成 RTL 时不输出布局布线网表。
+
+## 2026-12-18 回退 RS1 提前匹配
+
+主线默认恢复当拍 RS1 地址匹配，保留 ready 简化及仅 LW 快速旁路。布线 2078 LUT、1230 FF、339 ALU、22.908 MHz，低于提前匹配版 24.413 MHz。明文网表已输出。全量、Boot、pipeline、CoreMark 及定向旁路监视通过，CoreMark 330650 拍。

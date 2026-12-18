@@ -21,12 +21,12 @@ V2.7 交付件及构建脚本保留。V2.8 的构建目录为 `build/v28_soc`，
 
 ## 主线时序优化
 
-主线构建默认启用 cmd.ready 简化、RS1 提前匹配和仅 LW 格式化快速旁路。其他 Load 依赖等待写回缓冲。匹配在 EX 停顿时继续更新，覆盖写回缓冲变化。独热数据选择实验未启用。
+主线构建默认启用 cmd.ready 简化和仅 LW 格式化快速旁路。RS1 地址匹配恢复为当拍计算，其他 Load 依赖等待写回缓冲。使用 `-EarlyRs1` 可复现提前匹配。
 
 完整构建同时输出明文布局布线后 Verilog 网表，位于构建目录的 `netlist/murax_jtag_post_pnr.v`。原始 Gowin 仿真网表保留在 `impl/pnr/murax_jtag.vo`。Gowin 的 `impl/gwsynthesis/murax_jtag.vg` 仍由工具以加密格式生成。仅生成 RTL 的构建不会产生布局布线网表。
 
 ```powershell
-./tools/release_v28/build.ps1 -OutputName v28_lw_integrated_soc
+./tools/release_v28/build.ps1 -OutputName v28_no_earlyrs1_soc
 ```
 
-27 MHz 约束下，仅 LW 快速旁路为 2060 LUT、1232 FF、346 ALU、24.413 MHz。CoreMark 单次 RTL 为 330650 拍，3.0243 CoreMark/MHz。使用 `-AllLoadFast` 可恢复全部 Load 快速旁路的主线集成配置，其结果为 2053 LUT、23.901 MHz。原 V2.8 交付件保持不变。
+27 MHz 约束下，关闭 RS1 提前匹配后为 2078 LUT、1230 FF、339 ALU、22.908 MHz。提前匹配版为 2060 LUT、1232 FF、346 ALU、24.413 MHz。CoreMark 单次 RTL 为 330650 拍。原 V2.8 交付件保持不变。
