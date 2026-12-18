@@ -1,4 +1,8 @@
-# Murax Tang Nano 4K V2.3
+# Murax Tang Nano 4K V2.5
+
+V2.5 在 V2.4 三级流水基础上关闭静态分支预测和单项 RAS，保留目标预计算与数据旁路。运行 `./tools/release_v25/build.ps1` 构建，运行 `./tools/harvard/test_v25.ps1` 回归。交付件见 [dist/V2.5](dist/V2.5/README.md)，详情见 [V2.5 配置](docs/official_v25.md)。
+
+## V2.3
 
 V2.3 使用简单 ALU 和写回缓冲旁路，8 KiB 指令 RAM 与 4 KiB 单端口数据 RAM。运行 `./tools/jtag_port/build.ps1 -V23` 构建。交付件见 [dist/V2.3](dist/V2.3/README.md)，详情见 [V2.3 配置](docs/official_v23.md)。
 
