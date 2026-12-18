@@ -121,7 +121,7 @@ $project = @'
 </FileList></Project>
 '@
 [IO.File]::WriteAllText((Join-Path $out 'murax_jtag.gprj'), $project)
-$tcl = "open_project murax_jtag.gprj`nset_option -verilog_std sysv2017`nset_option -top_module murax_tangnano4k_jtag`nset_option -use_jtag_as_gpio 0`nset_option -bit_security 0`nrun all`nexit`n"
+$tcl = "open_project murax_jtag.gprj`nset_option -verilog_std sysv2017`nset_option -top_module murax_tangnano4k_jtag`nset_option -use_jtag_as_gpio 0`nset_option -bit_security 0`nset_option -gen_verilog_sim_netlist 1`nrun all`nexit`n"
 [IO.File]::WriteAllText((Join-Path $out 'run.tcl'), $tcl)
 if ($GenerateOnly) { return }
 Push-Location $out
@@ -130,4 +130,13 @@ try {
     if ($LASTEXITCODE -or !(Select-String -Path 'gowin.log' -Pattern 'Bitstream generation completed' -Quiet)) {
         throw 'Gowin build failed'
     }
+    $simulationNetlist = Join-Path $out 'impl/pnr/murax_jtag.vo'
+    if (!(Test-Path -LiteralPath $simulationNetlist)) { throw 'Post-PnR Verilog netlist missing' }
+    $netlistText = [IO.File]::ReadAllText($simulationNetlist)
+    if ($netlistText.Contains('`pragma protect') -or !$netlistText.Contains('module murax_tangnano4k_jtag')) {
+        throw 'Post-PnR Verilog netlist is encrypted or invalid'
+    }
+    $netlistDirectory = Join-Path $out 'netlist'
+    New-Item -ItemType Directory -Force $netlistDirectory | Out-Null
+    Copy-Item -LiteralPath $simulationNetlist -Destination (Join-Path $netlistDirectory 'murax_jtag_post_pnr.v') -Force
 } finally { Pop-Location }

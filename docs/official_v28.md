@@ -23,6 +23,8 @@ V2.7 交付件及构建脚本保留。V2.8 的构建目录为 `build/v28_soc`，
 
 主线构建默认启用 cmd.ready 简化、RS1 提前匹配和仅 LW 格式化快速旁路。其他 Load 依赖等待写回缓冲。匹配在 EX 停顿时继续更新，覆盖写回缓冲变化。独热数据选择实验未启用。
 
+完整构建同时输出明文布局布线后 Verilog 网表，位于构建目录的 `netlist/murax_jtag_post_pnr.v`。原始 Gowin 仿真网表保留在 `impl/pnr/murax_jtag.vo`。Gowin 的 `impl/gwsynthesis/murax_jtag.vg` 仍由工具以加密格式生成。仅生成 RTL 的构建不会产生布局布线网表。
+
 ```powershell
 ./tools/release_v28/build.ps1 -OutputName v28_lw_integrated_soc
 ```

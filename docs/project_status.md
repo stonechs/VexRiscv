@@ -282,3 +282,7 @@ V2.5 版本回归和 CoreMark 仿真默认不记录波形。需要定位时使�
 ## 2026-12-18 主线仅 LW 快速旁路
 
 默认构建仅对 LW 启用格式化快速旁路。27 MHz 约束下 2060 LUT、1232 FF、346 ALU、24.413 MHz。全量、Boot、pipeline、CoreMark 和定向旁路监视通过，CoreMark 330650 拍。未上板。
+
+## 2026-12-18 明文网表输出
+
+V2.8 完整构建启用 Gowin Verilog 仿真网表，并复制到构建目录 netlist/murax_jtag_post_pnr.v。构建成功，27 MHz 约束下 Fmax 24.413 MHz。仅生成 RTL 时不输出布局布线网表。
