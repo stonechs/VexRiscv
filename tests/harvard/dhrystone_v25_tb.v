@@ -58,4 +58,10 @@ module harvard_dhrystone_tb;
     #10000000;
     $fatal(1, "Dhrystone timeout: %h", mailbox);
   end
+  // Opt in with +WAVEFORM. Keep normal regressions free of trace I/O.
+  initial if ($test$plusargs("WAVEFORM")) begin
+    $dumpfile("dhrystone.vcd");
+    $dumpvars(1, harvard_dhrystone_tb);
+    $dumpvars(1, dut.system_cpu);
+  end
 endmodule

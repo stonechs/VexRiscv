@@ -33,4 +33,10 @@ module boot_v25_tb;
 `else
   initial begin #150000000; $fatal(1,"boot timeout"); end
 `endif
+  // Opt in with +WAVEFORM. Keep normal regressions free of trace I/O.
+  initial if ($test$plusargs("WAVEFORM")) begin
+    $dumpfile("boot.vcd");
+    $dumpvars(1, boot_v25_tb);
+    $dumpvars(1, dut.system_cpu);
+  end
 endmodule

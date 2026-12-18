@@ -25,4 +25,6 @@ GW1NSR-4C，Gowin V1.9.11.03 Education。27 MHz 约束下布线 Fmax 为 27.124 
 
 回归包含 Dhrystone、定向访存、下载器、JTAG 和主机测试。可选的 `-Boot` 使用 `VEX_VERIFY_SHORT_BOOT` 宏编译点灯汇编，将延时循环常量缩短至 0x1000，并将独立镜像加载到仿真 RAM。正式构建不定义该宏，保留 0x100000。
 
+版本回归默认关闭波形。定位问题时运行 `./tools/harvard/test_v25.ps1 -Waveform`，VCD 写入对应的 `build/v25-regression` 子目录。独立时序测试平台使用 `vvp <文件> +WAVEFORM` 开启记录。
+
 交付件见 [V2.5](../dist/V2.5/README.md)。未进行单板验证。

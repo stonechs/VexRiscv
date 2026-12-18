@@ -1,5 +1,6 @@
-param([switch]$Boot)
+param([switch]$Boot, [switch]$Waveform)
 $ErrorActionPreference = 'Stop'
+$waveArgs = if ($Waveform) { @('+WAVEFORM') } else { @() }
 $r = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 . C:/Users/maco/AppData/Local/oss-cad-suite/environment.ps1
 $spModel = 'C:/Gowin/Gowin_V1.9.11.03_Education_x64/IDE/simlib/gw1n/prim_sim.v'
@@ -25,22 +26,22 @@ Push-Location $out
 try {
   & iverilog '-g2012' '-s' 'harvard_dhrystone_tb' '-o' 'dh.vvp' 'MuraxJtag.v' $spModel "$r/tests/harvard/dhrystone_v25_tb.v"
   if ($LASTEXITCODE) { throw 'Dhrystone compile failed' }
-  $result = & vvp 'dh.vvp' 2>&1
+  $result = & vvp 'dh.vvp' @waveArgs 2>&1
   $result
   if ($LASTEXITCODE -or !($result -match 'PASS Dhrystone cycles=') -or ($result -match 'ERROR:')) { throw 'Dhrystone failed' }
   Push-Location directed
   try {
-    $result = & vvp '../dh.vvp' 2>&1
+    $result = & vvp '../dh.vvp' @waveArgs 2>&1
     $result
     if ($LASTEXITCODE -or !($result -match 'PASS Dhrystone cycles=1') -or ($result -match 'ERROR:')) { throw 'Directed test failed' }
   } finally { Pop-Location }
   & iverilog '-g2012' '-s' 'loader_split_tb' '-o' 'loader.vvp' 'MuraxJtag.v' $spModel "$r/tests/harvard/loader_v25_tb.v"
   if ($LASTEXITCODE) { throw 'Loader compile failed' }
-  & vvp 'loader.vvp'
+  & vvp 'loader.vvp' @waveArgs
   if ($LASTEXITCODE) { throw 'Loader failed' }
   & iverilog '-g2012' '-s' 'jtag_user1_word_loader_sync_tb' '-o' 'jtag.vvp' 'MuraxJtag.v' $spModel "$r/src/jtag/jtag_user1_word_loader_ram.v" "$r/src/jtag/jtag_user1_word_loader_sync_ip.v" "$r/tests/jtag/murax_jtag_v23_tb.v"
   if ($LASTEXITCODE) { throw 'JTAG compile failed' }
-  $result = & vvp 'jtag.vvp' 2>&1
+  $result = & vvp 'jtag.vvp' @waveArgs 2>&1
   $result | Set-Content 'jtag.log'
   if ($LASTEXITCODE -or !($result -match 'PASS jtag_user1_word_loader_sync_tb')) { throw 'JTAG failed' }
   Write-Output 'PASS JTAG USER1/USER2'
@@ -53,7 +54,7 @@ try {
     if ($LASTEXITCODE) { throw 'Short boot image preparation failed' }
     & iverilog '-g2012' '-DVEX_VERIFY_SHORT_BOOT' '-s' 'boot_v25_tb' '-o' 'boot.vvp' 'MuraxJtag.v' $spModel "$r/tests/harvard/boot_v25_tb.v"
     if ($LASTEXITCODE) { throw 'Boot compile failed' }
-    $result = & vvp 'boot.vvp' 2>&1
+    $result = & vvp 'boot.vvp' @waveArgs 2>&1
     $result
     if ($LASTEXITCODE -or !($result -match 'PASS V25 accelerated boot LED toggle')) { throw 'Boot failed' }
   }

@@ -54,6 +54,12 @@ module loader_split_tb;
     $finish;
   end
   initial begin #100000; $fatal(1,"timeout"); end
+  // Opt in with +WAVEFORM. Keep normal regressions free of trace I/O.
+  initial if ($test$plusargs("WAVEFORM")) begin
+    $dumpfile("loader.vcd");
+    $dumpvars(1, loader_split_tb);
+    $dumpvars(1, dut.system_cpu);
+  end
 endmodule
 
 

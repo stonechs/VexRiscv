@@ -278,5 +278,11 @@ module jtag_user1_word_loader_sync_tb #(parameter USER2_SCAN_WIDTH = 80);
       $display("PASS jtag_user1_word_loader_sync_tb: TCK-edge scan sampling, HOLD, RAM continuation read");
       $finish;
    end
+  // Opt in with +WAVEFORM. Keep normal regressions free of trace I/O.
+  initial if ($test$plusargs("WAVEFORM")) begin
+    $dumpfile("jtag.vcd");
+    $dumpvars(1, jtag_user1_word_loader_sync_tb);
+    $dumpvars(1, ram.system_cpu);
+  end
 endmodule
 `default_nettype wire

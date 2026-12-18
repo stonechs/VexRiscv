@@ -21,9 +21,11 @@ module load_timing_tb;
     end
   endtask
   initial begin
-    $dumpfile("load_timing.vcd");
-    $dumpvars(1, load_timing_tb);
-    $dumpvars(1, dut.system_cpu);
+    if ($test$plusargs("WAVEFORM")) begin
+      $dumpfile("load_timing.vcd");
+      $dumpvars(1, load_timing_tb);
+      $dumpvars(1, dut.system_cpu);
+    end
     #1;
     put_word(0,32'h00000097); // auipc x1,0
     put_word(1,32'h0400a103); // lw x2,64(x1)
