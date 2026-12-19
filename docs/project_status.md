@@ -356,3 +356,7 @@ V2.8 完整构建启用 Gowin Verilog 仿真网表，并复制到构建目录 ne
 ## 2026-12-19 V4 组合实验
 
 后四项与五项全开均通过 CoreMark 和定向回归。后四项资源与频率取舍更好，详见 [组合报告](v4_combination_studies.md)。尚未合入 master，未上板。
+
+## 2026-12-19 V4 PC 加法复用与共享进位
+
+组合通过布线、CoreMark 和定向测试，Fmax 23.670 MHz。详见 [组合报告](v4_pcadd_carry.md)。

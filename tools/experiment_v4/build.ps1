@@ -1,5 +1,5 @@
 param(
-    [Parameter(Mandatory)][ValidateSet('baseline','bypass','carry','branch','loader','pcadd','four','all')][string]$Study,
+    [Parameter(Mandatory)][ValidateSet('baseline','bypass','carry','branch','loader','pcadd','four','all','pcaddcarry')][string]$Study,
     [switch]$GenerateOnly,
     [switch]$CoreMark
 )
@@ -9,6 +9,7 @@ $previous = $env:VEX_RESOURCE_STUDY
 try {
     $env:VEX_RESOURCE_STUDY = switch ($Study) {
         'baseline' { 'none' }
+        'pcaddcarry' { 'pcadd,carry' }
         'four' { 'carry,branch,loader,pcadd' }
         'all' { 'bypass,carry,branch,loader,pcadd' }
         default { $Study }
