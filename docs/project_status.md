@@ -360,3 +360,7 @@ V2.8 完整构建启用 Gowin Verilog 仿真网表，并复制到构建目录 ne
 ## 2026-12-19 V4 PC 加法复用与共享进位
 
 组合通过布线、CoreMark 和定向测试，Fmax 23.670 MHz。详见 [组合报告](v4_pcadd_carry.md)。
+
+## 2026-12-19 V4.2
+
+默认启用 PC 加法复用与共享进位。实验布线 Fmax 23.670 MHz，1971 LUT、1181 FF、341 ALU。正式构建回归结果见 [V4.2 报告](official_v42.md)。
