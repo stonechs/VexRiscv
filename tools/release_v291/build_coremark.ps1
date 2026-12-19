@@ -1,6 +1,7 @@
-param([string]$CoreMarkRoot = 'D:/2026work/Vex/coremark-rv32i')
+param([string]$CoreMarkRoot = '')
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+if (!$CoreMarkRoot) { $CoreMarkRoot = Join-Path $root 'third_party/coremark' }
 $port = Join-Path $root 'tools/release_v28/coremark'
 $bin = 'C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin'
 $out = Join-Path $root 'build/v291_coremark'

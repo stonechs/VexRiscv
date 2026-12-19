@@ -1,5 +1,5 @@
 param(
-    [string]$CoreMarkRoot = 'D:/2026work/Vex/coremark-rv32i',
+    [string]$CoreMarkRoot = '',
     [switch]$OriginalMain,
     [switch]$GpRelax,
     [switch]$NoUnroll,
@@ -9,6 +9,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+if (!$CoreMarkRoot) { $CoreMarkRoot = Join-Path $root 'third_party/coremark' }
 $port = Join-Path $root 'tools/release_v28/coremark'
 $out = Join-Path $root $(if ($OriginalMain) { 'build/v293_coremark_clang' } else { 'build/v293_coremark_clang_compact' })
 if ($Optimization -ne 'Os') { $out = "${out}_$($Optimization.ToLowerInvariant())" }

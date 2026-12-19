@@ -7,7 +7,7 @@ param(
 $ErrorActionPreference = 'Stop'
 if ($Iterations -lt 1 -or $CpuHz -lt 1) { throw 'Invalid iteration count or clock' }
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
-if (!$CoreMarkRoot) { $CoreMarkRoot = Join-Path (Split-Path $root -Parent) 'coremark-rv32i' }
+if (!$CoreMarkRoot) { $CoreMarkRoot = Join-Path $root 'third_party/coremark' }
 $CoreMarkRoot = (Resolve-Path $CoreMarkRoot).Path
 $bin = 'C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin'
 $gcc = Join-Path $bin 'riscv-none-elf-gcc.exe'
