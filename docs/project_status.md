@@ -368,3 +368,7 @@ V2.8 完整构建启用 Gowin Verilog 仿真网表，并复制到构建目录 ne
 ## 2026-12-19 V4.2.1
 
 默认启用共享 MEM 旁路选择。实验参考 Fmax 24.776 MHz，CPU 1320 LUT、整机 1966 LUT。见 [版本报告](official_v421.md) 和 [下一轮优化](v421_next_optimizations.md)。
+
+## 2026-12-19 V4.2.2
+
+取指最大未完成请求数设为 2，合并 MEM 写回选择，保留响应 FIFO。正式布线 Fmax 24.500 MHz，整机 1925 LUT，CoreMark CRC 通过。见 [V4.2.2 报告](official_v422.md)。
