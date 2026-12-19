@@ -122,7 +122,7 @@ case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false, th
       })
     } else None
     val busLoaderGuard = if (sys.env.getOrElse("VEX_BUS_LOADER_GUARD", "0") == "1") {
-      require(dataSp4k)
+      require(dataSp4k && fastBusHits.isDefined)
       Some(io.loaderHold)
     } else None
 
@@ -165,7 +165,12 @@ case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false, th
     if (dataSp4k) ramBus <> spRam.io.bus else ramBus <> ram.io.bus
     // Instruction RAM has its own synchronous port. The loader writes both
     // memories while the CPU is held in reset. CPU stores affect only data RAM.
-    val instructionRam = new MuraxInstructionDualPort(onChipRamSize, onChipRamHexFile, bigEndianDBus)
+    val instructionRam = new MuraxPipelinedMemoryBusRam(
+      onChipRamSize = onChipRamSize,
+      onChipRamHexFile = onChipRamHexFile,
+      pipelinedMemoryBusConfig = pipelinedMemoryBusConfig,
+      bigEndian = bigEndianDBus
+    )
     // Optional experiments keep the response latency unchanged.
     val fetchValidStudy = sys.env.getOrElse("VEX_FETCH_VALID_STUDY", "none")
     require(Set("none", "mask", "split", "retime").contains(fetchValidStudy))
@@ -186,24 +191,17 @@ case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false, th
       io.loaderAdr(1 downto 0) === 0
     val loaderData = if (dataSp4k) io.loaderAdr >= U(8192, 32 bits) else False
     val isolateLoader = Set("hold", "combo").contains(sys.env.getOrElse("VEX_TIMING_STUDY", "none"))
-    iBus.cmd.ready := !io.loaderHold
+    iBus.cmd.ready := (if (isolateLoader) instructionRam.io.bus.cmd.ready else !io.loaderHold && instructionRam.io.bus.cmd.ready)
     // Invalid fetches still return zero through instructionRspAddressValid.
     // Reading the RAM unconditionally removes the range check from its enable path.
     val fetchRamEnable = if (fastFetchEnable) iBus.cmd.fire else iBus.cmd.fire && instructionAddressValid
-    instructionRam.io.cpuEnable := fetchRamEnable
-    instructionRam.io.cpuAddress := iBus.cmd.pc
-    instructionRam.io.loaderEnable := io.loaderHold && io.loaderCyc && loaderAddressValid && !loaderData
-    instructionRam.io.loaderAddress := io.loaderAdr
-    instructionRam.io.loaderSelect := io.loaderHold
-    instructionRam.io.loaderData := io.loaderDat
-    instructionRam.io.loaderMask := io.loaderSel
-    instructionRam.io.loaderWrite := io.loaderWe
+    instructionRam.io.bus.cmd.valid := Mux(io.loaderHold, io.loaderCyc && loaderAddressValid && !loaderData, fetchRamEnable)
+    instructionRam.io.bus.cmd.address := Mux(io.loaderHold, io.loaderAdr, iBus.cmd.pc)
+    instructionRam.io.bus.cmd.data := io.loaderDat
+    instructionRam.io.bus.cmd.mask := io.loaderSel
+    instructionRam.io.bus.cmd.write := io.loaderHold && io.loaderWe
     val instructionRspValid = RegNext(iBus.cmd.fire) init(False)
-    // Experimental mode removes the range check while retaining word alignment.
-    val checkFetchBounds = sys.env.getOrElse("VEX_CHECK_FETCH_BOUNDS", "1") == "1"
-    val instructionRspAddressValid = if (!checkFetchBounds) {
-      RegNext(iBus.cmd.pc(1 downto 0) === 0) init(False)
-    } else if (fetchValidStudy == "split") {
+    val instructionRspAddressValid = if (fetchValidStudy == "split") {
       val high = RegNext(iBus.cmd.pc(31 downto 22) === U(0x200, 10 bits)) init(False)
       val middle = RegNext(iBus.cmd.pc(21 downto regionBits) === 0) init(False)
       val aligned = RegNext(iBus.cmd.pc(1 downto 0) === 0) init(False)
@@ -216,7 +214,7 @@ case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false, th
       RegNext(instructionAddressValid) init(False)
     }
     iBus.rsp.valid := instructionRspValid
-    iBus.rsp.inst := Mux(instructionRspAddressValid, instructionRam.io.cpuData, B(0, 32 bits))
+    iBus.rsp.inst := Mux(instructionRspAddressValid, instructionRam.io.bus.rsp.data, B(0, 32 bits))
     iBus.rsp.error := !instructionRspAddressValid
 
     val cpuRamBus = PipelinedMemoryBus(pipelinedMemoryBusConfig)
@@ -233,7 +231,7 @@ case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false, th
     cpuRamBus.rsp.data := ramBus.rsp.data
     // The CPU clock domain remains in reset during loading. The loader holds
     // its address until acknowledgement, so select the readback directly.
-    io.loaderRdt := (if (dataSp4k) Mux(loaderData, ramBus.rsp.data, instructionRam.io.loaderRead) else ramBus.rsp.data)
+    io.loaderRdt := (if (dataSp4k) Mux(loaderData, ramBus.rsp.data, instructionRam.io.bus.rsp.data) else ramBus.rsp.data)
 
     val apbBridge = new PipelinedMemoryBusToApbBridge(
       apb3Config = Apb3Config(

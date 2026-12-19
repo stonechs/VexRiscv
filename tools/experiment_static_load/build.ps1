@@ -29,7 +29,7 @@ foreach ($path in @($upstream, $java, $launcher, $gowin, $jtag)) {
 $work = Join-Path $root 'build/exp_static_load_sbt'
 $stage = Join-Path $work 'build/fast_address_sbt'
 $local = Join-Path $work 'local'
-$out = Join-Path $root $(if ($env:VEX_RELEASE_V42 -eq '1') { 'build/v42_soc' } elseif ($BusLoaderGuard) { 'build/v31_soc' } elseif ($TimingDecision) { 'build/v302_soc' } else { 'build/exp_static_load_soc' })
+$out = Join-Path $root $(if ($BusLoaderGuard) { 'build/v31_soc' } elseif ($TimingDecision) { 'build/v302_soc' } else { 'build/exp_static_load_soc' })
 $generated = Join-Path $out 'generated'
 if (!(Test-Path (Join-Path $stage 'build.sbt'))) {
     New-Item -ItemType Directory -Force (Join-Path $stage 'project'), (Join-Path $stage 'src') | Out-Null
@@ -43,10 +43,8 @@ function Invoke-V26Patch($script, $arguments) {
     & python -B $script $stage @arguments
     if ($LASTEXITCODE) { throw "Patch failed: $script" }
 }
-$fetchMuxStyle = if ($env:VEX_FETCH_MUX_STYLE -eq 'flat') { 'flat' } else { 'opt3' }
-Invoke-V26Patch (Join-Path $root 'tools/harvard/patch_branch_fetch.py') @($fetchMuxStyle)
-$rawMode = if (($env:VEX_RESOURCE_STUDY -split ',') -contains 'bypass') { 'onehot' } else { 'legacy' }
-Invoke-V26Patch (Join-Path $root 'tools/harvard/patch_raw_regfile.py') @($rawMode)
+Invoke-V26Patch (Join-Path $root 'tools/harvard/patch_branch_fetch.py') @('opt3')
+Invoke-V26Patch (Join-Path $root 'tools/harvard/patch_raw_regfile.py') @('legacy')
 Invoke-V26Patch (Join-Path $root 'tools/harvard/patch_ras_fetch.py') @('0')
 Invoke-V26Patch (Join-Path $root 'tools/harvard/patch_timing_fetch.py') @('none')
 Invoke-V26Patch (Join-Path $root 'tools/jtag_port/patch_prediction.py') @()
@@ -76,7 +74,7 @@ $env:VEX_EXPERIMENT_BYPASS = 'load'
 $env:VEX_EXPERIMENT_LOAD_PATH = 'formatted'
 $env:VEX_EARLY_RS1 = '0'
 $env:VEX_SIMPLIFY_CMD_READY = '0'
-$env:VEX_FAST_BUS_HITS = if ($BusLoaderGuard -and $env:VEX_SERIAL_BUS_HITS -ne '1') { '1' } else { '0' }
+$env:VEX_FAST_BUS_HITS = if ($BusLoaderGuard) { '1' } else { '0' }
 $env:VEX_BUS_LOADER_GUARD = if ($BusLoaderGuard) { '1' } else { '0' }
 $env:VEX_SHIFT_STRIDE = '8'
 $env:VEX_REGISTER_REDIRECT = '0'

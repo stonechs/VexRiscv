@@ -87,19 +87,13 @@ class PredecodedSrcPlugin(separatedAddSub : Boolean = false, executeInsertion : 
         val rhs = Mux(input(SRC_USE_SUB_LESS), ~input(SRC2), input(SRC2))
         val lhsExtended = (input(SRC1) ## input(SRC_USE_SUB_LESS)).asUInt
         val rhsExtended = (rhs ## input(SRC_USE_SUB_LESS)).asUInt
-        val carryStudy = sys.env.getOrElse("VEX_RESOURCE_STUDY", "none").split(",").contains("carry")
-        val wideSum = if (carryStudy) lhsExtended.resize(34) + rhsExtended.resize(34) else null
-        val sumExtended = if (carryStudy) wideSum(32 downto 0) else lhsExtended + rhsExtended
+        val sumExtended = lhsExtended + rhsExtended
         val addSub = sumExtended(32 downto 1).asBits
         when(input(SRC2_FORCE_ZERO)){ addSub := input(SRC1) }
 
 
         // SLT, SLTU
-        val less = if (carryStudy) {
-          val unsignedLess = !wideSum(33)
-          val signedLess = Mux(input(SRC1).msb =/= input(SRC2).msb, input(SRC1).msb, addSub.msb)
-          Mux(input(SRC_LESS_UNSIGNED), unsignedLess, signedLess)
-        } else Mux(input(SRC1).msb === input(SRC2).msb, addSub.msb,
+        val less = Mux(input(SRC1).msb === input(SRC2).msb, addSub.msb,
           Mux(input(SRC_LESS_UNSIGNED), input(SRC2).msb, input(SRC1).msb))
 
         insert(SRC_ADD_SUB) := addSub
