@@ -1,6 +1,6 @@
 # 项目状态
 
-2026-12-18 V2.9.3 精简 CoreMark 非计时区 main，Clang `-O2 -flto` 镜像装入 8 KiB 指令区，CRC 通过，332445 拍，3.0080 CoreMark/MHz。详见 [V2.9.3 报告](official_v293.md)。
+2026-12-18 V2.9.3 Clang CoreMark 默认采用 `-O3 -flto -fno-unroll-loops`，精简 main 后 CRC 通过，322718 拍，3.0987 CoreMark/MHz。标准 O3 镜像超出指令区。详见 [V2.9.3 报告](official_v293.md)。
 
 ## 2026-12-18 V2.9.3
 

@@ -2,16 +2,19 @@ param(
     [string]$CoreMarkRoot = 'D:/2026work/Vex/coremark-rv32i',
     [switch]$OriginalMain,
     [switch]$GpRelax,
-    [ValidateSet('O2','Os','Oz')][string]$Optimization = 'O2',
+    [switch]$NoUnroll = $true,
+    [ValidateSet('O2','O3','Os','Oz')][string]$Optimization = 'O3',
     [string]$Llvm = 'C:/Users/maco/AppData/Local/Programs/LLVM/bin',
     [string]$RiscvBin = 'C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin'
 )
 $ErrorActionPreference = 'Stop'
+if (!$PSBoundParameters.ContainsKey('NoUnroll')) { $NoUnroll = $Optimization -eq 'O3' }
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $port = Join-Path $root 'tools/release_v28/coremark'
 $out = Join-Path $root $(if ($OriginalMain) { 'build/v293_coremark_clang' } else { 'build/v293_coremark_clang_compact' })
 if ($Optimization -ne 'Os') { $out = "${out}_$($Optimization.ToLowerInvariant())" }
 if ($GpRelax) { $out = "${out}_gp" }
+if ($NoUnroll) { $out = "${out}_nounroll" }
 New-Item -ItemType Directory -Force $out | Out-Null
 # The Windows LLVM distribution ships the multi-driver LLD as lld-link.exe.
 $linker = Join-Path $out 'ld.lld.exe'
@@ -31,6 +34,7 @@ $flags = @('--target=riscv32-unknown-elf',"-$Optimization",'-flto','-std=gnu99',
     '-DUSE_CLOCK=0','-DMEM_METHOD=MEM_STATIC','-DMAIN_HAS_NOARGC=1','-DPERFORMANCE_RUN=1',
     '-DITERATIONS=1','-DCPU_HZ=27000000u','-I',$port,'-I',$CoreMarkRoot,
     '-Wl,--relax,--gc-sections',$relax,"-Wl,-T,$linkScript")
+if ($NoUnroll) { $flags += '-fno-unroll-loops' }
 & "$Llvm/clang.exe" @flags $start "$out/core_main.c" `
     "$CoreMarkRoot/core_list_join.c" "$CoreMarkRoot/core_matrix.c" `
     "$CoreMarkRoot/core_state.c" "$CoreMarkRoot/core_util.c" "$port/core_portme.c" $libgcc '-o' "$out/coremark.elf"
