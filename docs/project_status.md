@@ -332,3 +332,7 @@ V2.8 完整构建启用 Gowin Verilog 仿真网表，并复制到构建目录 ne
 ## 2026-12-18 恢复 V2.8 + cmd.ready 简化
 
 恢复全 Load 快速旁路和当拍 RS1 匹配，保留 cmd.ready 简化。27 MHz 约束下布线为 2048 LUT、1230 FF、339 ALU、24.950 MHz，未满足约束。明文网表位于 build/v28_ready_restored_soc/netlist/。全量 Boot、流水、CoreMark CRC 和定向旁路监视通过；CoreMark 为 322140 拍，Dhrystone 为 41122 拍。未上板。
+
+## 2026-12-19 取指范围检查移除实验
+
+基于 V3.1 的独立实验保留对齐和 Loader 检查，移除 CPU 取指范围检查。综合布线通过，Fmax 24.840 MHz，27 MHz 时序未满足。CoreMark CRC 及 10004 组定向测试通过。建议保留 V3.1，详见 [实验记录](../EXPERIMENT.md)。尚未上板。

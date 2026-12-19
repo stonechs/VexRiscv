@@ -201,7 +201,11 @@ case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false, th
     instructionRam.io.bus.cmd.mask := io.loaderSel
     instructionRam.io.bus.cmd.write := io.loaderHold && io.loaderWe
     val instructionRspValid = RegNext(iBus.cmd.fire) init(False)
-    val instructionRspAddressValid = if (fetchValidStudy == "split") {
+    // Experimental mode removes the range check while retaining word alignment.
+    val checkFetchBounds = sys.env.getOrElse("VEX_CHECK_FETCH_BOUNDS", "1") == "1"
+    val instructionRspAddressValid = if (!checkFetchBounds) {
+      RegNext(iBus.cmd.pc(1 downto 0) === 0) init(False)
+    } else if (fetchValidStudy == "split") {
       val high = RegNext(iBus.cmd.pc(31 downto 22) === U(0x200, 10 bits)) init(False)
       val middle = RegNext(iBus.cmd.pc(21 downto regionBits) === 0) init(False)
       val aligned = RegNext(iBus.cmd.pc(1 downto 0) === 0) init(False)
