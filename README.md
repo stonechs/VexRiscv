@@ -1,6 +1,6 @@
 # Murax Tang Nano 4K
 
-当前默认配置为 V4.2，启用 PC 加法复用和加减比较共享进位。运行 `./build.ps1` 构建，运行 `./tools/release_v42/test_coremark.ps1` 测试 CoreMark。配置与时序见 [V4.2 报告](docs/official_v42.md)。V3.1 可用 `./build.ps1 -V31` 重建。V3.0.2 可用 `./build.ps1 -V302` 重建，V3.0.1 可用 `./build.ps1 -V301` 重建，V3.0.0 可用 `./build.ps1 -V293` 重建。资源和时序见 [V3.1 报告](docs/official_v31.md)。
+当前默认配置为 V4.2.1，在 V4.2 基础上共享 MEM 旁路数据选择。运行 `./build.ps1` 构建，运行 `./tools/release_v421/test_coremark.ps1` 测试 CoreMark。见 [V4.2.1 报告](docs/official_v421.md)。使用 `./build.ps1 -V42` 重建 V4.2。V3.1 可用 `./build.ps1 -V31` 重建。V3.0.2 可用 `./build.ps1 -V302` 重建，V3.0.1 可用 `./build.ps1 -V301` 重建，V3.0.0 可用 `./build.ps1 -V293` 重建。资源和时序见 [V3.1 报告](docs/official_v31.md)。
 
 CoreMark 和 Dhrystone 源码及编译预设已纳入仓库。运行 `./tools/build_benchmarks.ps1` 构建，详见 [基准测试构建说明](docs/benchmarks.md)。
 

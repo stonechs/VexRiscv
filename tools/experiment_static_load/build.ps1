@@ -29,7 +29,7 @@ foreach ($path in @($upstream, $java, $launcher, $gowin, $jtag)) {
 $work = Join-Path $root 'build/exp_static_load_sbt'
 $stage = Join-Path $work 'build/fast_address_sbt'
 $local = Join-Path $work 'local'
-$out = Join-Path $root $(if ($env:VEX_RELEASE_V42 -eq '1') { 'build/v42_soc' } elseif ($BusLoaderGuard) { 'build/v31_soc' } elseif ($TimingDecision) { 'build/v302_soc' } else { 'build/exp_static_load_soc' })
+$out = Join-Path $root $(if ($env:VEX_RELEASE_V421 -eq '1') { 'build/v421_soc' } elseif ($env:VEX_RELEASE_V42 -eq '1') { 'build/v42_soc' } elseif ($BusLoaderGuard) { 'build/v31_soc' } elseif ($TimingDecision) { 'build/v302_soc' } else { 'build/exp_static_load_soc' })
 $generated = Join-Path $out 'generated'
 if (!(Test-Path (Join-Path $stage 'build.sbt'))) {
     New-Item -ItemType Directory -Force (Join-Path $stage 'project'), (Join-Path $stage 'src') | Out-Null
