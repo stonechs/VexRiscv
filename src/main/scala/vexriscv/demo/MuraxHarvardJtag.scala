@@ -253,9 +253,16 @@ case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false, th
     io.gpioA <> gpioACtrl.io.gpio
     apbMapping += gpioACtrl.io.apb -> (0x00000, 4 kB)
 
-    val timer = new MuraxApb3Timer()
-    timerInterrupt setWhen(timer.io.interrupt)
-    apbMapping += timer.io.apb     -> (0x20000, 4 kB)
+    val timerApb = if (sys.env.getOrElse("VEX_RELEASE_V423", "0") == "1") {
+      val timer = new MuraxSingleTimer()
+      timerInterrupt setWhen(timer.io.interrupt)
+      timer.io.apb
+    } else {
+      val timer = new MuraxApb3Timer()
+      timerInterrupt setWhen(timer.io.interrupt)
+      timer.io.apb
+    }
+    apbMapping += timerApb -> (0x20000, 4 kB)
 
     val mailbox = new MuraxDebugMailbox
     apbMapping += mailbox.io.apb -> (0x30000, 4 kB)

@@ -10,6 +10,7 @@ object MuraxTangNano4KJtagHarvard {
     val study = sys.env.getOrElse("VEX_BRANCH_STUDY", "none")
     val config = MuraxConfig.default.copy(
       coreFrequency = 27 MHz,
+      gpioWidth = if (sys.env.getOrElse("VEX_RELEASE_V423", "0") == "1") 1 else 32,
       pipelineDBus = false,
       onChipRamHexFile = if (sys.env.getOrElse("VEX_DATA_SP4K", "0") == "1") sys.env("VEX_V23_BOOT_HEX") else "src/main/ressource/hex/muraxDemo.hex"
     )
