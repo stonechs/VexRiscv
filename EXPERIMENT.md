@@ -1,4 +1,6 @@
-# Experiment record: v300-static-load-20261218
+# V3.0.1 分支预测与 Load 旁路
+
+当前版本命名为 V3.0.1。默认构建使用 `./build.ps1`，CoreMark 测试使用 `./tools/release_v301/test_coremark.ps1`。V3.0.0 配置可用 `./build.ps1 -V293` 重建。
 
 ## Goal
 - Hypothesis: 静态分支预测和 Load 快速旁路可减少流水线停顿。
