@@ -100,6 +100,7 @@ case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false, th
 
     require(!pipelineDBus && !pipelineMainBus && !genXip)
 
+    val dataSp4k = sys.env.getOrElse("VEX_DATA_SP4K", "0") == "1"
     //Instanciate the CPU
     val cpu = new VexRiscv(
       config = VexRiscvConfig(
@@ -108,6 +109,22 @@ case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false, th
         plugins = cpuPlugins += new DebugPlugin(debugClockDomain, hardwareBreakpointCount)
       )
     )
+
+    val fastBusHits = if (sys.env.getOrElse("VEX_FAST_BUS_HITS", "0") == "1") {
+      require(threeStage && dataSp4k && !genXip)
+      Some(cpu.rework {
+        val hits = out Bits(2 bits)
+        val base = cpu.execute.input(cpu.config.RS1)
+        val insn = cpu.execute.input(cpu.config.INSTRUCTION)
+        hits(0) := FastBusHits.hit(base, insn, BigInt(0x80002000L), 12)
+        hits(1) := FastBusHits.hit(base, insn, BigInt(0xF0000000L), 20)
+        hits
+      })
+    } else None
+    val busLoaderGuard = if (sys.env.getOrElse("VEX_BUS_LOADER_GUARD", "0") == "1") {
+      require(dataSp4k && fastBusHits.isDefined)
+      Some(io.loaderHold)
+    } else None
 
     //Checkout plugins used to instanciate the CPU to connect them to the SoC
     val timerInterrupt = False
@@ -132,7 +149,6 @@ case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false, th
 
     val iBus = cpu.plugins.collectFirst { case p: IBusSimplePlugin => p.iBus }.get
     val dBus = cpu.plugins.collectFirst { case p: DBusSimplePlugin => p.dBus }.get
-    val dataSp4k = sys.env.getOrElse("VEX_DATA_SP4K", "0") == "1"
     val dataMaster = dBus.toPipelinedMemoryBus()
     dBus.rsp.error := False
 
@@ -267,7 +283,7 @@ case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false, th
 
     val mainBusDecoder = new Area {
       val logic = if (threeStage) {
-        new HarvardMemoryDecoder(dataMaster, mainBusMapping.toSeq)
+        new HarvardMemoryDecoder(dataMaster, mainBusMapping.toSeq, fastBusHits, busLoaderGuard)
       } else {
         new MuraxPipelinedMemoryBusDecoder(
           master = dataMaster,
