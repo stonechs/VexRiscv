@@ -1,5 +1,9 @@
 # 项目状态
 
+## 2026-12-19 V4.3
+
+area 分支合入 APB 原选择信号加掩码 OR。布线 Fmax 27.028 MHz，CoreMark CRC 通过，APB 等价仿真 20000 拍通过。未上板。见 [V4.3 报告](official_v43.md)。
+
 ## 2026-12-19 V4.2.3
 
 合入 GPIO 1 位、原预分频与 Timer A。布线 24.709 MHz，CoreMark CRC 通过，269334 拍。未上板。见 [V4.2.3 报告](official_v423.md)。

@@ -29,7 +29,7 @@ foreach ($path in @($upstream, $java, $launcher, $gowin, $jtag)) {
 $work = Join-Path $root 'build/exp_static_load_sbt'
 $stage = Join-Path $work 'build/fast_address_sbt'
 $local = Join-Path $work 'local'
-$out = Join-Path $root $(if ($env:VEX_RELEASE_V423 -eq '1') { 'build/v423_soc' } elseif ($env:VEX_RELEASE_V422 -eq '1') { 'build/v422_soc' } elseif ($env:VEX_RELEASE_V421 -eq '1') { 'build/v421_soc' } elseif ($env:VEX_RELEASE_V42 -eq '1') { 'build/v42_soc' } elseif ($BusLoaderGuard) { 'build/v31_soc' } elseif ($TimingDecision) { 'build/v302_soc' } else { 'build/exp_static_load_soc' })
+$out = Join-Path $root $(if ($env:VEX_RELEASE_V43 -eq '1') { 'build/v43_soc' } elseif ($env:VEX_RELEASE_V423 -eq '1') { 'build/v423_soc' } elseif ($env:VEX_RELEASE_V422 -eq '1') { 'build/v422_soc' } elseif ($env:VEX_RELEASE_V421 -eq '1') { 'build/v421_soc' } elseif ($env:VEX_RELEASE_V42 -eq '1') { 'build/v42_soc' } elseif ($BusLoaderGuard) { 'build/v31_soc' } elseif ($TimingDecision) { 'build/v302_soc' } else { 'build/exp_static_load_soc' })
 $generated = Join-Path $out 'generated'
 if (!(Test-Path (Join-Path $stage 'build.sbt'))) {
     New-Item -ItemType Directory -Force (Join-Path $stage 'project'), (Join-Path $stage 'src') | Out-Null
@@ -88,6 +88,10 @@ try {
     if ($LASTEXITCODE) { throw 'RTL generation failed' }
 } finally { Pop-Location }
 $rtl = Join-Path $generated 'MuraxJtag.v'
+if ($env:VEX_RELEASE_V43 -eq '1') {
+    & python -B (Join-Path $root 'tools/release_v43/patch_apb_prdata.py') $rtl
+    if ($LASTEXITCODE) { throw 'V4.3 APB PRDATA patch failed' }
+}
 $contents = [IO.File]::ReadAllText($rtl)
 if (!$contents.Contains('`define SYNTHESIS')) {
     [IO.File]::WriteAllText($rtl, '`define SYNTHESIS' + [Environment]::NewLine + $contents, [Text.UTF8Encoding]::new($false))
