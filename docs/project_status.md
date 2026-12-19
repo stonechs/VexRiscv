@@ -1,5 +1,7 @@
 # 项目状态
 
+2026-12-18 V2.9.3 Clang CoreMark 短测通过，458012 拍，2.1834 CoreMark/MHz。详见 [V2.9.3 报告](official_v293.md)。
+
 ## 2026-12-18 V2.9.3
 
 恢复 `cmd.ready` 原始逻辑，保持 Load 快速旁路关闭。验证见 [V2.9.3 报告](official_v293.md)。

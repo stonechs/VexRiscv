@@ -1,5 +1,9 @@
 # 已验证工具链
 
+## 2026-12-18 Clang RISC-V CoreMark
+
+Windows LLVM 23.1.5 的 `clang.exe` 支持 `riscv32`。将同目录的 `lld-link.exe` 复制为构建目录中的 `ld.lld.exe` 后可使用 ELF LLD 驱动。链接 RISC-V GCC 15.2.0 的 libgcc 提供除法辅助函数。V2.9.3 的 `-Os -flto` 镜像通过 Verilator CoreMark CRC，`-O2 -flto` 超出指令 RAM 容量。复现见 `tools/release_v293/test_coremark_clang.ps1`。
+
 ## 2026-12-18 V2.5 Verilator 仿真
 
 - OSS CAD Suite 中的 Verilator 5.055（v5.054-312-g4c8586326），Windows x64 WinLibs GCC 16.2.0。

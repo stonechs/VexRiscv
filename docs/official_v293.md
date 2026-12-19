@@ -19,6 +19,21 @@ GW1NSR-4C，Gowin 1.9.11.03，27 MHz 约束。此次减少 66 LUT，Fmax 增加 
 
 Dhrystone 100 次为 44020 拍。CoreMark 单次 CRC 通过，369106 拍，2.7092 CoreMark/MHz。使用 RV32I_Zmmul、`-O2 -flto`、链接松弛和 2 KiB 数据集，短测未达到官方 10 秒要求。
 
+## Clang CoreMark
+
+2026-12-18 使用 Clang/LLD 23.1.5 测试，RTL 配置保持 V2.9.3。Clang `-O2 -flto` 的 `.text` 超出 8 KiB 指令区 164 字节，改用 `-Os -flto` 后通过链接和 CRC。除法辅助函数来自 RISC-V GCC 15.2.0 的 libgcc。
+
+| 编译器 | `.text` | `.rodata` | 周期 | CoreMark/MHz |
+|---|---:|---:|---:|---:|
+| GCC `-O2 -flto` | 6824 B | 788 B | 369106 | 2.7092 |
+| Clang `-Os -flto` | 5252 B | 296 B | 458012 | 2.1834 |
+
+Clang 分数低 19.4%。两者优化级别不同，结果包含优化策略差异。均为 2 KiB 数据集单次 RTL 短测。
+
+```powershell
+./tools/release_v293/test_coremark_clang.ps1
+```
+
 ## 复现
 
 ```powershell
