@@ -35,6 +35,13 @@
 | CoreMark cycles | 322380 | 269334 | Clang O3 LTO，2 KiB 单次 RTL CRC |
 | CoreMark/MHz | 3.1019 | 3.7129 | 同一编译配置 |
 | Dhrystone 100 cycles | 44020 | 41122 | RTL |
+| 计时窗口周期 | 322379 | 269333 | Verilator，定时器读取握手之间 |
+| 完成指令 | 250891 | 250891 | 最后一级 `memory_arbitration_isFiring` |
+| 空泡周期 | 71488 | 18442 | 窗口周期减完成指令 |
+| IPC | 0.77825 | 0.93153 | 完成指令 / 窗口周期 |
+| CPI | 1.28494 | 1.07351 | 窗口周期 / 完成指令 |
+
+IPC 复现使用 `./tools/release_v293/build.ps1 -GenerateOnly`，随后依次运行 `./tools/experiment_static_load/test_ipc.ps1 -Baseline` 和 `./tools/experiment_static_load/test_ipc.ps1`。两版 CRC 均通过。窗口计数与固件计时值相差 1 拍。空泡包含停顿和冲刷等无指令完成周期。
 
 ## Conclusion
 - Result: CoreMark/MHz 提升约 19.7%，Fmax 降低 3.755 MHz，未满足 27 MHz。
