@@ -28,10 +28,24 @@ Dhrystone 100 次为 44020 拍。CoreMark 单次 CRC 通过，369106 拍，2.709
 | GCC `-O2 -flto` | 6824 B | 788 B | 369106 | 2.7092 |
 | Clang `-Os -flto` | 5252 B | 296 B | 458012 | 2.1834 |
 
-Clang 分数低 19.4%。两者优化级别不同，结果包含优化策略差异。均为 2 KiB 数据集单次 RTL 短测。
+原版 main 的 Clang 分数低 19.4%。两者优化级别不同，结果包含优化策略差异。均为 2 KiB 数据集单次 RTL 短测。
+
+### 精简非计时区 main
+
+针对单上下文、静态内存、固定性能测试参数，精简初始化、自动迭代和报告逻辑，保留种子检查、三项 CRC 校验和原始 `iterate`。精简后 Clang `-O2 -flto` 可装入指令区。
+
+| Clang 版本 | `.text` | `.rodata` | 周期 | CoreMark/MHz |
+|---|---:|---:|---:|---:|
+| 原 main `-Os` | 5252 B | 296 B | 458012 | 2.1834 |
+| 精简 main `-Os` | 4376 B | 264 B | 458016 | 2.1833 |
+| 精简 main `-O2` | 7924 B | 752 B | 332445 | 3.0080 |
+
+三组 CRC 均通过。精简 `-O2` 的 `.text` 尚余 268 B，`.rodata`、`.data`、`.bss` 共 2768 B。默认 Clang 测试现使用精简 main 和 `-O2`。精简版仅适用于本固定配置的短测。
 
 ```powershell
 ./tools/release_v293/test_coremark_clang.ps1
+./tools/release_v293/test_coremark_clang.ps1 -Optimization Os
+./tools/release_v293/test_coremark_clang.ps1 -OriginalMain -Optimization Os
 ```
 
 ## 复现

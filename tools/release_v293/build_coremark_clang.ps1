@@ -1,20 +1,23 @@
 param(
     [string]$CoreMarkRoot = 'D:/2026work/Vex/coremark-rv32i',
-    [ValidateSet('O2','Os','Oz')][string]$Optimization = 'Os',
+    [switch]$OriginalMain,
+    [ValidateSet('O2','Os','Oz')][string]$Optimization = 'O2',
     [string]$Llvm = 'C:/Users/maco/AppData/Local/Programs/LLVM/bin',
     [string]$RiscvBin = 'C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin'
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $port = Join-Path $root 'tools/release_v28/coremark'
-$out = Join-Path $root 'build/v293_coremark_clang'
+$out = Join-Path $root $(if ($OriginalMain) { 'build/v293_coremark_clang' } else { 'build/v293_coremark_clang_compact' })
+if ($Optimization -ne 'Os') { $out = "${out}_$($Optimization.ToLowerInvariant())" }
 New-Item -ItemType Directory -Force $out | Out-Null
 # The Windows LLVM distribution ships the multi-driver LLD as lld-link.exe.
 $linker = Join-Path $out 'ld.lld.exe'
 Copy-Item -LiteralPath (Join-Path $Llvm 'lld-link.exe') -Destination $linker -Force
 $libgcc = (& "$RiscvBin/riscv-none-elf-gcc.exe" '-march=rv32i_zmmul' '-mabi=ilp32' '-print-libgcc-file-name').Trim()
 if ($LASTEXITCODE -or !(Test-Path -LiteralPath $libgcc)) { throw 'RISC-V libgcc not found' }
-& python -B "$port/prepare_main.py" "$CoreMarkRoot/core_main.c" "$out/core_main.c"
+$prepare = if ($OriginalMain) { "$port/prepare_main.py" } else { "$PSScriptRoot/prepare_main_compact.py" }
+& python -B $prepare "$CoreMarkRoot/core_main.c" "$out/core_main.c"
 if ($LASTEXITCODE) { throw 'CoreMark preparation failed' }
 $flags = @('--target=riscv32-unknown-elf',"-$Optimization",'-flto','-std=gnu99',
     '-march=rv32i_zmmul','-mabi=ilp32','-mrelax','-msmall-data-limit=0',
