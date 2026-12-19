@@ -122,7 +122,7 @@ case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false, th
       })
     } else None
     val busLoaderGuard = if (sys.env.getOrElse("VEX_BUS_LOADER_GUARD", "0") == "1") {
-      require(dataSp4k && fastBusHits.isDefined)
+      require(dataSp4k)
       Some(io.loaderHold)
     } else None
 
