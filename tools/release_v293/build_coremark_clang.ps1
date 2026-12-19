@@ -2,13 +2,12 @@ param(
     [string]$CoreMarkRoot = 'D:/2026work/Vex/coremark-rv32i',
     [switch]$OriginalMain,
     [switch]$GpRelax,
-    [switch]$NoUnroll = $true,
+    [switch]$NoUnroll,
     [ValidateSet('O2','O3','Os','Oz')][string]$Optimization = 'O3',
     [string]$Llvm = 'C:/Users/maco/AppData/Local/Programs/LLVM/bin',
     [string]$RiscvBin = 'C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin'
 )
 $ErrorActionPreference = 'Stop'
-if (!$PSBoundParameters.ContainsKey('NoUnroll')) { $NoUnroll = $Optimization -eq 'O3' }
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $port = Join-Path $root 'tools/release_v28/coremark'
 $out = Join-Path $root $(if ($OriginalMain) { 'build/v293_coremark_clang' } else { 'build/v293_coremark_clang_compact' })

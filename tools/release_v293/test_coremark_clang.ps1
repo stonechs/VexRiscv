@@ -2,12 +2,11 @@ param(
     [switch]$SkipFirmwareBuild,
     [switch]$OriginalMain,
     [switch]$GpRelax,
-    [switch]$NoUnroll = $true,
+    [switch]$NoUnroll,
     [ValidateSet('O2','O3','Os','Oz')][string]$Optimization = 'O3',
     [string]$SuiteRoot = 'C:/Users/maco/AppData/Local/oss-cad-suite'
 )
 $ErrorActionPreference = 'Stop'
-if (!$PSBoundParameters.ContainsKey('NoUnroll')) { $NoUnroll = $Optimization -eq 'O3' }
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path.Replace('\', '/')
 $rtl = "$root/build/v293_soc/generated"
 $out = if ($OriginalMain) { "$root/build/v293_coremark_clang" } else { "$root/build/v293_coremark_clang_compact" }
