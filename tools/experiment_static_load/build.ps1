@@ -45,7 +45,8 @@ function Invoke-V26Patch($script, $arguments) {
 }
 $fetchMuxStyle = if ($env:VEX_FETCH_MUX_STYLE -eq 'flat') { 'flat' } else { 'opt3' }
 Invoke-V26Patch (Join-Path $root 'tools/harvard/patch_branch_fetch.py') @($fetchMuxStyle)
-Invoke-V26Patch (Join-Path $root 'tools/harvard/patch_raw_regfile.py') @('legacy')
+$rawMode = if ($env:VEX_RESOURCE_STUDY -eq 'bypass') { 'onehot' } else { 'legacy' }
+Invoke-V26Patch (Join-Path $root 'tools/harvard/patch_raw_regfile.py') @($rawMode)
 Invoke-V26Patch (Join-Path $root 'tools/harvard/patch_ras_fetch.py') @('0')
 Invoke-V26Patch (Join-Path $root 'tools/harvard/patch_timing_fetch.py') @('none')
 Invoke-V26Patch (Join-Path $root 'tools/jtag_port/patch_prediction.py') @()
