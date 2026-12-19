@@ -1,5 +1,6 @@
 param(
     [switch]$SkipFirmwareBuild,
+    [string]$RtlDirectory = '',
     [switch]$OriginalMain,
     [switch]$GpRelax,
     [switch]$NoUnroll,
@@ -8,7 +9,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path.Replace('\', '/')
-$rtl = "$root/build/exp_static_load_soc/generated"
+$rtl = if ($RtlDirectory) { $RtlDirectory } else { "$root/build/exp_static_load_soc/generated" }
 $out = if ($OriginalMain) { "$root/build/v293_coremark_clang" } else { "$root/build/v293_coremark_clang_compact" }
 if ($Optimization -ne 'Os') { $out = "${out}_$($Optimization.ToLowerInvariant())" }
 if ($GpRelax) { $out = "${out}_gp" }

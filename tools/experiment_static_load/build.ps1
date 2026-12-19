@@ -1,5 +1,6 @@
 param(
     [switch]$GenerateOnly,
+    [switch]$TimingDecision,
     [string]$Upstream = '',
     [string]$SbtLauncher = ''
 )
@@ -27,7 +28,7 @@ foreach ($path in @($upstream, $java, $launcher, $gowin, $jtag)) {
 $work = Join-Path $root 'build/exp_static_load_sbt'
 $stage = Join-Path $work 'build/fast_address_sbt'
 $local = Join-Path $work 'local'
-$out = Join-Path $root 'build/exp_static_load_soc'
+$out = Join-Path $root $(if ($TimingDecision) { 'build/v302_soc' } else { 'build/exp_static_load_soc' })
 $generated = Join-Path $out 'generated'
 if (!(Test-Path (Join-Path $stage 'build.sbt'))) {
     New-Item -ItemType Directory -Force (Join-Path $stage 'project'), (Join-Path $stage 'src') | Out-Null
@@ -60,7 +61,7 @@ $env:VEX_BYPASS_STUDY = 'alu'
 $env:VEX_TIMING_OPT = 'none'
 $env:VEX_RAS_DEPTH = '0'
 $env:VEX_FETCH_VALID_STUDY = 'retime'
-$env:VEX_PC_FEEDBACK_STUDY = 'none'
+$env:VEX_PC_FEEDBACK_STUDY = if ($TimingDecision) { 'decision' } else { 'none' }
 $env:VEX_TIMING_STUDY = 'none'
 $env:VEX_LOAD_SELECT_STUDY = 'legacy'
 $env:VEX_LOAD_BYPASS_STUDY = 'none'

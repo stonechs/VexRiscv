@@ -1,5 +1,9 @@
 # 项目状态
 
+## 2026-12-19 V3.0.2
+
+主线合入分支条件简化。正式布线 25.039 MHz，CoreMark CRC 通过，269334 拍。27 MHz 约束尚未满足，未上板。见 [V3.0.2 报告](official_v302.md)。
+
 ## 2026-12-18 V3.0.1
 
 默认启用静态分支预测和 Load MEM→EX 旁路。CoreMark CRC 通过，3.7129/MHz；布线 Fmax 23.308 MHz，未满足 27 MHz。详见 [V3.0.1 报告](../EXPERIMENT.md)。

@@ -5,12 +5,14 @@ param(
     [switch]$V29,
     [switch]$V291,
     [switch]$V292,
-    [switch]$V293
+    [switch]$V293,
+    [switch]$V301,
+    [switch]$V302
 )
 
 $ErrorActionPreference = 'Stop'
 if (!$LegacyDemo) {
-    $entry = if ($V26Shift) { 'tools/shift_v26/build.ps1' } elseif ($V29) { 'tools/release_v29/build.ps1' } elseif ($V291) { 'tools/release_v291/build.ps1' } elseif ($V292) { 'tools/release_v292/build.ps1' } elseif ($V293) { 'tools/release_v293/build.ps1' } else { 'tools/release_v301/build.ps1' }
+    $entry = if ($V26Shift) { 'tools/shift_v26/build.ps1' } elseif ($V29) { 'tools/release_v29/build.ps1' } elseif ($V291) { 'tools/release_v291/build.ps1' } elseif ($V292) { 'tools/release_v292/build.ps1' } elseif ($V293) { 'tools/release_v293/build.ps1' } elseif ($V301) { 'tools/release_v301/build.ps1' } else { 'tools/release_v302/build.ps1' }
     & (Join-Path $PSScriptRoot $entry) -GenerateOnly:$GenerateOnly
     if ($LASTEXITCODE) { throw 'Murax build failed' }
     return
