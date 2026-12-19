@@ -43,7 +43,8 @@ function Invoke-V26Patch($script, $arguments) {
     & python -B $script $stage @arguments
     if ($LASTEXITCODE) { throw "Patch failed: $script" }
 }
-Invoke-V26Patch (Join-Path $root 'tools/harvard/patch_branch_fetch.py') @('opt3')
+$fetchMuxStyle = if ($env:VEX_FETCH_MUX_STYLE -eq 'flat') { 'flat' } else { 'opt3' }
+Invoke-V26Patch (Join-Path $root 'tools/harvard/patch_branch_fetch.py') @($fetchMuxStyle)
 Invoke-V26Patch (Join-Path $root 'tools/harvard/patch_raw_regfile.py') @('legacy')
 Invoke-V26Patch (Join-Path $root 'tools/harvard/patch_ras_fetch.py') @('0')
 Invoke-V26Patch (Join-Path $root 'tools/harvard/patch_timing_fetch.py') @('none')
