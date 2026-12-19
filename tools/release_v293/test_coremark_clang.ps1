@@ -1,6 +1,7 @@
 param(
     [switch]$SkipFirmwareBuild,
     [switch]$OriginalMain,
+    [switch]$GpRelax,
     [ValidateSet('O2','Os','Oz')][string]$Optimization = 'O2',
     [string]$SuiteRoot = 'C:/Users/maco/AppData/Local/oss-cad-suite'
 )
@@ -9,6 +10,7 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path.Replace('\', '/')
 $rtl = "$root/build/v293_soc/generated"
 $out = if ($OriginalMain) { "$root/build/v293_coremark_clang" } else { "$root/build/v293_coremark_clang_compact" }
 if ($Optimization -ne 'Os') { $out = "${out}_$($Optimization.ToLowerInvariant())" }
+if ($GpRelax) { $out = "${out}_gp" }
 $sim = "$out/simulation-verilator"
 $obj = "$sim/obj-cxx17"
 $verilator = "$SuiteRoot/bin/verilator_bin.exe"
@@ -17,7 +19,7 @@ foreach ($file in @($verilator, $prim, "$rtl/MuraxJtag.v")) {
     if (!(Test-Path -LiteralPath $file)) { throw "Missing $file" }
 }
 if (!$SkipFirmwareBuild) {
-    & "$PSScriptRoot/build_coremark_clang.ps1" -OriginalMain:$OriginalMain -Optimization $Optimization
+    & "$PSScriptRoot/build_coremark_clang.ps1" -OriginalMain:$OriginalMain -GpRelax:$GpRelax -Optimization $Optimization
     if ($LASTEXITCODE) { throw 'CoreMark build failed' }
 }
 if (!(Test-Path -LiteralPath "$out/coremark.bin")) { throw 'Missing coremark.bin' }

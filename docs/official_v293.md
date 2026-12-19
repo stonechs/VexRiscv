@@ -42,6 +42,17 @@ Dhrystone 100 次为 44020 拍。CoreMark 单次 CRC 通过，369106 拍，2.709
 
 三组 CRC 均通过。精简 `-O2` 的 `.text` 尚余 268 B，`.rodata`、`.data`、`.bss` 共 2768 B。默认 Clang 测试现使用精简 main 和 `-O2`。精简版仅适用于本固定配置的短测。
 
+### GP 链接松弛
+
+普通链接松弛原已开启。额外启用 `--relax-gp`，在启动代码初始化 `gp` 并定义 `__global_pointer$`。反汇编确认生成了 GP 相对寻址。
+
+| 配置 | `.text` | 周期 | CoreMark/MHz |
+|---|---:|---:|---:|
+| `--no-relax-gp` | 7924 B | 332445 | 3.0080 |
+| `--relax-gp` | 7904 B | 332414 | 3.0083 |
+
+GP 版本 CRC 通过，节省 20 B、减少 31 拍。复现使用 `./tools/release_v293/test_coremark_clang.ps1 -GpRelax`。
+
 ```powershell
 ./tools/release_v293/test_coremark_clang.ps1
 ./tools/release_v293/test_coremark_clang.ps1 -Optimization Os
