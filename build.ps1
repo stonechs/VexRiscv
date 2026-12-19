@@ -1,8 +1,15 @@
 param(
-    [switch]$GenerateOnly
+    [switch]$GenerateOnly,
+    [switch]$LegacyDemo
 )
 
 $ErrorActionPreference = 'Stop'
+if (!$LegacyDemo) {
+    & (Join-Path $PSScriptRoot 'tools/shift_v26/build.ps1') -GenerateOnly:$GenerateOnly
+    if ($LASTEXITCODE) { throw 'V2.6 two-cycle shift build failed' }
+    return
+}
+
 $projectRoot = $PSScriptRoot
 $workspaceRoot = Split-Path -Parent $projectRoot
 $upstreamRoot = Join-Path $workspaceRoot 'upstream'

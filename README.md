@@ -1,4 +1,8 @@
-# Murax Tang Nano 4K V2.5
+# Murax Tang Nano 4K
+
+当前默认构建采用 V2.6 最终配置及 V2.8 的 EX/MEM 两拍移位。运行 `./build.ps1` 构建，`./tools/shift_v26/test.ps1 -Boot` 回归，`./tools/shift_v26/test_coremark.ps1` 运行 CoreMark。原始点灯演示可用 `./build.ps1 -LegacyDemo`。配置与结果见 [V2.6 两拍移位报告](docs/shift_v26.md)。历史交付件保持不变。
+
+## V2.5
 
 V2.5 在 V2.4 三级流水基础上关闭静态分支预测和单项 RAS，保留目标预计算与数据旁路。运行 `./tools/release_v25/build.ps1` 构建，运行 `./tools/harvard/test_v25.ps1` 回归。交付件见 [dist/V2.5](dist/V2.5/README.md)，详情见 [V2.5 配置](docs/official_v25.md)。
 
