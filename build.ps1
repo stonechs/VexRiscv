@@ -1,12 +1,14 @@
 param(
     [switch]$GenerateOnly,
-    [switch]$LegacyDemo
+    [switch]$LegacyDemo,
+    [switch]$V26Shift
 )
 
 $ErrorActionPreference = 'Stop'
 if (!$LegacyDemo) {
-    & (Join-Path $PSScriptRoot 'tools/shift_v26/build.ps1') -GenerateOnly:$GenerateOnly
-    if ($LASTEXITCODE) { throw 'V2.6 two-cycle shift build failed' }
+    $entry = if ($V26Shift) { 'tools/shift_v26/build.ps1' } else { 'tools/release_v29/build.ps1' }
+    & (Join-Path $PSScriptRoot $entry) -GenerateOnly:$GenerateOnly
+    if ($LASTEXITCODE) { throw 'Murax build failed' }
     return
 }
 

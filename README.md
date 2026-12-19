@@ -1,6 +1,6 @@
 # Murax Tang Nano 4K
 
-当前默认构建采用 V2.6 最终配置及 V2.8 的 EX/MEM 两拍移位。运行 `./build.ps1` 构建，`./tools/shift_v26/test.ps1 -Boot` 回归，`./tools/shift_v26/test_coremark.ps1` 运行 CoreMark。原始点灯演示可用 `./build.ps1 -LegacyDemo`。配置与结果见 [V2.6 两拍移位报告](docs/shift_v26.md)。历史交付件保持不变。
+当前默认构建为 V2.9，采用 EX/MEM 两拍移位及 Load MEM→EX 旁路。运行 `./build.ps1` 构建，`./tools/release_v29/test.ps1 -Boot` 回归，`./tools/release_v29/test_coremark.ps1` 运行 CoreMark。无 Load 快速旁路的版本可用 `./build.ps1 -V26Shift` 构建，原始点灯演示可用 `./build.ps1 -LegacyDemo`。配置与结果见 [V2.9 报告](docs/official_v29.md)。历史交付件保持不变。
 
 ## V2.5
 
