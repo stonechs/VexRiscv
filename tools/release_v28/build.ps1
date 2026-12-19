@@ -2,8 +2,9 @@ param(
     [switch]$GenerateOnly,
     [switch]$OriginalV28,
     [switch]$AllLoadFast,
+    [switch]$LwOnlyFast,
     [switch]$EarlyRs1,
-    [ValidatePattern('^v28[a-zA-Z0-9_]*_soc$|^v28_soc$')][string]$OutputName = 'v28_no_earlyrs1_soc',
+    [ValidatePattern('^v28[a-zA-Z0-9_]*_soc$|^v28_soc$')][string]$OutputName = 'v28_ready_restored_soc',
     [string]$Upstream = '',
     [string]$SbtLauncher = ''
 )
@@ -68,7 +69,8 @@ $env:VEX_FETCH_VALID_STUDY = 'retime'
 $env:VEX_PC_FEEDBACK_STUDY = 'none'
 $env:VEX_TIMING_STUDY = 'none'
 $env:VEX_LOAD_SELECT_STUDY = 'legacy'
-$env:VEX_LOAD_BYPASS_STUDY = if ($OriginalV28 -or $AllLoadFast) { 'none' } else { 'lwonly' }
+if ($LwOnlyFast -and ($OriginalV28 -or $AllLoadFast)) { throw 'Conflicting Load bypass options' }
+$env:VEX_LOAD_BYPASS_STUDY = if ($LwOnlyFast) { 'lwonly' } else { 'none' }
 $env:VEX_BRANCH_STUDY = 'targetstatic'
 $source = $local.Replace('\', '/')
 $output = $generated.Replace('\', '/')
