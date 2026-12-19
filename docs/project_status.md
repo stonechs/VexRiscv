@@ -352,3 +352,7 @@ V2.8 完整构建启用 Gowin Verilog 仿真网表，并复制到构建目录 ne
 ## 2026-12-19 V4 资源优化实验
 
 基于 `4706f43` 分别测试五项措施。全部 CoreMark CRC 通过，均为 269334 拍。PC 加法复用节省最多资源，Loader 局部化的频率损失较小。详情见 [V4 实验报告](v4_resource_studies.md)。未合入 master，未上板。
+
+## 2026-12-19 V4 组合实验
+
+后四项与五项全开均通过 CoreMark 和定向回归。后四项资源与频率取舍更好，详见 [组合报告](v4_combination_studies.md)。尚未合入 master，未上板。

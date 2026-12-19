@@ -87,7 +87,7 @@ class PredecodedSrcPlugin(separatedAddSub : Boolean = false, executeInsertion : 
         val rhs = Mux(input(SRC_USE_SUB_LESS), ~input(SRC2), input(SRC2))
         val lhsExtended = (input(SRC1) ## input(SRC_USE_SUB_LESS)).asUInt
         val rhsExtended = (rhs ## input(SRC_USE_SUB_LESS)).asUInt
-        val carryStudy = sys.env.getOrElse("VEX_RESOURCE_STUDY", "none") == "carry"
+        val carryStudy = sys.env.getOrElse("VEX_RESOURCE_STUDY", "none").split(",").contains("carry")
         val wideSum = if (carryStudy) lhsExtended.resize(34) + rhsExtended.resize(34) else null
         val sumExtended = if (carryStudy) wideSum(32 downto 0) else lhsExtended + rhsExtended
         val addSub = sumExtended(32 downto 1).asBits

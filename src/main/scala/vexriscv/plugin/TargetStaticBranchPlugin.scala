@@ -32,7 +32,7 @@ class TargetStaticBranchPlugin extends BranchPlugin(earlyBranch = true, catchAdd
       import decode._
       val imm = IMM(input(INSTRUCTION))
       val relative = ((input(BRANCH_CTRL) === BranchCtrlEnum.JAL) ? imm.j_sext | imm.b_sext).asUInt
-      if (sys.env.getOrElse("VEX_RESOURCE_STUDY", "none") == "pcadd") {
+      if (sys.env.getOrElse("VEX_RESOURCE_STUDY", "none").split(",").contains("pcadd")) {
         insert(PC_REL_TARGET) := input(PC) + Mux(decodePrediction.cmd.hadBranch, U(4, 32 bits), relative)
         insert(PC_FALLTHROUGH) := input(PC) + 4
       } else {
@@ -67,7 +67,7 @@ class TargetStaticBranchPlugin extends BranchPlugin(earlyBranch = true, catchAdd
         Mux(eqClass, eq, less) ^ invert
       } else input(INSTRUCTION)(14 downto 12).mux(
         B"000" -> eq, B"001" -> !eq, B"101" -> !less, B"111" -> !less, default -> less)
-      if (sys.env.getOrElse("VEX_RESOURCE_STUDY", "none") == "branch") {
+      if (sys.env.getOrElse("VEX_RESOURCE_STUDY", "none").split(",").contains("branch")) {
         val ctrl = input(BRANCH_CTRL)
         val unconditional = ctrl === BranchCtrlEnum.JAL || ctrl === BranchCtrlEnum.JALR
         val conditional = ctrl === BranchCtrlEnum.B
@@ -109,7 +109,7 @@ class TargetStaticBranchPlugin extends BranchPlugin(earlyBranch = true, catchAdd
         }
         result
       } else input(RS1).asUInt + imm.i_sext.asUInt
-      val relativeTarget = if (sys.env.getOrElse("VEX_RESOURCE_STUDY", "none") == "pcadd") input(PC_REL_TARGET)
+      val relativeTarget = if (sys.env.getOrElse("VEX_RESOURCE_STUDY", "none").split(",").contains("pcadd")) input(PC_REL_TARGET)
         else Mux(input(PREDICTION_HAD_BRANCHED), input(PC_FALLTHROUGH), input(PC_REL_TARGET))
       val branchAdder = Mux(input(BRANCH_CTRL) === BranchCtrlEnum.JALR, jalrTarget, relativeTarget)
       val target = branchAdder(31 downto 1) @@ U"0"

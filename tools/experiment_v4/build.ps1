@@ -1,5 +1,5 @@
 param(
-    [Parameter(Mandatory)][ValidateSet('baseline','bypass','carry','branch','loader','pcadd')][string]$Study,
+    [Parameter(Mandatory)][ValidateSet('baseline','bypass','carry','branch','loader','pcadd','four','all')][string]$Study,
     [switch]$GenerateOnly,
     [switch]$CoreMark
 )
@@ -7,7 +7,12 @@ $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $previous = $env:VEX_RESOURCE_STUDY
 try {
-    $env:VEX_RESOURCE_STUDY = if ($Study -eq 'baseline') { 'none' } else { $Study }
+    $env:VEX_RESOURCE_STUDY = switch ($Study) {
+        'baseline' { 'none' }
+        'four' { 'carry,branch,loader,pcadd' }
+        'all' { 'bypass,carry,branch,loader,pcadd' }
+        default { $Study }
+    }
     & "$PSScriptRoot/../experiment_flat_iram_pc/build.ps1" -GenerateOnly:$GenerateOnly
     if ($LASTEXITCODE) { throw "Build failed for $Study" }
     if ($CoreMark) {

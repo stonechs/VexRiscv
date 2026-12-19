@@ -58,7 +58,7 @@ class HarvardSelectiveBypass extends HazardSimplePlugin(
         earlyMemMatch := RegNext(nextMemMatch) init(False)
         earlyWbMatch := RegNext(nextWbMatch) init(False)
       }
-      val maskStudy = sys.env.getOrElse("VEX_RESOURCE_STUDY", "none") == "bypass"
+      val maskStudy = sys.env.getOrElse("VEX_RESOURCE_STUDY", "none").split(",").contains("bypass")
       val selectStudy = sys.env.getOrElse("VEX_LOAD_SELECT_STUDY", "legacy")
       require(Set("legacy", "finalmux", "onehot", "fullfinal").contains(selectStudy))
       if (selectStudy != "legacy") {
