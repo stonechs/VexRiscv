@@ -43,7 +43,8 @@ function Invoke-V26Patch($script, $arguments) {
     & python -B $script $stage @arguments
     if ($LASTEXITCODE) { throw "Patch failed: $script" }
 }
-Invoke-V26Patch (Join-Path $root 'tools/harvard/patch_branch_fetch.py') @('opt3')
+$fetchMuxStyle = if ($env:VEX_FETCH_MUX_STYLE -eq 'flat') { 'flat' } else { 'opt3' }
+Invoke-V26Patch (Join-Path $root 'tools/harvard/patch_branch_fetch.py') @($fetchMuxStyle)
 Invoke-V26Patch (Join-Path $root 'tools/harvard/patch_raw_regfile.py') @('legacy')
 Invoke-V26Patch (Join-Path $root 'tools/harvard/patch_ras_fetch.py') @('0')
 Invoke-V26Patch (Join-Path $root 'tools/harvard/patch_timing_fetch.py') @('none')
@@ -74,7 +75,7 @@ $env:VEX_EXPERIMENT_BYPASS = 'load'
 $env:VEX_EXPERIMENT_LOAD_PATH = 'formatted'
 $env:VEX_EARLY_RS1 = '0'
 $env:VEX_SIMPLIFY_CMD_READY = '0'
-$env:VEX_FAST_BUS_HITS = if ($BusLoaderGuard) { '1' } else { '0' }
+$env:VEX_FAST_BUS_HITS = if ($BusLoaderGuard -and $env:VEX_SERIAL_BUS_HITS -ne '1') { '1' } else { '0' }
 $env:VEX_BUS_LOADER_GUARD = if ($BusLoaderGuard) { '1' } else { '0' }
 $env:VEX_SHIFT_STRIDE = '8'
 $env:VEX_REGISTER_REDIRECT = '0'
