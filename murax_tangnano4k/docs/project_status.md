@@ -1,5 +1,9 @@
 # 项目状态
 
+## 2026-12-19 V4.2.3
+
+合入 GPIO 1 位、原预分频与 Timer A。布线 24.709 MHz，CoreMark CRC 通过，269334 拍。未上板。见 [V4.2.3 报告](official_v423.md)。
+
 ## 2026-12-19 V3.1
 
 默认构建合入快速总线命中判断和加载保持控制。Gowin 布线 Fmax 27.262 MHz，27 MHz 约束下 Setup WNS +0.356 ns。CoreMark 单轮 CRC 通过，269334 拍。尚未上板。见 [V3.1 报告](official_v31.md)。
