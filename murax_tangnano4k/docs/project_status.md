@@ -1,5 +1,9 @@
 # 项目状态
 
+## 2026-12-19 V4.4（area）
+
+合入 CPU ALU 与三类 RAM 位置约束，Fmax 27.194 MHz，WNS +0.265 ns。CoreMark CRC 通过，269334 周期。尚未上板。见 [V4.4 报告](official_v44.md)。
+
 ## 2026-12-19 V4.3.1
 
 USER2 改为系统时钟扫描，整机节省 225 FF，布线 Fmax 25.337 MHz。JTAG 仿真和 CoreMark CRC 通过，27 MHz 未满足，尚未上板。见 [分析](user2_system_clock.md)。
