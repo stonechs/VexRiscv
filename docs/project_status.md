@@ -398,3 +398,7 @@ V2.8 完整构建启用 Gowin Verilog 仿真网表，并复制到构建目录 ne
 正式 area 版本收紧 CPU 分组至 R[2:19]C[5:31]，增加两条 36 ns 最大时延约束。正式布线 Fmax 27.116 MHz，ADB 约束 slack −0.201 ns。见 [V4.4.1 报告](official_v441.md)。
 
 2026-12-19 V4.4.1 补入紧凑 JTAG，正式布线 Fmax 27.418 MHz，CoreMark CRC 和 USER1/USER2 定向仿真通过。ADB 36 ns 约束 slack −0.471 ns。见 [报告](official_v441.md)。
+
+## 2026-12-20 V4.5.2 板级验证
+
+GW1NSR-4C SRAM 校验成功，USER1 固件回读和 USER2 状态通过。CoreMark CRC 和 Dhrystone 50000 次自检通过。未写 Flash。见 [板测记录](board_v452.md)。
