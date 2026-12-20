@@ -1,7 +1,7 @@
 // Adapted from GoWinJtagLoader sync testbench ff1b2e8.
 `timescale 1ns/1ps
 `default_nettype none
-module jtag_user1_word_loader_sync_tb #(parameter USER2_SCAN_WIDTH = 80, parameter USER2_SYS_SYNC = 0);
+module jtag_user1_word_loader_sync_tb #(parameter USER2_SCAN_WIDTH = 80, parameter USER2_SYS_SYNC = 0, parameter V442_MAP = 0, parameter COMPACT_PC = 0);
    reg sys_clk = 1'b0;
    reg tck = 1'b0;
    reg rst = 1'b1;
@@ -263,17 +263,17 @@ module jtag_user1_word_loader_sync_tb #(parameter USER2_SCAN_WIDTH = 80, paramet
       scan_user1({1'b0, 32'h00100313}, sampled); // addi x6, x0, 1
       scan_user1({1'b0, 32'h0062a423}, sampled); // sw x6, 8(x5)
       scan_user1({1'b0, 32'h0062a223}, sampled); // sw x6, 4(x5)
-      scan_user1({1'b0, 32'hf00303b7}, sampled); // lui x7, 0xf0030
+      scan_user1({1'b0, (V442_MAP ? 32'hd00003b7 : 32'hf00303b7)}, sampled); // mailbox base
       scan_user1({1'b0, 32'h0063a023}, sampled); // sw x6, 0(x7)
       scan_user1({1'b0, 32'h0000006f}, sampled); // jal x0, 0
       scan_user1({1'b1, 8'h05, 24'd0}, sampled);
       repeat (2000) @(posedge sys_clk);
-      if (hold || gpio_out[0] !== 1'b1 || cpu_pc !== 32'h80000018 || cpu_mailbox !== 40'h0100000001)
+      if (hold || gpio_out[0] !== 1'b1 || cpu_pc !== (COMPACT_PC ? 32'h00000018 : 32'h80000018) || cpu_mailbox !== 40'h0100000001)
          $fatal(1, "CPU did not execute downloaded program: hold=%b gpio=%h pc=%h", hold, gpio_out, cpu_pc);
       use_cpu_debug = 1'b1;
       capture_user2_diagnostic(debug_sample);
       capture_user2_diagnostic(debug_sample);
-      if (debug_sample[39:8] !== 32'h80000018 || debug_sample[79:40] !== 40'h0100000001)
+      if (debug_sample[39:8] !== (COMPACT_PC ? 32'h00000018 : 32'h80000018) || debug_sample[79:40] !== 40'h0100000001)
          $fatal(1, "CPU PC USER2 readback mismatch: %h", debug_sample);
 
       $display("PASS jtag_user1_word_loader_sync_tb: TCK-edge scan sampling, HOLD, RAM continuation read");
