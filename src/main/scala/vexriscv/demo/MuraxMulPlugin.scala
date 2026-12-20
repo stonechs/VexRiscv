@@ -69,7 +69,12 @@ class MuraxMulPlugin extends Plugin[VexRiscv] with VexRiscvRegressionArg {
       import memory._
       val product = (input(MUL_A) * input(MUL_B)).asBits
       if (sys.env.getOrElse("VEX_GROUP_STUDY", "none") == "writeback") {
-        insert(GroupedWritebackParts.MUL_DATA) := Mux(input(INSTRUCTION)(13 downto 12) === B"00", product(31 downto 0), product(63 downto 32))
+        if (sys.env.getOrElse("VEX_MUL_SPLIT_WRITEBACK", "0") == "1") {
+          insert(GroupedWritebackParts.MUL_LOW) := product(31 downto 0)
+          insert(GroupedWritebackParts.MUL_HIGH) := product(63 downto 32)
+        } else {
+          insert(GroupedWritebackParts.MUL_DATA) := Mux(input(INSTRUCTION)(13 downto 12) === B"00", product(31 downto 0), product(63 downto 32))
+        }
         insert(GroupedWritebackParts.MUL_VALID) := arbitration.isValid && input(IS_MUL)
       } else when(arbitration.isValid && input(IS_MUL)) {
         when(input(INSTRUCTION)(13 downto 12) === B"00") {

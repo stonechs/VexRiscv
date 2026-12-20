@@ -8,6 +8,8 @@ object GroupedWritebackParts {
   object SHIFT_DATA extends Stageable(Bits(32 bits))
   object SHIFT_VALID extends Stageable(Bool)
   object MUL_DATA extends Stageable(Bits(32 bits))
+  object MUL_LOW extends Stageable(Bits(32 bits))
+  object MUL_HIGH extends Stageable(Bits(32 bits))
   object MUL_VALID extends Stageable(Bool)
 }
 
@@ -26,9 +28,17 @@ class GroupedMemoryWritebackPlugin extends Plugin[VexRiscv] {
       val ordinary = !(mul || shift || load)
       def mask(sel: Bool, data: Bits): Bits = Mux(sel, data, B(0, 32 bits))
       output(REGFILE_WRITE_DATA).allowOverride
-      output(REGFILE_WRITE_DATA) := mask(ordinary, input(REGFILE_WRITE_DATA)) |
-        mask(load, output(HarvardRawRegFile.LOAD_FORMATTED)) |
-        mask(shift, output(SHIFT_DATA)) | mask(mul, output(MUL_DATA))
+      if (sys.env.getOrElse("VEX_MUL_SPLIT_WRITEBACK", "0") == "1") {
+        val mulLow = mul && (input(INSTRUCTION)(13 downto 12) === B"00")
+        val mulHigh = mul && !mulLow
+        output(REGFILE_WRITE_DATA) := mask(ordinary, input(REGFILE_WRITE_DATA)) |
+          mask(load, output(HarvardRawRegFile.LOAD_FORMATTED)) | mask(shift, output(SHIFT_DATA)) |
+          mask(mulLow, output(MUL_LOW)) | mask(mulHigh, output(MUL_HIGH))
+      } else {
+        output(REGFILE_WRITE_DATA) := mask(ordinary, input(REGFILE_WRITE_DATA)) |
+          mask(load, output(HarvardRawRegFile.LOAD_FORMATTED)) |
+          mask(shift, output(SHIFT_DATA)) | mask(mul, output(MUL_DATA))
+      }
     }
   }
 }
