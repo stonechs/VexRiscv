@@ -1,0 +1,97 @@
+param(
+    [switch]$GenerateOnly
+)
+
+$ErrorActionPreference = 'Stop'
+$projectRoot = $PSScriptRoot
+$workspaceRoot = Split-Path -Parent $projectRoot
+$upstreamRoot = Join-Path $workspaceRoot 'upstream'
+$javaHome = 'C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot'
+$java = Join-Path $javaHome 'bin\java.exe'
+$launcher = Join-Path $projectRoot 'build\sbt-launch-1.6.0.jar'
+$generatedDir = Join-Path $projectRoot 'build\generated'
+$gowin = 'C:\Gowin\Gowin_V1.9.11.03_Education_x64\IDE\bin\gw_sh.exe'
+
+if (!(Test-Path -LiteralPath $java)) { throw "Java 17 not found: $java" }
+if (!(Test-Path -LiteralPath $upstreamRoot)) { throw "VexRiscv checkout not found: $upstreamRoot" }
+New-Item -ItemType Directory -Force -Path (Join-Path $projectRoot 'build') | Out-Null
+New-Item -ItemType Directory -Force -Path $generatedDir | Out-Null
+
+if (!(Test-Path -LiteralPath $launcher)) {
+    $launcherUrl = 'https://repo.maven.apache.org/maven2/org/scala-sbt/sbt-launch/1.6.0/sbt-launch-1.6.0.jar'
+    Invoke-WebRequest -Uri $launcherUrl -OutFile $launcher
+}
+
+$env:JAVA_HOME = $javaHome
+$scalaSource = (Join-Path $projectRoot 'src\main\scala').Replace('\', '/')
+$generatedArg = $generatedDir.Replace('\', '/')
+$sbtSetting = "set Compile / unmanagedSourceDirectories += file(`"$scalaSource`")"
+$sbtRun = "runMain vexriscv.demo.MuraxTangNano4K $generatedArg"
+Push-Location $upstreamRoot
+try {
+    & $java '-Dsbt.supershell=false' '-Dsbt.log.noformat=true' '-jar' $launcher $sbtSetting $sbtRun
+    if ($LASTEXITCODE -ne 0) { throw "SBT RTL generation failed with exit code $LASTEXITCODE" }
+}
+finally {
+    Pop-Location
+}
+
+$rtlFiles = @(Get-ChildItem -LiteralPath $generatedDir -Filter '*.v' -File | Sort-Object Name)
+if ($rtlFiles.Count -eq 0) { throw "No Verilog files generated in $generatedDir" }
+$ramInitFiles = @(Get-ChildItem -LiteralPath $generatedDir -Filter 'Murax.v_*.bin' -File)
+if ($ramInitFiles.Count -eq 0) { throw "Murax RAM initialization files were not generated in $generatedDir" }
+foreach ($initFile in $ramInitFiles) {
+    Copy-Item -LiteralPath $initFile.FullName -Destination (Join-Path $projectRoot 'build') -Force
+}
+
+# SpinalHDL wraps simulation-only random initialization and debug helpers in
+# `ifndef SYNTHESIS. Gowin does not predefine this macro, so declare it here.
+foreach ($rtl in $rtlFiles) {
+    $rtlText = Get-Content -LiteralPath $rtl.FullName -Raw
+    if ($rtlText.Contains('`ifndef SYNTHESIS') -and !$rtlText.Contains('`define SYNTHESIS')) {
+        $synthesisRtl = '`define SYNTHESIS' + [Environment]::NewLine + $rtlText
+        [System.IO.File]::WriteAllText($rtl.FullName, $synthesisRtl, [System.Text.UTF8Encoding]::new($false))
+    }
+}
+
+$gprjPath = Join-Path $projectRoot 'build\murax_tangnano4k.gprj'
+$gprjFiles = [System.Collections.Generic.List[string]]::new()
+$gprjFiles.Add('        <File path="../src/murax_tangnano4k.v" type="file.verilog" enable="1"/>')
+foreach ($rtl in $rtlFiles) {
+    $gprjFiles.Add("        <File path=`"generated/$($rtl.Name)`" type=`"file.verilog`" enable=`"1`"/>")
+}
+$gprjFiles.Add('        <File path="../src/murax_tangnano4k.cst" type="file.cst" enable="1"/>')
+$gprjFiles.Add('        <File path="../src/murax_tangnano4k.sdc" type="file.sdc" enable="1"/>')
+$gprj = @(
+    '<?xml version="1.0" encoding="UTF-8"?>'
+    '<!DOCTYPE gowin-fpga-project>'
+    '<Project>'
+    '    <Template>FPGA</Template>'
+    '    <Version>5</Version>'
+    '    <Device name="GW1NSR-4C" pn="GW1NSR-LV4CQN48PC6/I5">gw1nsr4c-000</Device>'
+    '    <FileList>'
+    $gprjFiles
+    '    </FileList>'
+    '</Project>'
+)
+Set-Content -LiteralPath $gprjPath -Value $gprj -Encoding UTF8
+
+# Keep a handoff copy at the project root, with source paths relative to it.
+$deliveryGprj = ($gprj -join [Environment]::NewLine)
+$deliveryGprj = $deliveryGprj.Replace('../src/', 'src/').Replace('generated/', 'build/generated/')
+Set-Content -LiteralPath (Join-Path $projectRoot 'murax_tangnano4k.gprj') -Value $deliveryGprj -Encoding UTF8
+
+if ($GenerateOnly) {
+    Write-Host "Generated $($rtlFiles.Count) Verilog file(s), build project, and deliverable project: $gprjPath"
+    exit 0
+}
+
+if (!(Test-Path -LiteralPath $gowin)) { throw "Gowin EDA not found: $gowin" }
+Push-Location (Join-Path $projectRoot 'build')
+try {
+    & $gowin (Join-Path $projectRoot 'gowin\run_all.tcl')
+    if ($LASTEXITCODE -ne 0) { throw "Gowin flow failed with exit code $LASTEXITCODE" }
+}
+finally {
+    Pop-Location
+}
