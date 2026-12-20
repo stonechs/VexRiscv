@@ -1,6 +1,10 @@
 param(
     [switch]$GenerateOnly,
-    [ValidatePattern('^v28[a-zA-Z0-9_]*_soc$|^v28_soc$')][string]$OutputName = 'v28_soc',
+    [switch]$OriginalV28,
+    [switch]$AllLoadFast,
+    [switch]$LwOnlyFast,
+    [switch]$EarlyRs1,
+    [ValidatePattern('^v28[a-zA-Z0-9_]*_soc$|^v28_soc$')][string]$OutputName = 'v28_ready_restored_soc',
     [string]$Upstream = '',
     [string]$SbtLauncher = ''
 )
@@ -65,7 +69,8 @@ $env:VEX_FETCH_VALID_STUDY = 'retime'
 $env:VEX_PC_FEEDBACK_STUDY = 'none'
 $env:VEX_TIMING_STUDY = 'none'
 $env:VEX_LOAD_SELECT_STUDY = 'legacy'
-$env:VEX_LOAD_BYPASS_STUDY = 'none'
+if ($LwOnlyFast -and ($OriginalV28 -or $AllLoadFast)) { throw 'Conflicting Load bypass options' }
+$env:VEX_LOAD_BYPASS_STUDY = if ($LwOnlyFast) { 'lwonly' } else { 'none' }
 $env:VEX_BRANCH_STUDY = 'targetstatic'
 $source = $local.Replace('\', '/')
 $output = $generated.Replace('\', '/')
@@ -74,6 +79,10 @@ $previousPipeline = $env:VEX_PIPELINED_SHIFT
 $env:VEX_PIPELINED_SHIFT = '1'
 $env:VEX_COARSE_FINE_SHIFT = '1'
 $previousBypass = $env:VEX_EXPERIMENT_BYPASS
+$previousReady = $env:VEX_SIMPLIFY_CMD_READY
+$previousEarlyRs1 = $env:VEX_EARLY_RS1
+$env:VEX_SIMPLIFY_CMD_READY = if ($OriginalV28) { '0' } else { '1' }
+$env:VEX_EARLY_RS1 = if ($EarlyRs1 -and !$OriginalV28) { '1' } else { '0' }
 $env:VEX_EXPERIMENT_BYPASS = 'load'
 $previousLoadPath = $env:VEX_EXPERIMENT_LOAD_PATH
 $env:VEX_EXPERIMENT_LOAD_PATH = 'formatted'
@@ -89,6 +98,8 @@ try {
     $env:VEX_PIPELINED_SHIFT = $previousPipeline
     $env:VEX_SHIFT_STRIDE = $previousStride
     $env:VEX_EXPERIMENT_BYPASS = $previousBypass
+    $env:VEX_SIMPLIFY_CMD_READY = $previousReady
+    $env:VEX_EARLY_RS1 = $previousEarlyRs1
     $env:VEX_EXPERIMENT_LOAD_PATH = $previousLoadPath
 }
 $rtl = Join-Path $generated 'MuraxJtag.v'
@@ -113,7 +124,7 @@ $project = @'
 </FileList></Project>
 '@
 [IO.File]::WriteAllText((Join-Path $out 'murax_jtag.gprj'), $project)
-$tcl = "open_project murax_jtag.gprj`nset_option -verilog_std sysv2017`nset_option -top_module murax_tangnano4k_jtag`nset_option -use_jtag_as_gpio 0`nset_option -bit_security 0`nrun all`nexit`n"
+$tcl = "open_project murax_jtag.gprj`nset_option -verilog_std sysv2017`nset_option -top_module murax_tangnano4k_jtag`nset_option -use_jtag_as_gpio 0`nset_option -bit_security 0`nset_option -gen_verilog_sim_netlist 1`nrun all`nexit`n"
 [IO.File]::WriteAllText((Join-Path $out 'run.tcl'), $tcl)
 if ($GenerateOnly) { return }
 Push-Location $out
@@ -122,4 +133,13 @@ try {
     if ($LASTEXITCODE -or !(Select-String -Path 'gowin.log' -Pattern 'Bitstream generation completed' -Quiet)) {
         throw 'Gowin build failed'
     }
+    $simulationNetlist = Join-Path $out 'impl/pnr/murax_jtag.vo'
+    if (!(Test-Path -LiteralPath $simulationNetlist)) { throw 'Post-PnR Verilog netlist missing' }
+    $netlistText = [IO.File]::ReadAllText($simulationNetlist)
+    if ($netlistText.Contains('`pragma protect') -or !$netlistText.Contains('module murax_tangnano4k_jtag')) {
+        throw 'Post-PnR Verilog netlist is encrypted or invalid'
+    }
+    $netlistDirectory = Join-Path $out 'netlist'
+    New-Item -ItemType Directory -Force $netlistDirectory | Out-Null
+    Copy-Item -LiteralPath $simulationNetlist -Destination (Join-Path $netlistDirectory 'murax_jtag_post_pnr.v') -Force
 } finally { Pop-Location }

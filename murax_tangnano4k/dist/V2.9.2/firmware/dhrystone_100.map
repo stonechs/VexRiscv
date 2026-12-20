@@ -1,0 +1,153 @@
+Archive member included to satisfy reference by file (symbol)
+
+C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(div.o)
+                              D:\2026work\Vex\murax_tangnano4k\build\dhrystone\split4k\selectbuiltin\relax\o3\noinline\word\zmmul\run-100\dhry_1.o (__divsi3)
+
+Discarded input sections
+
+ .riscv.attributes
+                0x00000000       0x23 C:\Users\maco\AppData\Local\Temp\cc2vwtBa.o
+ .comment       0x00000000       0x34 D:\2026work\Vex\murax_tangnano4k\build\dhrystone\split4k\selectbuiltin\relax\o3\noinline\word\zmmul\run-100\dhry_1.o
+ .riscv.attributes
+                0x00000000       0x25 D:\2026work\Vex\murax_tangnano4k\build\dhrystone\split4k\selectbuiltin\relax\o3\noinline\word\zmmul\run-100\dhry_1.o
+ .comment       0x00000000       0x34 D:\2026work\Vex\murax_tangnano4k\build\dhrystone\split4k\selectbuiltin\relax\o3\noinline\word\zmmul\run-100\dhry_2.o
+ .riscv.attributes
+                0x00000000       0x25 D:\2026work\Vex\murax_tangnano4k\build\dhrystone\split4k\selectbuiltin\relax\o3\noinline\word\zmmul\run-100\dhry_2.o
+ .comment       0x00000000       0x34 D:\2026work\Vex\murax_tangnano4k\build\dhrystone\split4k\selectbuiltin\relax\o3\noinline\word\zmmul\run-100\runtime_fixed.o
+ .riscv.attributes
+                0x00000000       0x25 D:\2026work\Vex\murax_tangnano4k\build\dhrystone\split4k\selectbuiltin\relax\o3\noinline\word\zmmul\run-100\runtime_fixed.o
+ .riscv.attributes
+                0x00000000       0x1a C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(div.o)
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+IMEM             0x80000000         0x00002000         xr
+DMEM             0x80002000         0x00001000         rw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD C:\Users\maco\AppData\Local\Temp\cc2vwtBa.o
+LOAD D:\2026work\Vex\murax_tangnano4k\build\dhrystone\split4k\selectbuiltin\relax\o3\noinline\word\zmmul\run-100\dhry_1.o
+LOAD D:\2026work\Vex\murax_tangnano4k\build\dhrystone\split4k\selectbuiltin\relax\o3\noinline\word\zmmul\run-100\dhry_2.o
+LOAD D:\2026work\Vex\murax_tangnano4k\build\dhrystone\split4k\selectbuiltin\relax\o3\noinline\word\zmmul\run-100\runtime_fixed.o
+LOAD C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a
+
+.text           0x80000000      0xa84
+ *(.text.start)
+ .text.start    0x80000000       0x30 C:\Users\maco\AppData\Local\Temp\cc2vwtBa.o
+                0x80000000                _start
+ *(.text .text.*)
+ .text          0x80000030        0x0 C:\Users\maco\AppData\Local\Temp\cc2vwtBa.o
+ .text          0x80000030      0x20c D:\2026work\Vex\murax_tangnano4k\build\dhrystone\split4k\selectbuiltin\relax\o3\noinline\word\zmmul\run-100\dhry_1.o
+                0x80000030                Proc_2
+                0x80000060                Proc_3
+                0x8000008c                Proc_1
+                0x800001f8                Proc_4
+                0x80000224                Proc_5
+ .text.startup  0x8000023c      0x390 D:\2026work\Vex\murax_tangnano4k\build\dhrystone\split4k\selectbuiltin\relax\o3\noinline\word\zmmul\run-100\dhry_1.o
+                0x8000023c                main
+ .text          0x800005cc      0x1bc D:\2026work\Vex\murax_tangnano4k\build\dhrystone\split4k\selectbuiltin\relax\o3\noinline\word\zmmul\run-100\dhry_2.o
+                0x800005cc                Proc_7
+                0x800005dc                Proc_8
+                0x8000063c                Func_1
+                0x80000660                Func_2
+                0x800006d0                Func_3
+                0x800006dc                Proc_6
+ .text          0x80000788      0x248 D:\2026work\Vex\murax_tangnano4k\build\dhrystone\split4k\selectbuiltin\relax\o3\noinline\word\zmmul\run-100\runtime_fixed.o
+                0x80000788                malloc
+                0x800007c0                strcpy
+                0x80000860                strcmp
+                0x80000924                memcpy
+                0x800009c8                time
+ .text          0x800009d0       0xb4 C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(div.o)
+                0x800009d0                __divsi3
+                0x800009d8                __udivsi3
+                0x800009d8                __hidden___udivsi3
+                0x80000a20                __umodsi3
+                0x80000a54                __modsi3
+
+.rodata         0x80002000       0x7f
+ *(.rodata .rodata.*)
+ .rodata.str1.4
+                0x80002000       0x7f D:\2026work\Vex\murax_tangnano4k\build\dhrystone\split4k\selectbuiltin\relax\o3\noinline\word\zmmul\run-100\dhry_1.o
+
+.rela.dyn       0x80002080        0x0
+ .rela.text.start
+                0x80002080        0x0 C:\Users\maco\AppData\Local\Temp\cc2vwtBa.o
+
+.data           0x80002080        0x0
+ *(.sdata .sdata.*)
+ *(.data .data.*)
+ .data          0x80002080        0x0 C:\Users\maco\AppData\Local\Temp\cc2vwtBa.o
+ .data          0x80002080        0x0 D:\2026work\Vex\murax_tangnano4k\build\dhrystone\split4k\selectbuiltin\relax\o3\noinline\word\zmmul\run-100\dhry_1.o
+ .data          0x80002080        0x0 D:\2026work\Vex\murax_tangnano4k\build\dhrystone\split4k\selectbuiltin\relax\o3\noinline\word\zmmul\run-100\dhry_2.o
+ .data          0x80002080        0x0 D:\2026work\Vex\murax_tangnano4k\build\dhrystone\split4k\selectbuiltin\relax\o3\noinline\word\zmmul\run-100\runtime_fixed.o
+ .data          0x80002080        0x0 C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(div.o)
+
+.bss            0x80002080      0x5d8
+                0x80002080                        __bss_start = .
+ *(.sbss .sbss.*)
+ *(.bss .bss.*)
+ .bss           0x80002080        0x0 C:\Users\maco\AppData\Local\Temp\cc2vwtBa.o
+ .bss           0x80002080      0x554 D:\2026work\Vex\murax_tangnano4k\build\dhrystone\split4k\selectbuiltin\relax\o3\noinline\word\zmmul\run-100\dhry_1.o
+                0x80002080                Ch_1_Glob
+                0x80002084                Int_Glob
+                0x80002088                Ptr_Glob
+                0x8000208c                Bool_Glob
+                0x80002090                Ch_2_Glob
+                0x80002094                Next_Ptr_Glob
+                0x80002098                Arr_2_Glob
+                0x80002520                Arr_1_Glob
+                0x800025bc                Dhrystones_Per_Second
+                0x800025c0                Microseconds
+                0x800025c4                User_Time
+                0x800025c8                End_Time
+                0x800025cc                Begin_Time
+                0x800025d0                Reg
+ .bss           0x800025d4        0x0 D:\2026work\Vex\murax_tangnano4k\build\dhrystone\split4k\selectbuiltin\relax\o3\noinline\word\zmmul\run-100\dhry_2.o
+ .bss           0x800025d4       0x84 D:\2026work\Vex\murax_tangnano4k\build\dhrystone\split4k\selectbuiltin\relax\o3\noinline\word\zmmul\run-100\runtime_fixed.o
+ .bss           0x80002658        0x0 C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(div.o)
+ *(COMMON)
+                0x80002658                        . = ALIGN (0x4)
+                0x80002658                        __bss_end = .
+                0x80003000                        __stack_top = (ORIGIN (DMEM) + LENGTH (DMEM))
+                0x00000001                        ASSERT ((__bss_end <= (__stack_top - 0x400)), Less than 1 KiB stack space)
+
+/DISCARD/
+ *(.comment)
+ *(.eh_frame*)
+ *(.riscv.attributes)
+OUTPUT(D:\2026work\Vex\murax_tangnano4k\build\dhrystone\split4k\selectbuiltin\relax\o3\noinline\word\zmmul\run-100\dhrystone.elf elf32-littleriscv)
+
+.note.GNU-stack
+                0x00000000        0x0
+ .note.GNU-stack
+                0x00000000        0x0 D:\2026work\Vex\murax_tangnano4k\build\dhrystone\split4k\selectbuiltin\relax\o3\noinline\word\zmmul\run-100\dhry_1.o
+ .note.GNU-stack
+                0x00000000        0x0 D:\2026work\Vex\murax_tangnano4k\build\dhrystone\split4k\selectbuiltin\relax\o3\noinline\word\zmmul\run-100\dhry_2.o
+ .note.GNU-stack
+                0x00000000        0x0 D:\2026work\Vex\murax_tangnano4k\build\dhrystone\split4k\selectbuiltin\relax\o3\noinline\word\zmmul\run-100\runtime_fixed.o
+
+.debug_line     0x00000000      0x153
+ .debug_line    0x00000000      0x153 C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(div.o)
+
+.debug_line_str
+                0x00000000      0x18b
+ .debug_line_str
+                0x00000000      0x18b C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(div.o)
+
+.debug_info     0x00000000       0x5f
+ .debug_info    0x00000000       0x5f C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(div.o)
+
+.debug_abbrev   0x00000000       0x28
+ .debug_abbrev  0x00000000       0x28 C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(div.o)
+
+.debug_aranges  0x00000000       0x20
+ .debug_aranges
+                0x00000000       0x20 C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(div.o)
+
+.debug_str      0x00000000      0x1c6
+ .debug_str     0x00000000      0x1c6 C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(div.o)
+                                0x1d0 (size before relaxing)

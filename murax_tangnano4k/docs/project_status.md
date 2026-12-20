@@ -1,5 +1,31 @@
 # 项目状态
 
+2026-12-18 CoreMark 上游源码纳入 `third_party/coremark`，Dhrystone 使用仓库内 `tests/dhrystone` 源码。统一构建入口与参数说明见 [基准测试构建](benchmarks.md)。
+
+2026-12-18 V2.9.3 进一步精简 CoreMark 非计时 main，Clang `-O3 -flto` 允许循环展开，CRC 通过，322380 拍，3.1019 CoreMark/MHz。详见 [V2.9.3 报告](official_v293.md)。
+
+## 2026-12-18 V2.9.3
+
+恢复 `cmd.ready` 原始逻辑，保持 Load 快速旁路关闭。验证见 [V2.9.3 报告](official_v293.md)。
+
+## 2026-12-18 V2.9.2
+
+默认构建关闭 Load MEM→EX 快速旁路，保留 ALU、写回缓冲旁路及 `cmd.ready` 简化。验证见 [V2.9.2 报告](official_v292.md)。
+
+## 2026-12-18 V2.9.1
+
+默认构建合入 `cmd.ready` 简化，保留 V2.9 的完整 Load 旁路和原始 RS1 匹配。布线 Fmax 25.190 MHz，27 MHz 约束未满足。详见 [V2.9.1 报告](official_v291.md)。
+
+## 2026-12-18 V2.9
+
+主线采用两拍移位及全部 Load MEM→EX 旁路，关闭静态分支预测。RS1 显式末级 MUX 实验未合入。构建与验证见 [V2.9 报告](official_v29.md)。
+
+正式提交 `1f61c64`。交付目录禁用 Git 换行转换，以保留 SHA256 校验对应的原始字节。
+
+## 2026-12-18 V2.6 基线加两拍移位
+
+默认构建切换为 V2.6 最终配置，合入 V2.8 两拍移位。Gowin 布线 Fmax 27.063 MHz，RTL 回归与 CoreMark CRC 通过。详见 [配置与验证](shift_v26.md)。尚未上板，未分配新版本号。
+
 ## 2026-12-18 V2.8
 
 主线新增 EX/MEM 两拍先粗后细推断移位，连续独立移位可重叠处理。布线得到 1989 LUT、1230 FF、23.308 MHz，未满足 27 MHz 约束。V2.7 构建与交付件保留。见 [V2.8 配置](official_v28.md)。
@@ -274,3 +300,23 @@ V2.5 版本回归和 CoreMark 仿真默认不记录波形。需要定位时使�
 ## 2026-12-18 V2.5 CoreMark 松弛版仿真
 
 使用 RV32I、-O2 -flto、链接松弛，性能种子运行 1 次。Icarus RTL 仿真 CRC 通过，计时 1,083,324 拍，约 0.9231 CoreMark/MHz。默认未记录波形。此为单次短测，未上板，未完成正式长时间 CoreMark 测试。
+
+## 2026-12-18 主线 RS1 提前匹配
+
+合入 cmd.ready 简化与 RS1 提前匹配，独热数据选择未启用。27 MHz 约束布线为 2053 LUT、1232 FF、346 ALU、23.901 MHz。原 V2.8 交付件保留。RTL 全量、流水、CoreMark CRC 及匹配监视通过，CoreMark 322140 拍。尚未上板。
+
+## 2026-12-18 主线仅 LW 快速旁路
+
+默认构建仅对 LW 启用格式化快速旁路。27 MHz 约束下 2060 LUT、1232 FF、346 ALU、24.413 MHz。全量、Boot、pipeline、CoreMark 和定向旁路监视通过，CoreMark 330650 拍。未上板。
+
+## 2026-12-18 明文网表输出
+
+V2.8 完整构建启用 Gowin Verilog 仿真网表，并复制到构建目录 netlist/murax_jtag_post_pnr.v。构建成功，27 MHz 约束下 Fmax 24.413 MHz。仅生成 RTL 时不输出布局布线网表。
+
+## 2026-12-18 回退 RS1 提前匹配
+
+主线默认恢复当拍 RS1 地址匹配，保留 ready 简化及仅 LW 快速旁路。布线 2078 LUT、1230 FF、339 ALU、22.908 MHz，低于提前匹配版 24.413 MHz。明文网表已输出。全量、Boot、pipeline、CoreMark 及定向旁路监视通过，CoreMark 330650 拍。
+
+## 2026-12-18 恢复 V2.8 + cmd.ready 简化
+
+恢复全 Load 快速旁路和当拍 RS1 匹配，保留 cmd.ready 简化。27 MHz 约束下布线为 2048 LUT、1230 FF、339 ALU、24.950 MHz，未满足约束。明文网表位于 build/v28_ready_restored_soc/netlist/。全量 Boot、流水、CoreMark CRC 和定向旁路监视通过；CoreMark 为 322140 拍，Dhrystone 为 41122 拍。未上板。

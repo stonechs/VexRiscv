@@ -1,4 +1,10 @@
-# Murax Tang Nano 4K V2.5
+# Murax Tang Nano 4K
+
+CoreMark 和 Dhrystone 源码及编译预设已纳入仓库。运行 `./tools/build_benchmarks.ps1` 构建，详见 [基准测试构建说明](docs/benchmarks.md)。
+
+当前默认构建为 V2.9.3，采用 EX/MEM 两拍移位、原始 `cmd.ready` 逻辑，关闭 Load 快速旁路。运行 `./build.ps1` 构建，`./tools/release_v293/test.ps1 -Boot` 回归，`./tools/release_v293/test_coremark.ps1` 运行 CoreMark。V2.9.2 可用 `./build.ps1 -V292` 构建，V2.9.1 可用 `./build.ps1 -V291` 构建。配置与结果见 [V2.9.3 报告](docs/official_v293.md)。历史交付件保持不变。
+
+## V2.5
 
 V2.5 在 V2.4 三级流水基础上关闭静态分支预测和单项 RAS，保留目标预计算与数据旁路。运行 `./tools/release_v25/build.ps1` 构建，运行 `./tools/harvard/test_v25.ps1` 回归。交付件见 [dist/V2.5](dist/V2.5/README.md)，详情见 [V2.5 配置](docs/official_v25.md)。
 
