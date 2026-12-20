@@ -1,5 +1,9 @@
 # 项目状态
 
+## 2026-12-19 V4.4 单板验证
+
+SRAM 校验、USER1 定向读写恢复和 USER2 状态均通过。CoreMark 板测 CRC 通过，269334 周期。见 [单板记录](board_v44.md)。
+
 ## 2026-12-19 V4.4（area）
 
 合入 CPU ALU 与三类 RAM 位置约束，Fmax 27.194 MHz，WNS +0.265 ns。CoreMark CRC 通过，269334 周期。尚未上板。见 [V4.4 报告](official_v44.md)。

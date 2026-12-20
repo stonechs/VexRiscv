@@ -18,7 +18,7 @@ Gowin 1.9.11.03 Education，GW1NSR-4C，布局 2、布线 1，27 MHz 约束。
 
 V4.4 Hold 违规端点为 0。最差路径为数据 RAM DO[3] → CPU 操作数选择与加法 → 总线译码 → 指令 RAM ADB[3]，末段布线约 3.863 ns。工具报告 PR1014 时钟普通布线警告。
 
-CoreMark Verilator CRC 通过，269334 周期。RTL 与 V4.3.1 仅 Git 版本注释不同。已完成综合、布局布线和位流生成。尚未对 V4.4 上板验证，V4.3.1 的指令区回读问题仍需在本版单独验证。
+CoreMark Verilator CRC 通过，269334 周期。RTL 与 V4.3.1 仅 Git 版本注释不同。已完成综合、布局布线和位流生成。V4.4 单板验证见 [记录](board_v44.md)。
 
 ## 复现
 
