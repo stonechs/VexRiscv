@@ -6,10 +6,6 @@ IO_LOC "LED" 10;
 IO_PORT "LED" IO_TYPE=LVCMOS33 DRIVE=8 BANK_VCCIO=3.3;
 
 # CPU and RAM only; other logic remains free.
-INS_LOC "murax/system_instructionRam/bank0_half0" BSRAM_R10[2];
-INS_LOC "murax/system_instructionRam/bank0_half1" BSRAM_R10[3];
-INS_LOC "murax/system_instructionRam/bank1_half0" BSRAM_R10[0];
-INS_LOC "murax/system_instructionRam/bank1_half1" BSRAM_R10[1];
 INS_LOC "murax/system_spRam/gowinSp16" BSRAM_R10[4];
 INS_LOC "murax/system_spRam/gowinSp16_1" BSRAM_R10[5];
 INS_LOC "murax/system_cpu/RegFilePlugin_regFile_RegFilePlugin_regFile_0_0_s" BSRAM_R10[8];
