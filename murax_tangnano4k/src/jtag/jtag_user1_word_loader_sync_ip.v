@@ -7,7 +7,8 @@ module jtag_user1_word_loader_sync_ip
     parameter WORD_ADDR_WIDTH = 16,
     parameter USER2_SCAN_WIDTH = 80,
     parameter DEBUG_TRACE = 0,
-    parameter USER2_SYS_SYNC = 0)
+    parameter USER2_SYS_SYNC = 0,
+    parameter USER2_COMPACT = 0)
   (input wire i_sys_clk,
    input wire i_rst,
    input wire i_jtag_tck,
@@ -241,7 +242,9 @@ module jtag_user1_word_loader_sync_ip
       // Capture all fields on one system-clock edge. Prepare bit 0 before
       // the first TCK falling edge, then advance after each sampled rising edge.
       // TCK must be slow enough for the synchronizer and output to settle.
-      wire [79:0] capture_word = {i_debug_mailbox, i_debug_pc, o_status};
+      wire [79:0] capture_word = USER2_COMPACT ?
+         {48'd0, i_debug_mailbox[39:32], i_debug_pc[15:0], o_status} :
+         {i_debug_mailbox, i_debug_pc, o_status};
       always @(posedge i_sys_clk) begin
          if (i_rst)
             scan_shift_user2_sys <= {USER2_SCAN_WIDTH{1'b0}};
