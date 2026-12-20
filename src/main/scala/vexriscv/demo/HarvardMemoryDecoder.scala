@@ -21,7 +21,7 @@ class HarvardMemoryDecoder(master: PipelinedMemoryBus, specification: Seq[(Pipel
   val responseSource = Reg(UInt(log2Up(specification.size) bits)) init(0)
 
   if (loaderGuard.isDefined) {
-    require(fastHits.isDefined && slaveBuses.size == 2)
+    require(slaveBuses.size == 2)
     // The loader owns RAM during reset. Suppress all new CPU requests then.
     master.cmd.ready := !loaderGuard.get && (!hits(1) || slaveBuses(1).cmd.ready)
   } else if (sys.env.getOrElse("VEX_SIMPLIFY_CMD_READY", "1") == "1") {

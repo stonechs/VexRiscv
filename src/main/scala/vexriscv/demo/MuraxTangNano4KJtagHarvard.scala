@@ -10,6 +10,7 @@ object MuraxTangNano4KJtagHarvard {
     val study = sys.env.getOrElse("VEX_BRANCH_STUDY", "none")
     val config = MuraxConfig.default.copy(
       coreFrequency = 27 MHz,
+      gpioWidth = if (sys.env.getOrElse("VEX_RELEASE_V423", "0") == "1") 1 else 32,
       pipelineDBus = false,
       onChipRamHexFile = if (sys.env.getOrElse("VEX_DATA_SP4K", "0") == "1") sys.env("VEX_V23_BOOT_HEX") else "src/main/ressource/hex/muraxDemo.hex"
     )
@@ -23,7 +24,8 @@ object MuraxTangNano4KJtagHarvard {
     } else new IBusSimplePlugin(
       resetVector = 0x80000000l, cmdForkOnSecondStage = mode == "fork" || mode == "decoupled",
       cmdForkPersistence = mode == "buffer" || mode == "decoupled", prediction = if (study == "static" || study == "targetstatic") STATIC else NONE, catchAccessFault = false,
-      compressedGen = false, injectorStage = mode == "injector"
+      compressedGen = false, injectorStage = mode == "injector",
+      pendingMax = if (sys.env.getOrElse("VEX_RELEASE_V422", "0") == "1") 2 else 7
     )
     config.cpuPlugins(indexOf(_.isInstanceOf[BranchPlugin])) = if (study == "targetstatic") new TargetStaticBranchPlugin else if (Set("jal", "target", "jalr").contains(study)) new StudyBranchPlugin(study) else new BranchPlugin(
       earlyBranch = true, catchAddressMisaligned = false
@@ -48,6 +50,9 @@ object MuraxTangNano4KJtagHarvard {
     }
     if (mode == "three_alu_fast_sel_muldiv") {
       config.cpuPlugins += new MuraxMulPlugin
+      if (sys.env.getOrElse("VEX_GROUP_STUDY", "none") == "writeback") {
+        config.cpuPlugins += new GroupedMemoryWritebackPlugin
+      }
     }
     SpinalConfig(targetDirectory = args(0)).generateVerilog {
       val threeStage = mode.startsWith("three")

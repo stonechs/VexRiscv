@@ -1,5 +1,25 @@
 # 项目状态
 
+## 2026-12-19 V4.4 单板验证
+
+SRAM 校验、USER1 定向读写恢复和 USER2 状态均通过。CoreMark 板测 CRC 通过，269334 周期。见 [单板记录](board_v44.md)。
+
+## 2026-12-19 V4.4（area）
+
+合入 CPU ALU 与三类 RAM 位置约束，Fmax 27.194 MHz，WNS +0.265 ns。CoreMark CRC 通过，269334 周期。尚未上板。见 [V4.4 报告](official_v44.md)。
+
+## 2026-12-19 V4.3.1
+
+USER2 改为系统时钟扫描，整机节省 225 FF，布线 Fmax 25.337 MHz。JTAG 仿真和 CoreMark CRC 通过，27 MHz 未满足，尚未上板。见 [分析](user2_system_clock.md)。
+
+## 2026-12-19 V4.3
+
+area 分支合入 APB 原选择信号加掩码 OR。布线 Fmax 27.028 MHz，CoreMark CRC 通过，APB 等价仿真 20000 拍通过。未上板。见 [V4.3 报告](official_v43.md)。
+
+## 2026-12-19 V4.2.3
+
+合入 GPIO 1 位、原预分频与 Timer A。布线 24.709 MHz，CoreMark CRC 通过，269334 拍。未上板。见 [V4.2.3 报告](official_v423.md)。
+
 ## 2026-12-19 V3.1
 
 默认构建合入快速总线命中判断和加载保持控制。Gowin 布线 Fmax 27.262 MHz，27 MHz 约束下 Setup WNS +0.356 ns。CoreMark 单轮 CRC 通过，269334 拍。尚未上板。见 [V3.1 报告](official_v31.md)。
@@ -332,3 +352,49 @@ V2.8 完整构建启用 Gowin Verilog 仿真网表，并复制到构建目录 ne
 ## 2026-12-18 恢复 V2.8 + cmd.ready 简化
 
 恢复全 Load 快速旁路和当拍 RS1 匹配，保留 cmd.ready 简化。27 MHz 约束下布线为 2048 LUT、1230 FF、339 ALU、24.950 MHz，未满足约束。明文网表位于 build/v28_ready_restored_soc/netlist/。全量 Boot、流水、CoreMark CRC 和定向旁路监视通过；CoreMark 为 322140 拍，Dhrystone 为 41122 拍。未上板。
+
+## 2026-12-19 取指范围检查移除实验
+
+基于 V3.1 的独立实验保留对齐和 Loader 检查，移除 CPU 取指范围检查。综合布线通过，Fmax 24.840 MHz，27 MHz 时序未满足。CoreMark CRC 及 10004 组定向测试通过。建议保留 V3.1，详见 [实验记录](../EXPERIMENT.md)。尚未上板。
+
+## 2026-12-19 串行总线地址命中实验
+
+在无取指范围检查版关闭并行命中后，Fmax 为 24.247 MHz，回归通过。建议保留 V3.1 的并行命中。见 [实验记录](../EXPERIMENT.md)。
+
+## 2026-12-19 指令 RAM 读写地址拆分
+
+完全独立读写端口因器件不支持 DPB 而失败。改用 SDPB 分离写地址后布线为 23.397 MHz，回归通过。建议保留基线。见 [实验记录](../EXPERIMENT.md)。
+
+## 2026-12-19 SDPB 与扁平 PC
+
+组合实验达到 24.155 MHz，较 SDPB 基线提升 0.758 MHz。CoreMark 和定向回归通过，27 MHz 约束尚未满足。见 [实验记录](../EXPERIMENT.md)。
+
+## 2026-12-19 V4 资源优化实验
+
+基于 `4706f43` 分别测试五项措施。全部 CoreMark CRC 通过，均为 269334 拍。PC 加法复用节省最多资源，Loader 局部化的频率损失较小。详情见 [V4 实验报告](v4_resource_studies.md)。未合入 master，未上板。
+
+## 2026-12-19 V4 组合实验
+
+后四项与五项全开均通过 CoreMark 和定向回归。后四项资源与频率取舍更好，详见 [组合报告](v4_combination_studies.md)。尚未合入 master，未上板。
+
+## 2026-12-19 V4 PC 加法复用与共享进位
+
+组合通过布线、CoreMark 和定向测试，Fmax 23.670 MHz。详见 [组合报告](v4_pcadd_carry.md)。
+
+## 2026-12-19 V4.2
+
+默认启用 PC 加法复用与共享进位。实验布线 Fmax 23.670 MHz，1971 LUT、1181 FF、341 ALU。正式构建回归结果见 [V4.2 报告](official_v42.md)。
+
+## 2026-12-19 V4.2.1
+
+默认启用共享 MEM 旁路选择。实验参考 Fmax 24.776 MHz，CPU 1320 LUT、整机 1966 LUT。见 [版本报告](official_v421.md) 和 [下一轮优化](v421_next_optimizations.md)。
+
+## 2026-12-19 V4.2.2
+
+取指最大未完成请求数设为 2，合并 MEM 写回选择，保留响应 FIFO。正式布线 Fmax 24.500 MHz，整机 1925 LUT，CoreMark CRC 通过。见 [V4.2.2 报告](official_v422.md)。
+
+## 2026-12-19 V4.4.1
+
+正式 area 版本收紧 CPU 分组至 R[2:19]C[5:31]，增加两条 36 ns 最大时延约束。正式布线 Fmax 27.116 MHz，ADB 约束 slack −0.201 ns。见 [V4.4.1 报告](official_v441.md)。
+
+2026-12-19 V4.4.1 补入紧凑 JTAG，正式布线 Fmax 27.418 MHz，CoreMark CRC 和 USER1/USER2 定向仿真通过。ADB 36 ns 约束 slack −0.471 ns。见 [报告](official_v441.md)。

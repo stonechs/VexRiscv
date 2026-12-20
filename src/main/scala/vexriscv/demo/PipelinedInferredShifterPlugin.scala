@@ -35,8 +35,12 @@ class PipelinedInferredShifterPlugin(coarseFirst: Boolean) extends LightShifterP
       val secondAmount = if (coarseFirst) remaining.resize(5) else (remaining(1 downto 0) ## U(0, 3 bits)).asUInt
       val extended = (input(SHIFT_SIGN) ## input(PARTIAL)).asSInt
       val shifted = (extended >> secondAmount).resize(32).asBits
-      when(arbitration.isValid && input(SHIFT_CTRL) =/= ShiftCtrlEnum.DISABLE) {
-        output(REGFILE_WRITE_DATA) := Mux(input(SHIFT_LEFT), Reverse(shifted), shifted)
+      val result = Mux(input(SHIFT_LEFT), Reverse(shifted), shifted)
+      if (sys.env.getOrElse("VEX_GROUP_STUDY", "none") == "writeback") {
+        insert(GroupedWritebackParts.SHIFT_DATA) := result
+        insert(GroupedWritebackParts.SHIFT_VALID) := arbitration.isValid && input(SHIFT_CTRL) =/= ShiftCtrlEnum.DISABLE
+      } else when(arbitration.isValid && input(SHIFT_CTRL) =/= ShiftCtrlEnum.DISABLE) {
+        output(REGFILE_WRITE_DATA) := result
       }
     }
   }

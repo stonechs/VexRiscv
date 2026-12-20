@@ -58,6 +58,8 @@ class HarvardSelectiveBypass extends HazardSimplePlugin(
         earlyMemMatch := RegNext(nextMemMatch) init(False)
         earlyWbMatch := RegNext(nextWbMatch) init(False)
       }
+      val sharedMemStudy = sys.env.getOrElse("VEX_CPU_STUDY", "none") == "bypass"
+      val maskStudy = sys.env.getOrElse("VEX_RESOURCE_STUDY", "none").split(",").contains("bypass")
       val selectStudy = sys.env.getOrElse("VEX_LOAD_SELECT_STUDY", "legacy")
       require(Set("legacy", "finalmux", "onehot", "fullfinal").contains(selectStudy))
       if (selectStudy != "legacy") {
@@ -105,7 +107,7 @@ class HarvardSelectiveBypass extends HazardSimplePlugin(
         val addr1Match = if (pessimisticAddressMatch) True else stage.input(INSTRUCTION)(rdRange) === readStage.input(INSTRUCTION)(rs2Range)
         when(stage.arbitration.isValid && stage.input(REGFILE_WRITE_VALID)) {
           if (bypassable) {
-            if (selectStudy != "onehot" || !memoryAlu) when(normalBypassable) {
+            if (!maskStudy && !(sharedMemStudy && memoryAlu) && (selectStudy != "onehot" || !memoryAlu)) when(normalBypassable) {
               when(addr0Match) {
                 readStage.input(RS1) := bypassData
               }
@@ -114,7 +116,7 @@ class HarvardSelectiveBypass extends HazardSimplePlugin(
               }
             }
             // Load data is formatted at the MEM output, after the bus response.
-            if ((selectStudy == "legacy" || !memoryAlu) && !(loadPath == "formatted" && memoryAlu)) when(fastLoad) {
+            if (!maskStudy && (selectStudy == "legacy" || !memoryAlu) && !(loadPath == "formatted" && memoryAlu)) when(fastLoad) {
               when(addr0Match) { readStage.input(RS1) := stage.output(REGFILE_WRITE_DATA) }
               when(addr1Match) { readStage.input(RS2) := stage.output(REGFILE_WRITE_DATA) }
             }
@@ -147,7 +149,7 @@ class HarvardSelectiveBypass extends HazardSimplePlugin(
         else writeBackBuffer.address === readStage.input(INSTRUCTION)(rs1Range)
       val addr1Match = if (pessimisticAddressMatch) True else writeBackBuffer.address === readStage.input(INSTRUCTION)(rs2Range)
       when(writeBackBuffer.valid) {
-        if (bypassWriteBackBuffer && selectStudy != "onehot") {
+        if (bypassWriteBackBuffer && selectStudy != "onehot" && !maskStudy) {
           when(addr0Match) {
             readStage.input(RS1) := writeBackBuffer.data
           }
@@ -170,7 +172,7 @@ class HarvardSelectiveBypass extends HazardSimplePlugin(
 
       // A newer MEM load overrides the normal register and writeback-buffer
       // selections. Tap the formatted value before the writeback result mux.
-      if (loadPath == "formatted" && loadForward) {
+      if (!maskStudy && !sharedMemStudy && loadPath == "formatted" && loadForward) {
         require(selectStudy == "legacy" && bypassMemory && withMemoryStage && readStage == execute)
         val insn = memory.input(INSTRUCTION)
         val study = sys.env.getOrElse("VEX_LOAD_BYPASS_STUDY", "none")
@@ -190,6 +192,49 @@ class HarvardSelectiveBypass extends HazardSimplePlugin(
         }
       }
 
+
+      if (sharedMemStudy) {
+        require(withMemoryStage && !withWriteBackStage && readStage == execute && loadPath == "formatted" && loadForward && !shiftForward)
+        val insn = memory.input(INSTRUCTION)
+        val op = insn(6 downto 0)
+        val regAlu = op === B(0x33, 7 bits) && insn(31 downto 25) =/= B(1, 7 bits)
+        val simple = ((op === B(0x13, 7 bits) || regAlu) &&
+          insn(14 downto 12) =/= B(1, 3 bits) && insn(14 downto 12) =/= B(5, 3 bits)) ||
+          op === B(0x37, 7 bits) || op === B(0x17, 7 bits)
+        val load = op === B(0x03, 7 bits) && loadCanForward
+        val ready = memory.arbitration.isValid && memory.input(REGFILE_WRITE_VALID) &&
+          ((simple && memory.input(BYPASSABLE_MEMORY_STAGE)) || load)
+        val data = Mux(load, memory.output(HarvardRawRegFile.LOAD_FORMATTED), memory.input(REGFILE_WRITE_DATA))
+        when(ready && insn(rdRange) === readStage.input(INSTRUCTION)(rs1Range)) { readStage.input(RS1) := data }
+        when(ready && insn(rdRange) === readStage.input(INSTRUCTION)(rs2Range)) { readStage.input(RS2) := data }
+      }
+
+      if (maskStudy) {
+        require(withMemoryStage && !withWriteBackStage && readStage == execute && loadPath == "formatted" && loadForward)
+        val m = memory.input(INSTRUCTION)
+        val op = m(6 downto 0)
+        val regAlu = op === B(0x33, 7 bits) && m(31 downto 25) =/= B(1, 7 bits)
+        val simple = ((op === B(0x13, 7 bits) || regAlu) &&
+          m(14 downto 12) =/= B(1, 3 bits) && m(14 downto 12) =/= B(5, 3 bits)) ||
+          op === B(0x37, 7 bits) || op === B(0x17, 7 bits)
+        val memValid = memory.arbitration.isValid && memory.input(REGFILE_WRITE_VALID)
+        val normal = simple && memory.input(BYPASSABLE_MEMORY_STAGE)
+        val load = op === B(0x03, 7 bits) && loadCanForward
+        def mask(sel: Bool, data: Bits): Bits = Mux(sel, data, B(0, 32 bits))
+        def select(range: Range, raw: Bits, wbMatch: Bool): Bits = {
+          val matchMem = memValid && m(rdRange) === readStage.input(INSTRUCTION)(range)
+          val ld = matchMem && load
+          val alu = matchMem && normal && !ld
+          val wb = writeBackBuffer.valid && wbMatch && !(ld || alu)
+          mask(!(ld || alu || wb), raw) | mask(wb, writeBackBuffer.data) |
+            mask(alu, memory.input(REGFILE_WRITE_DATA)) |
+            mask(ld, memory.output(HarvardRawRegFile.LOAD_FORMATTED))
+        }
+        readStage.input(RS1).allowOverride
+        readStage.input(RS2).allowOverride
+        readStage.input(RS1) := select(rs1Range, readStage.input(HarvardRawRegFile.RS1_RAW), addr0Match)
+        readStage.input(RS2) := select(rs2Range, readStage.input(HarvardRawRegFile.RS2_RAW), addr1Match)
+      }
 
       if (selectStudy != "legacy") {
         val m = memory.input(INSTRUCTION)
