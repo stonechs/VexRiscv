@@ -1,11 +1,10 @@
-# Murax Tang Nano 4K V1.0
+# Murax Tang Nano 4K V1.0.1
 
-V1.0 的默认 JTAG 构建采用 VexRiscv 两级流水、数据旁路、直接 D-Bus（pipelineDBus=false）和 RV32I 软件乘除法。取指优先实验已撤除。
+默认 JTAG 构建使用 VexRiscv 两级流水、数据旁路、同步寄存器堆、关闭取指注入级、直接 D-Bus 和 RV32I 软件乘除法。
 
-在本目录运行 `./tools/jtag_port/build.ps1` 生成 RTL、Gowin 工程并综合布线。仅生成 RTL 使用 `-GenerateOnly`。输出位于 `build/jtag_two_stage_bypass_direct/`。
+在本目录运行 `./tools/jtag_port/build.ps1` 生成 RTL、Gowin 工程并综合布线。仅生成 RTL 使用 `-GenerateOnly`。输出位于 `build/jtag_two_stage_no_injector_sync/`。V1.0 配置可通过 `-TwoStageBypassDirect` 构建。
 
-V1.0 的 RTL 仿真已通过连续加载、依赖 ADD、JTAG 同步下载、软件乘法和 RV32I Dhrystone 自检。100 次 Dhrystone 耗时 96,219 拍。本版本尚未进行 Gowin 布线和单板验证。历史实验数据见 docs/。
-
+V1.0.1 已通过 RTL 访存、JTAG 和 Dhrystone 自检，FPGA SRAM 校验及板上 Dhrystone 50,000 次自检通过。板上按标称 27 MHz 折算约 17.50 DMIPS。布线 Fmax 为 26.367 MHz，27 MHz 约束未满足，仍需优化时序。未写 Flash。详见 [版本报告](docs/v1.0.1.md)。
 ## 历史默认板级演示工程
 
 同步 JTAG 下载和 PC、软件邮箱调试版本见 [JTAG 移植说明](docs/jtag_port.md)。2026-12-16 单板完成 8 KiB RAM 回读和 USER2 调试验证，FPGA 配置 SRAM 回读校验失败的记录见说明。
