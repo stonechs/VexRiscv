@@ -30,6 +30,7 @@ $work = Join-Path $root $(if ($env:VEX_RELEASE_V442 -eq '1') { 'build/v442_sbt' 
 $stage = Join-Path $work 'build/fast_address_sbt'
 $local = Join-Path $work 'local'
 $out = Join-Path $root $(if ($env:VEX_RELEASE_V442 -eq '1') { 'build/v442_soc' } elseif ($env:VEX_RELEASE_V441 -eq '1') { 'build/v441_soc' } elseif ($env:VEX_RELEASE_V44 -eq '1') { 'build/v44_soc' } elseif ($env:VEX_RELEASE_V431 -eq '1') { 'build/v43_user2_sys_soc' } elseif ($env:VEX_RELEASE_V43 -eq '1') { 'build/v43_soc' } elseif ($env:VEX_RELEASE_V423 -eq '1') { 'build/v423_soc' } elseif ($env:VEX_RELEASE_V422 -eq '1') { 'build/v422_soc' } elseif ($env:VEX_RELEASE_V421 -eq '1') { 'build/v421_soc' } elseif ($env:VEX_RELEASE_V42 -eq '1') { 'build/v42_soc' } elseif ($BusLoaderGuard) { 'build/v31_soc' } elseif ($TimingDecision) { 'build/v302_soc' } else { 'build/exp_static_load_soc' })
+if ($env:VEX_RELEASE_V443 -eq '1') { $out = Join-Path $root 'build/v443_soc' }
 $generated = Join-Path $out 'generated'
 if (!(Test-Path (Join-Path $stage 'build.sbt'))) {
     New-Item -ItemType Directory -Force (Join-Path $stage 'project'), (Join-Path $stage 'src') | Out-Null
@@ -99,6 +100,10 @@ $rtl = Join-Path $generated 'MuraxJtag.v'
 if ($env:VEX_RELEASE_V43 -eq '1' -and $env:VEX_RELEASE_V442 -ne '1') {
     & python -B (Join-Path $root 'tools/release_v43/patch_apb_prdata.py') $rtl
     if ($LASTEXITCODE) { throw 'V4.3 APB PRDATA patch failed' }
+}
+if ($env:VEX_RELEASE_V443 -eq '1') {
+    & python -B (Join-Path $root 'tools/release_v443/patch_apb_shared.py') $rtl
+    if ($LASTEXITCODE) { throw 'V4.4.3 APB shared data patch failed' }
 }
 $contents = [IO.File]::ReadAllText($rtl)
 if (!$contents.Contains('`define SYNTHESIS')) {
