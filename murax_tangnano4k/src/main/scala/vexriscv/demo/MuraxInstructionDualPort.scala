@@ -18,7 +18,12 @@ class MuraxInstructionDualPort(size: BigInt, hexFile: String, bigEndian: Boolean
     val loaderRead = out Bits(32 bits)
   }
   val ram = Mem(Bits(32 bits), size / 4)
-  val readAddress = Mux(io.loaderSelect, io.loaderAddress, io.cpuAddress)
+  val readAddress = if (sys.env.getOrElse("VEX_RESOURCE_STUDY", "none").split(",").contains("loader")) {
+    val loaderWord = Mux(io.loaderSelect, io.loaderAddress(12 downto 2).asBits, B(0, 11 bits))
+    val cpuWord = Mux(!io.loaderSelect, io.cpuAddress(12 downto 2).asBits, B(0, 11 bits))
+    val word = (loaderWord | cpuWord).asUInt
+    (word ## U(0, 2 bits)).asUInt.resize(32)
+  } else Mux(io.loaderSelect, io.loaderAddress, io.cpuAddress)
   val readData = ram.readSync((readAddress >> 2).resized, io.cpuEnable || io.loaderEnable)
   ram.write((io.loaderAddress >> 2).resized, io.loaderData,
     enable = io.loaderEnable && io.loaderWrite, mask = io.loaderMask)

@@ -348,3 +348,19 @@ V2.8 完整构建启用 Gowin Verilog 仿真网表，并复制到构建目录 ne
 ## 2026-12-19 SDPB 与扁平 PC
 
 组合实验达到 24.155 MHz，较 SDPB 基线提升 0.758 MHz。CoreMark 和定向回归通过，27 MHz 约束尚未满足。见 [实验记录](../EXPERIMENT.md)。
+
+## 2026-12-19 V4 资源优化实验
+
+基于 `4706f43` 分别测试五项措施。全部 CoreMark CRC 通过，均为 269334 拍。PC 加法复用节省最多资源，Loader 局部化的频率损失较小。详情见 [V4 实验报告](v4_resource_studies.md)。未合入 master，未上板。
+
+## 2026-12-19 V4 组合实验
+
+后四项与五项全开均通过 CoreMark 和定向回归。后四项资源与频率取舍更好，详见 [组合报告](v4_combination_studies.md)。尚未合入 master，未上板。
+
+## 2026-12-19 V4 PC 加法复用与共享进位
+
+组合通过布线、CoreMark 和定向测试，Fmax 23.670 MHz。详见 [组合报告](v4_pcadd_carry.md)。
+
+## 2026-12-19 V4.2
+
+默认启用 PC 加法复用与共享进位。实验布线 Fmax 23.670 MHz，1971 LUT、1181 FF、341 ALU。正式构建回归结果见 [V4.2 报告](official_v42.md)。
