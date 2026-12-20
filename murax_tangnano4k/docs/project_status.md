@@ -1,5 +1,9 @@
 # 项目状态
 
+## 2026-12-18 V3.0.1
+
+默认启用静态分支预测和 Load MEM→EX 旁路。CoreMark CRC 通过，3.7129/MHz；布线 Fmax 23.308 MHz，未满足 27 MHz。详见 [V3.0.1 报告](../EXPERIMENT.md)。
+
 2026-12-18 CoreMark 上游源码纳入 `third_party/coremark`，Dhrystone 使用仓库内 `tests/dhrystone` 源码。统一构建入口与参数说明见 [基准测试构建](benchmarks.md)。
 
 2026-12-18 V2.9.3 进一步精简 CoreMark 非计时 main，Clang `-O3 -flto` 允许循环展开，CRC 通过，322380 拍，3.1019 CoreMark/MHz。详见 [V2.9.3 报告](official_v293.md)。
