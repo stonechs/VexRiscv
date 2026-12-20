@@ -7,7 +7,7 @@ wire [31:0] cd,lr;
 always #5 clk=~clk;
 MuraxInstructionDualPort dut(.io_cpuAddress(ca),.io_cpuEnable(ce),.io_cpuData(cd),
  .io_loaderAddress(la),.io_loaderSelect(ls),.io_loaderEnable(le),.io_loaderWrite(lw),
- .io_loaderData(ld),.io_loaderMask(mask),.io_loaderRead(lr),.io_mainClk(clk),.resetCtrl_systemReset(1'b0));
+ .io_loaderData(ld),.io_loaderRead(lr),.io_mainClk(clk),.resetCtrl_systemReset(1'b0));
 reg [7:0] l0[0:2047],l1[0:2047],l2[0:2047],l3[0:2047];
 reg [31:0] model[0:2047],prev;
 integer i,j,idx,seed=123456,checks=0;
@@ -29,7 +29,7 @@ initial begin
  for(i=0;i<2048;i=i+1) read_word(i,i%2);
  for(i=0;i<10000;i=i+1) begin
   @(negedge clk);
-  idx=($random(seed)&2047); ls=1;le=1;lw=1;la=idx*4;ld=$random(seed);mask=$random(seed);
+  idx=($random(seed)&2047); ls=1;le=1;lw=1;la=idx*4;ld=$random(seed);mask=4'hf;
   @(posedge clk);#1;
   for(j=0;j<4;j=j+1) if(mask[j]) model[idx][j*8+:8]=ld[j*8+:8];
   read_word(idx,1);
@@ -42,6 +42,6 @@ initial begin
  @(posedge clk);#1;if(cd!==prev) $fatal(1,"loader hold");
  read_word(1024,1);read_word(2047,0);read_word(0,1);
  for(i=0;i<2048;i=i+1) read_word(i,0);
- $display("PASS inferred RAM init=2048 masked_writes=10000 reads=%0d boundaries/hold PASS",checks);$finish;
+ $display("PASS inferred RAM init=2048 word_writes=10000 reads=%0d boundaries/hold PASS",checks);$finish;
 end
 endmodule

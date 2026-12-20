@@ -1,6 +1,6 @@
 # Murax Tang Nano 4K V4.4.5
 
-基于 V4.4.4，将 8 KiB 指令 RAM 改为单数组共享读写端口，由高云综合器推断。本次映射为 4 块 SP8。CPU 和数据 RAM 配置保持不变。
+基于 V4.4.4，将 8 KiB 指令 RAM 改为单数组共享读写端口，由高云综合器推断。I RAM 仅支持整字写入，适配当前 USER1 全字下载。本次映射为 4 块 SP8。CPU 和数据 RAM 配置保持不变。
 
 板载 27 MHz 输入经 PLL 得到标称 20.25 MHz，系统时钟约束 49.382 ns。引脚频率未独立测量。Flash 不随 SRAM 下载写入。
 
@@ -17,4 +17,3 @@
 ```
 
 下载需要 Gowin Programmer、Python 3 和 USB Debugger 驱动。USER1 的 `0x3000` 为只读邮箱，USER2 返回状态、PC 低 16 位和邮箱序号。
-

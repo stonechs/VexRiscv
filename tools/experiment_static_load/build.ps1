@@ -68,6 +68,7 @@ if ($env:VEX_RELEASE_V442 -eq '1') {
     }
 }
 if ($env:VEX_RELEASE_V445 -eq '1') {
+    Copy-Item (Join-Path $root 'tools/release_v445/MuraxHarvardJtag.scala') (Join-Path $local 'vexriscv/demo/MuraxHarvardJtag.scala') -Force
     Copy-Item (Join-Path $root 'tools/release_v445/MuraxInstructionDualPort.scala') (Join-Path $local 'vexriscv/demo/MuraxInstructionDualPort.scala') -Force
 }
 $env:JAVA_HOME = $javaHome

@@ -14,12 +14,11 @@ class MuraxInstructionDualPort(size: BigInt, hexFile: String, bigEndian: Boolean
     val loaderEnable = in Bool()
     val loaderWrite = in Bool()
     val loaderData = in Bits(32 bits)
-    val loaderMask = in Bits(4 bits)
     val loaderRead = out Bits(32 bits)
   }
 
   require(size == 8192 && hexFile != null, "Instruction RAM requires an initialized 8 KiB image")
-  // Shared address port lets Gowin infer a single-port RAM with byte write enables.
+  // Instruction fetch and USER1 transfers use complete 32-bit words.
   val ram = Mem(Bits(32 bits), 2048)
   HexTools.initRam(ram, hexFile, 0x00000000l)
   if (bigEndian) {
@@ -34,8 +33,7 @@ class MuraxInstructionDualPort(size: BigInt, hexFile: String, bigEndian: Boolean
     address = address,
     data = io.loaderData,
     enable = enable,
-    write = io.loaderSelect && io.loaderEnable && io.loaderWrite,
-    mask = io.loaderMask
+    write = io.loaderSelect && io.loaderEnable && io.loaderWrite
   )
   io.cpuData := readData
   io.loaderRead := readData
