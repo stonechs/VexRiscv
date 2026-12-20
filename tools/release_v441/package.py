@@ -27,9 +27,9 @@ def main():
     for path in (build / "generated").glob("MuraxJtag.v_*.bin"):
         files[path] = path.name
     for name in ("jtag_user1_word_loader_ram.v", "jtag_user1_word_loader_sync_ip.v",
-                 "murax_tangnano4k_jtag_user2_sys.v", "GoWinJtagLoader-LICENSE.txt", "VexRiscv-LICENSE.txt"):
+                 "murax_tangnano4k_jtag_compact.v", "GoWinJtagLoader-LICENSE.txt", "VexRiscv-LICENSE.txt"):
         files[root / "src/jtag" / name] = "rtl/" + name
-    for name in ("ftdi_transport.py", "murax_jtag_load.py", "murax_jtag_debug.py",
+    for name in ("ftdi_transport.py", "murax_jtag_load.py", "murax_compact_debug.py",
                  "tangnano4k_d2xx_user1_scan.py"):
         files[root / "tools/jtag_port/host" / name] = "tools/jtag_port/host/" + name
     for name in ("coremark.bin", "coremark.elf", "dhrystone_100.bin", "dhrystone_100.elf",
@@ -53,6 +53,9 @@ def main():
     for name in ("program_fpga_sram.ps1", "download_dhrystone.ps1", "read_debug.ps1"):
         text = (templates / name).read_text(encoding="utf-8-sig").replace("MuraxV2.9.3.fs", "MuraxV4.4.1.fs")
         (output / name).write_text(text, encoding="utf-8")
+    debug_script = output / "read_debug.ps1"
+    debug_script.write_text(debug_script.read_text(encoding="utf-8").replace(
+        "murax_jtag_debug.py", "murax_compact_debug.py"), encoding="utf-8")
     text = (output / "download_dhrystone.ps1").read_text(encoding="utf-8")
     (output / "download_coremark.ps1").write_text(text.replace("dhrystone_50000.bin", "coremark.bin")
         .replace("dhrystone_load.log", "coremark_load.log"), encoding="utf-8")
@@ -65,7 +68,7 @@ def main():
 <File path="gw_jtag.v" type="file.verilog" enable="1"/>
 <File path="rtl/jtag_user1_word_loader_ram.v" type="file.verilog" enable="1"/>
 <File path="rtl/jtag_user1_word_loader_sync_ip.v" type="file.verilog" enable="1"/>
-<File path="rtl/murax_tangnano4k_jtag_user2_sys.v" type="file.verilog" enable="1"/>
+<File path="rtl/murax_tangnano4k_jtag_compact.v" type="file.verilog" enable="1"/>
 <File path="rtl/murax_tangnano4k_jtag.cst" type="file.cst" enable="1"/>
 <File path="rtl/murax_tangnano4k_jtag.sdc" type="file.sdc" enable="1"/>
 </FileList></Project>

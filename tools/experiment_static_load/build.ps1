@@ -56,6 +56,9 @@ Copy-Item (Join-Path $root 'src/main/scala/*') $local -Recurse -Force
 foreach ($file in @('PredecodedSrcPlugin.scala', 'MuraxDataSp4k.scala')) {
     Copy-Item (Join-Path $root "tools/release_v28/scala/$file") (Join-Path $local 'vexriscv/demo') -Force
 }
+if ($env:VEX_RELEASE_V441 -eq '1') {
+    Copy-Item (Join-Path $root 'tools/release_v441/scala/MuraxHarvardJtag.scala') (Join-Path $local 'vexriscv/demo/MuraxHarvardJtag.scala') -Force
+}
 $env:JAVA_HOME = $javaHome
 $env:VEX_DATA_SP4K = '1'
 $env:VEX_SRC2_RS2_MUX = '1'
@@ -124,6 +127,7 @@ if ($env:VEX_RELEASE_V44 -eq '1') {
     if ($env:VEX_RELEASE_V441 -eq '1') {
         Copy-Item (Join-Path $root 'src/jtag/murax_tangnano4k_jtag_v441.cst') (Join-Path $out 'murax_v44.cst') -Force
         $project = $project.Replace('murax_tangnano4k_jtag.sdc', 'murax_tangnano4k_jtag_v441.sdc')
+        $project = $project.Replace('murax_tangnano4k_jtag_user2_sys.v', 'murax_tangnano4k_jtag_compact.v')
     }
 }
 [IO.File]::WriteAllText((Join-Path $out 'murax_jtag.gprj'), $project)
