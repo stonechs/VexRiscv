@@ -1,5 +1,24 @@
-param([int]$Iterations = 50000, [switch]$Rv32im)
+param([switch]$V26, [switch]$V23, [switch]$V24, [int]$Iterations = 50000, [switch]$Rv32im, [switch]$Relax, [switch]$O3, [switch]$NoInline, [Alias('V22')][switch]$Optimized, [switch]$AllowInline, [switch]$ByteStrings)
 $ErrorActionPreference = 'Stop'
+if ($V26) {
+    if ($V23 -or $V24 -or $Rv32im -or $Relax -or $O3 -or $NoInline -or $Optimized -or $AllowInline -or $ByteStrings) { throw 'V26 uses a fixed compiler preset' }
+    $V24 = $true
+}
+if ($V24) {
+    if ($V23 -or $Optimized -or $Rv32im -or $Relax -or $O3 -or $NoInline -or $AllowInline -or $ByteStrings) { throw 'V24 uses a fixed compiler preset' }
+    $Optimized = $true
+}
+if ($V23) {
+    if ($Optimized -or $Rv32im -or $Relax -or $O3 -or $NoInline -or $AllowInline -or $ByteStrings) { throw 'V23 uses the fixed V2.2 compiler preset' }
+    $Optimized = $true
+}
+if ($AllowInline -and !$Optimized) { throw 'AllowInline requires Optimized' }
+if ($ByteStrings -and !$Optimized) { throw 'ByteStrings requires Optimized' }
+if ($Optimized) {
+    if ($Rv32im -or $Relax -or $O3 -or $NoInline) { throw 'Optimized cannot be combined with compiler options' }
+    $Relax = $O3 = $true
+    $NoInline = !$AllowInline
+}
 if ($Iterations -lt 1 -or $Iterations -gt 50000) { throw 'Iterations must be 1..50000' }
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $bin = 'C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin'
@@ -9,18 +28,39 @@ $size = Join-Path $bin 'riscv-none-elf-size.exe'
 foreach ($tool in @($gcc, $objcopy, $size)) {
     if (!(Test-Path -LiteralPath $tool)) { throw "Missing $tool" }
 }
-$variant = if ($Rv32im) { "rv32im/run-$Iterations" } else { "run-$Iterations" }
-$march = if ($Rv32im) { 'rv32im' } else { 'rv32i' }
+$variant = if ($V26) { "zmmul/run-$Iterations" } elseif ($Rv32im) { "rv32im/run-$Iterations" } else { "run-$Iterations" }
+if ($Optimized -and !$ByteStrings) { $variant = "word/$variant" }
+if ($ByteStrings) { $variant = "byte/$variant" }
+if ($NoInline) { $variant = "noinline/$variant" }
+if ($O3) { $variant = "o3/$variant" }
+if ($Relax) { $variant = "relax/$variant" }
+$march = if ($V26) { 'rv32i_zmmul' } elseif ($Rv32im) { 'rv32im' } else { 'rv32i' }
+if ($V23) { $variant = "split4k/$variant" }
+if ($V24) { $variant = "split4k/selectbuiltin/$variant" }
 $out = Join-Path $root "build/dhrystone/$variant"
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 $elf = Join-Path $out 'dhrystone.elf'
 $binary = Join-Path $out 'dhrystone.bin'
-$flags = @('-std=gnu89', '-O2', '-fno-inline', '-fno-builtin',
+$relaxCompile = if ($Relax) { '-mrelax' } else { '-mno-relax' }
+$relaxLink = if ($Relax) { '--relax,--no-relax-gp' } else { '--no-relax' }
+$optimization = if ($O3) { @('-O3') } else { @('-O2', '-fno-inline') }
+if ($O3 -and $NoInline) { $optimization = @($optimization) + @('-fno-inline') }
+$flags = @('-std=gnu89') + $optimization + @('-fno-builtin',
     '-fno-tree-loop-distribute-patterns', '-ffreestanding', "-march=$march",
-    '-mabi=ilp32', '-msmall-data-limit=0', '-mno-relax',
+    '-mabi=ilp32', '-msmall-data-limit=0', $relaxCompile,
     '-nostdlib', '-nostartfiles', '-DTIME', "-DDHRY_ITERS=$Iterations",
-    "-Wl,--no-relax,-Map,$out/dhrystone.map", '-T', (Join-Path $PSScriptRoot 'ram.ld'))
-& $gcc @flags (Join-Path $PSScriptRoot 'start.S') (Join-Path $PSScriptRoot 'dhry_1.c') (Join-Path $PSScriptRoot 'dhry_2.c') (Join-Path $PSScriptRoot 'runtime_fixed.c') '-lgcc' '-o' $elf
+    "-Wl,$relaxLink,-Map,$out/dhrystone.map", '-T', (Join-Path $PSScriptRoot $(if ($V23 -or $V24) { 'split4k.ld' } else { 'ram.ld' })))
+if ($Optimized -and !$ByteStrings) { $flags += '-DDHRY_WORD_STRINGS' }
+if ($V24) {
+    foreach ($unit in @('dhry_1', 'dhry_2', 'runtime_fixed')) {
+        $extra = if ($unit -ne 'runtime_fixed') { @('-Dstrcpy=__builtin_strcpy', '-Dstrcmp=__builtin_strcmp') } else { @() }
+        & $gcc @flags @extra '-c' (Join-Path $PSScriptRoot "$unit.c") '-o' (Join-Path $out "$unit.o")
+        if ($LASTEXITCODE -ne 0) { throw "Compilation failed: $unit" }
+    }
+    & $gcc @flags (Join-Path $PSScriptRoot 'start.S') (Join-Path $out 'dhry_1.o') (Join-Path $out 'dhry_2.o') (Join-Path $out 'runtime_fixed.o') '-lgcc' '-o' $elf
+} else {
+    & $gcc @flags (Join-Path $PSScriptRoot 'start.S') (Join-Path $PSScriptRoot 'dhry_1.c') (Join-Path $PSScriptRoot 'dhry_2.c') (Join-Path $PSScriptRoot 'runtime_fixed.c') '-lgcc' '-o' $elf
+}
 if ($LASTEXITCODE -ne 0) { throw 'Compilation failed' }
 & $objcopy '-O' 'binary' $elf $binary
 if ($LASTEXITCODE -ne 0) { throw 'objcopy failed' }

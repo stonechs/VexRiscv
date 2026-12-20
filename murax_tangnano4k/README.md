@@ -1,6 +1,30 @@
-# Murax Tang Nano 4K V1.0.1
+# Murax Tang Nano 4K V2.5
 
-默认 JTAG 构建使用 VexRiscv 两级流水、数据旁路、同步寄存器堆、关闭取指注入级、直接 D-Bus 和 RV32I 软件乘除法。
+V2.5 在 V2.4 三级流水基础上关闭静态分支预测和单项 RAS，保留目标预计算与数据旁路。运行 `./tools/release_v25/build.ps1` 构建，运行 `./tools/harvard/test_v25.ps1` 回归。交付件见 [dist/V2.5](dist/V2.5/README.md)，详情见 [V2.5 配置](docs/official_v25.md)。
+
+## V2.3
+
+V2.3 使用简单 ALU 和写回缓冲旁路，8 KiB 指令 RAM 与 4 KiB 单端口数据 RAM。运行 `./tools/jtag_port/build.ps1 -V23` 构建。交付件见 [dist/V2.3](dist/V2.3/README.md)，详情见 [V2.3 配置](docs/official_v23.md)。
+
+V2.2 JTAG 构建采用[正式三级流水配置](docs/official_harvard.md)，包含独立 I/D RAM、完整数据旁路和单项 RAS。运行 `./tools/jtag_port/build.ps1 -V22` 构建。历史 V2.1 交付件保持原样。
+
+V2.2 交付件见 [dist/V2.2](dist/V2.2/README.md)。使用 `./tools/release_v22/package_v22.ps1` 可重新构建和打包到不存在的输出目录。
+
+## V2.1
+
+V2.1 恢复数据旁路并优化组合加减法。27 MHz 约束下布线 Fmax 为 27.058 MHz，余量很小。交付件见 [dist/V2.1](dist/V2.1/README.md)，详情见 [V2.1 报告](docs/v2.1.md)。
+
+## V2.0
+
+V2.0 基于 V1.1 关闭数据旁路。交付件见 [dist/V2.0](dist/V2.0/README.md)，资源、性能和时序对比见 [V2.0 报告](docs/v2.0.md)。V2.0 尚未写入单板。
+
+## V1.1
+
+V1.1 在 V1.0.1 基础上移除 JTAG 版 UART。独立交付件位于 [dist/V1.1](dist/V1.1/README.md)，包含 Gowin 工程、位流、下载脚本和 Dhrystone 镜像。布线 Fmax 为 26.575 MHz，27 MHz 时序尚未满足。V1.1 尚未进行单板下载验证。详见 [V1.1 报告](docs/v1.1.md)。
+
+## V1.0.1
+
+默认 JTAG 构建使用 VexRiscv 两级流水、数据旁路、同步寄存器堆、关闭取指注入级、直接 D-Bus 和 RV32I 软件乘除法。 JTAG 版已移除 UART 控制器、APB 映射、中断连接和 UART 端口。GPIO、定时器、调试邮箱及 JTAG 保留。
 
 在本目录运行 `./tools/jtag_port/build.ps1` 生成 RTL、Gowin 工程并综合布线。仅生成 RTL 使用 `-GenerateOnly`。输出位于 `build/jtag_two_stage_no_injector_sync/`。V1.0 配置可通过 `-TwoStageBypassDirect` 构建。
 

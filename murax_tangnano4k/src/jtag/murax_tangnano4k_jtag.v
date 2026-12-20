@@ -60,8 +60,7 @@ module murax_tangnano4k_jtag (
         .io_loaderAdr(loader_adr), .io_loaderDat(loader_dat), .io_loaderSel(loader_sel),
         .io_loaderRdt(loader_rdt), .io_debugPc(debug_pc), .io_debugMailbox(debug_mailbox),
         .io_jtag_tck(1'b0), .io_jtag_tdi(1'b0), .io_jtag_tms(1'b0), .io_jtag_tdo(),
-        .io_gpioA_read(32'd0), .io_gpioA_write(gpio_write), .io_gpioA_writeEnable(),
-        .io_uart_rxd(1'b1), .io_uart_txd()
+        .io_gpioA_read(32'd0), .io_gpioA_write(gpio_write), .io_gpioA_writeEnable()
     );
     assign LED = ~gpio_write[0];
 endmodule

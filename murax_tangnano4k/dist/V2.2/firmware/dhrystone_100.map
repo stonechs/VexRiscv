@@ -1,0 +1,169 @@
+Archive member included to satisfy reference by file (symbol)
+
+C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(muldi3.o)
+                              C:\Users\maco\AppData\Local\Temp\cct2n18a.o (__mulsi3)
+C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(div.o)
+                              C:\Users\maco\AppData\Local\Temp\cct2n18a.o (__divsi3)
+
+Discarded input sections
+
+ .riscv.attributes
+                0x00000000       0x1a C:\Users\maco\AppData\Local\Temp\ccK0y8j2.o
+ .comment       0x00000000       0x34 C:\Users\maco\AppData\Local\Temp\cct2n18a.o
+ .riscv.attributes
+                0x00000000       0x1c C:\Users\maco\AppData\Local\Temp\cct2n18a.o
+ .comment       0x00000000       0x34 C:\Users\maco\AppData\Local\Temp\cc4jZxcu.o
+ .riscv.attributes
+                0x00000000       0x1c C:\Users\maco\AppData\Local\Temp\cc4jZxcu.o
+ .comment       0x00000000       0x34 C:\Users\maco\AppData\Local\Temp\ccpTLZ10.o
+ .riscv.attributes
+                0x00000000       0x1c C:\Users\maco\AppData\Local\Temp\ccpTLZ10.o
+ .riscv.attributes
+                0x00000000       0x1a C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(muldi3.o)
+ .riscv.attributes
+                0x00000000       0x1a C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(div.o)
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+RAM              0x80000000         0x00002000         xrw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD C:\Users\maco\AppData\Local\Temp\ccK0y8j2.o
+LOAD C:\Users\maco\AppData\Local\Temp\cct2n18a.o
+LOAD C:\Users\maco\AppData\Local\Temp\cc4jZxcu.o
+LOAD C:\Users\maco\AppData\Local\Temp\ccpTLZ10.o
+LOAD C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a
+
+.text           0x80000000      0xa67
+ *(.text.start)
+ .text.start    0x80000000       0x30 C:\Users\maco\AppData\Local\Temp\ccK0y8j2.o
+                0x80000000                _start
+ *(.text .text.*)
+ .text          0x80000030        0x0 C:\Users\maco\AppData\Local\Temp\ccK0y8j2.o
+ .text          0x80000030      0x20c C:\Users\maco\AppData\Local\Temp\cct2n18a.o
+                0x80000030                Proc_2
+                0x80000060                Proc_3
+                0x8000008c                Proc_1
+                0x800001f8                Proc_4
+                0x80000224                Proc_5
+ .text.startup  0x8000023c      0x2d0 C:\Users\maco\AppData\Local\Temp\cct2n18a.o
+                0x8000023c                main
+ .text          0x8000050c      0x1bc C:\Users\maco\AppData\Local\Temp\cc4jZxcu.o
+                0x8000050c                Proc_7
+                0x8000051c                Proc_8
+                0x8000057c                Func_1
+                0x800005a0                Func_2
+                0x80000610                Func_3
+                0x8000061c                Proc_6
+ .text          0x800006c8      0x248 C:\Users\maco\AppData\Local\Temp\ccpTLZ10.o
+                0x800006c8                malloc
+                0x80000700                strcpy
+                0x800007a0                strcmp
+                0x80000864                memcpy
+                0x80000908                time
+ .text          0x80000910       0x24 C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(muldi3.o)
+                0x80000910                __mulsi3
+ .text          0x80000934       0xb4 C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(div.o)
+                0x80000934                __divsi3
+                0x8000093c                __udivsi3
+                0x8000093c                __hidden___udivsi3
+                0x80000984                __umodsi3
+                0x800009b8                __modsi3
+ *(.rodata .rodata.*)
+ .rodata.str1.4
+                0x800009e8       0x7f C:\Users\maco\AppData\Local\Temp\cct2n18a.o
+
+.rela.dyn       0x80000a68        0x0
+ .rela.text.start
+                0x80000a68        0x0 C:\Users\maco\AppData\Local\Temp\ccK0y8j2.o
+
+.data           0x80000a68        0x0
+ *(.sdata .sdata.*)
+ *(.data .data.*)
+ .data          0x80000a68        0x0 C:\Users\maco\AppData\Local\Temp\ccK0y8j2.o
+ .data          0x80000a68        0x0 C:\Users\maco\AppData\Local\Temp\cct2n18a.o
+ .data          0x80000a68        0x0 C:\Users\maco\AppData\Local\Temp\cc4jZxcu.o
+ .data          0x80000a68        0x0 C:\Users\maco\AppData\Local\Temp\ccpTLZ10.o
+ .data          0x80000a68        0x0 C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(muldi3.o)
+ .data          0x80000a68        0x0 C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(div.o)
+
+.bss            0x80000a68      0x5d8
+                0x80000a68                        __bss_start = .
+ *(.sbss .sbss.*)
+ *(.bss .bss.*)
+ .bss           0x80000a68        0x0 C:\Users\maco\AppData\Local\Temp\ccK0y8j2.o
+ .bss           0x80000a68      0x554 C:\Users\maco\AppData\Local\Temp\cct2n18a.o
+                0x80000a68                Ch_1_Glob
+                0x80000a6c                Int_Glob
+                0x80000a70                Ptr_Glob
+                0x80000a74                Bool_Glob
+                0x80000a78                Ch_2_Glob
+                0x80000a7c                Next_Ptr_Glob
+                0x80000a80                Arr_2_Glob
+                0x80000f08                Arr_1_Glob
+                0x80000fa4                Dhrystones_Per_Second
+                0x80000fa8                Microseconds
+                0x80000fac                User_Time
+                0x80000fb0                End_Time
+                0x80000fb4                Begin_Time
+                0x80000fb8                Reg
+ .bss           0x80000fbc        0x0 C:\Users\maco\AppData\Local\Temp\cc4jZxcu.o
+ .bss           0x80000fbc       0x84 C:\Users\maco\AppData\Local\Temp\ccpTLZ10.o
+ .bss           0x80001040        0x0 C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(muldi3.o)
+ .bss           0x80001040        0x0 C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(div.o)
+ *(COMMON)
+                0x80001040                        . = ALIGN (0x4)
+                0x80001040                        __bss_end = .
+                0x80002000                        __stack_top = (ORIGIN (RAM) + LENGTH (RAM))
+                0x00000001                        ASSERT ((__bss_end <= (__stack_top - 0x400)), Less than 1 KiB stack space)
+
+/DISCARD/
+ *(.comment)
+ *(.eh_frame*)
+ *(.riscv.attributes)
+OUTPUT(D:\2026work\Vex\murax_tangnano4k\build\dhrystone\relax\o3\noinline\word\run-100\dhrystone.elf elf32-littleriscv)
+
+.note.GNU-stack
+                0x00000000        0x0
+ .note.GNU-stack
+                0x00000000        0x0 C:\Users\maco\AppData\Local\Temp\cct2n18a.o
+ .note.GNU-stack
+                0x00000000        0x0 C:\Users\maco\AppData\Local\Temp\cc4jZxcu.o
+ .note.GNU-stack
+                0x00000000        0x0 C:\Users\maco\AppData\Local\Temp\ccpTLZ10.o
+
+.debug_line     0x00000000      0x1cd
+ .debug_line    0x00000000       0x7a C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(muldi3.o)
+ .debug_line    0x0000007a      0x153 C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(div.o)
+
+.debug_line_str
+                0x00000000      0x194
+ .debug_line_str
+                0x00000000      0x194 C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(muldi3.o)
+                                0x18e (size before relaxing)
+ .debug_line_str
+                0x00000194        0x0 C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(div.o)
+                                0x18b (size before relaxing)
+
+.debug_info     0x00000000       0x90
+ .debug_info    0x00000000       0x31 C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(muldi3.o)
+ .debug_info    0x00000031       0x5f C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(div.o)
+
+.debug_abbrev   0x00000000       0x50
+ .debug_abbrev  0x00000000       0x28 C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(muldi3.o)
+ .debug_abbrev  0x00000028       0x28 C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(div.o)
+
+.debug_aranges  0x00000000       0x40
+ .debug_aranges
+                0x00000000       0x20 C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(muldi3.o)
+ .debug_aranges
+                0x00000020       0x20 C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(div.o)
+
+.debug_str      0x00000000      0x280
+ .debug_str     0x00000000      0x280 C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(muldi3.o)
+                                0x1a3 (size before relaxing)
+ .debug_str     0x00000280        0x0 C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/rv32i/ilp32\libgcc.a(div.o)
+                                0x1d0 (size before relaxing)

@@ -71,8 +71,7 @@ module jtag_user1_word_loader_sync_tb #(parameter USER2_SCAN_WIDTH = 80);
       .io_loaderAdr(wb_adr), .io_loaderDat(wb_dat), .io_loaderSel(wb_sel),
       .io_loaderRdt(wb_rdt), .io_debugPc(cpu_pc), .io_debugMailbox(cpu_mailbox), .io_jtag_tms(1'b0),
       .io_jtag_tdi(1'b0), .io_jtag_tck(1'b0), .io_jtag_tdo(),
-      .io_gpioA_read(32'd0), .io_gpioA_write(gpio_out), .io_gpioA_writeEnable(),
-      .io_uart_txd(), .io_uart_rxd(1'b1)
+      .io_gpioA_read(32'd0), .io_gpioA_write(gpio_out), .io_gpioA_writeEnable()
    );
 
    task scan_user1;

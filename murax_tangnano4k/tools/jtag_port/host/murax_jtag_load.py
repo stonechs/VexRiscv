@@ -39,7 +39,7 @@ STATUS_WRITE_MODE = 1 << 5
 STATUS_READ_MODE = 1 << 6
 
 
-def load_image(path: Path) -> tuple[bytes, int]:
+def load_image(path: Path, ram_bytes: int = RAM_BYTES) -> tuple[bytes, int]:
     """Load a 1..8 KiB raw image and pad only to a whole 32-bit word."""
     image_path = path.expanduser().resolve(strict=True)
     if not image_path.is_file():
@@ -47,8 +47,8 @@ def load_image(path: Path) -> tuple[bytes, int]:
     data = image_path.read_bytes()
     if not data:
         raise ValueError("input .bin is empty")
-    if len(data) > RAM_BYTES:
-        raise ValueError(f"input is {len(data)} bytes; Murax RAM limit is {RAM_BYTES}")
+    if len(data) > ram_bytes:
+        raise ValueError(f"input is {len(data)} bytes; Murax RAM limit is {ram_bytes}")
     aligned = (len(data) + 3) & ~3
     return data.ljust(aligned, b"\0"), len(data)
 
@@ -217,7 +217,8 @@ def read_words(dev: FTDI, count: int) -> list[int]:
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("image", type=Path, help="raw .bin image, 1..8192 bytes")
+    parser.add_argument("image", type=Path, help="raw .bin image")
+    parser.add_argument("--memory-bytes", type=int, choices=(8192, 12288), default=RAM_BYTES)
     parser.add_argument("--ftd2xx", type=Path, default=DEFAULT_DLL,
                         help=f"D2XX DLL path (default: {DEFAULT_DLL})")
     parser.add_argument("--channel", type=int, choices=(0, 1), default=0,
@@ -230,7 +231,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     if not args.ftd2xx.is_file():
         raise FileNotFoundError(f"D2XX DLL not found: {args.ftd2xx}")
-    image, input_bytes = load_image(args.image)
+    image, input_bytes = load_image(args.image, args.memory_bytes)
     words = [int.from_bytes(image[i:i + 4], "little") for i in range(0, len(image), 4)]
     log_path = args.log
     if log_path is None:

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Module name="murax_tangnano4k_jtag" Register="3" Lut="6" T_Register="1006(3)" T_Alu="244(0)" T_Lut="1543(6)" T_Bsram="6(0)">
+ <SubModule name="loader" Register="362" Lut="148" T_Register="384(362)" T_Lut="198(148)">
+  <SubModule name="ram_controller" Register="22" Lut="50" T_Register="22(22)" T_Lut="50(50)"/>
+ </SubModule>
+ <SubModule name="murax" Register="40" Alu="5" Lut="129" T_Register="619(40)" T_Alu="244(5)" T_Lut="1339(129)" T_Bsram="6(0)">
+  <SubModule name="io_asyncReset_buffercc" Register="2" T_Register="2(2)"/>
+  <SubModule name="system_mainBusArbiter" Register="1" Lut="87" T_Register="1(1)" T_Lut="87(87)"/>
+  <SubModule name="system_cpu" Register="210" Alu="106" Lut="868" Bsram="2" T_Register="241(210)" T_Alu="106(106)" T_Lut="871(868)" T_Bsram="2(2)">
+   <SubModule name="IBusSimplePlugin_rspJoin_rspBuffer_c" T_Register="31(0)" T_Lut="3(0)">
+    <SubModule name="fifo" Register="31" Lut="3" T_Register="31(31)" T_Lut="3(3)"/>
+   </SubModule>
+  </SubModule>
+  <SubModule name="system_ram" Register="1" Lut="10" Bsram="4" T_Register="1(1)" T_Lut="10(10)" T_Bsram="4(4)"/>
+  <SubModule name="system_apbBridge" Register="88" Lut="5" T_Register="88(88)" T_Lut="5(5)"/>
+  <SubModule name="system_gpioACtrl" Register="64" Lut="6" T_Register="64(64)" T_Lut="6(6)"/>
+  <SubModule name="system_timer" Register="56" Lut="25" T_Register="108(56)" T_Alu="95(0)" T_Lut="40(25)">
+   <SubModule name="prescaler_1" Register="16" Alu="31" Lut="2" T_Register="16(16)" T_Alu="31(31)" T_Lut="2(2)"/>
+   <SubModule name="timerA" Register="17" Alu="32" Lut="4" T_Register="17(17)" T_Alu="32(32)" T_Lut="4(4)"/>
+   <SubModule name="timerB" Register="17" Alu="32" Lut="4" T_Register="17(17)" T_Alu="32(32)" T_Lut="4(4)"/>
+   <SubModule name="interruptCtrl_1" Register="2" Lut="5" T_Register="2(2)" T_Lut="5(5)"/>
+  </SubModule>
+  <SubModule name="system_mailbox" Register="72" Alu="38" Lut="7" T_Register="72(72)" T_Alu="38(38)" T_Lut="7(7)"/>
+  <SubModule name="io_apb_decoder" Lut="4" T_Lut="4(4)"/>
+  <SubModule name="apb3Router_1" Register="2" Lut="180" T_Register="2(2)" T_Lut="180(180)"/>
+ </SubModule>
+</Module>

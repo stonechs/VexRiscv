@@ -1,0 +1,66 @@
+GowinSynthesis start
+Running parser ...
+Analyzing Verilog file 'D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v'
+Analyzing Verilog file 'D:\2026work\Vex\murax_tangnano4k\dist\V2.2\gw_jtag.v'
+Analyzing Verilog file 'D:\2026work\Vex\murax_tangnano4k\dist\V2.2\rtl\jtag_user1_word_loader_ram.v'
+Analyzing Verilog file 'D:\2026work\Vex\murax_tangnano4k\dist\V2.2\rtl\jtag_user1_word_loader_sync_ip.v'
+Analyzing Verilog file 'D:\2026work\Vex\murax_tangnano4k\dist\V2.2\rtl\murax_tangnano4k_jtag.v'
+Compiling module 'murax_tangnano4k_jtag'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\rtl\murax_tangnano4k_jtag.v":4)
+Compiling module 'GW_JTAG'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\gw_jtag.v":1)
+Compiling module 'jtag_user1_word_loader_sync_ip(MEM_BYTES=8192)'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\rtl\jtag_user1_word_loader_sync_ip.v":5)
+Compiling module 'jtag_user1_word_loader_ram(MEM_BYTES=8192,BUFFER_READ_DATA=0,DEFER_READ_ADDRESS_INCREMENT=1)'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\rtl\jtag_user1_word_loader_ram.v":7)
+Compiling module 'MuraxJtag'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":8)
+Compiling module 'BufferCC_2'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":5843)
+Compiling module 'VexRiscv'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":2239)
+Extracting RAM for identifier 'RegFilePlugin_regFile'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":3136)
+Compiling module 'StreamFifoLowLatency'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":6046)
+Compiling module 'StreamFifo'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":6119)
+Compiling module 'JtagBridge'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":1511)
+Compiling module 'FlowCCUnsafeByToggle'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":5974)
+Compiling module 'BufferCC'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":6093)
+Compiling module 'SystemDebugger'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":1424)
+Compiling module 'MuraxPipelinedMemoryBusRam'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":1344)
+Extracting RAM for identifier 'ram_symbol0'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":1364)
+Extracting RAM for identifier 'ram_symbol1'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":1365)
+Extracting RAM for identifier 'ram_symbol2'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":1366)
+Extracting RAM for identifier 'ram_symbol3'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":1367)
+Compiling module 'MuraxPipelinedMemoryBusRam_1'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":1264)
+Extracting RAM for identifier 'ram_symbol0'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":1284)
+Extracting RAM for identifier 'ram_symbol1'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":1285)
+Extracting RAM for identifier 'ram_symbol2'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":1286)
+Extracting RAM for identifier 'ram_symbol3'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":1287)
+Compiling module 'PipelinedMemoryBusToApbBridge'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":1142)
+Compiling module 'Apb3Gpio'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":1050)
+Compiling module 'BufferCC_1'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":5955)
+Compiling module 'MuraxApb3Timer'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":759)
+Compiling module 'Prescaler'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":5932)
+Compiling module 'Timer'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":5886)
+Compiling module 'InterruptCtrl'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":5861)
+Compiling module 'MuraxDebugMailbox'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":703)
+Compiling module 'Apb3Decoder'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":653)
+Compiling module 'Apb3Router'("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":562)
+NOTE  (EX0101) : Current top module is "murax_tangnano4k_jtag"
+[5%] Running netlist conversion ...
+Running device independent optimization ...
+[10%] Optimizing Phase 0 completed
+[15%] Optimizing Phase 1 completed
+[25%] Optimizing Phase 2 completed
+Running inference ...
+[30%] Inferring Phase 0 completed
+[40%] Inferring Phase 1 completed
+[50%] Inferring Phase 2 completed
+[55%] Inferring Phase 3 completed
+Running technical mapping ...
+[60%] Tech-Mapping Phase 0 completed
+[65%] Tech-Mapping Phase 1 completed
+[75%] Tech-Mapping Phase 2 completed
+[80%] Tech-Mapping Phase 3 completed
+[90%] Tech-Mapping Phase 4 completed
+WARN  (NL0002) : The module "JtagBridge" instantiated to "jtagBridge_1" is swept in optimizing("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":230)
+WARN  (NL0002) : The module "FlowCCUnsafeByToggle" instantiated to "flowCCUnsafeByToggle_1" is swept in optimizing("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":1649)
+WARN  (NL0002) : The module "BufferCC" instantiated to "inputArea_target_buffercc" is swept in optimizing("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":6004)
+WARN  (NL0002) : The module "SystemDebugger" instantiated to "systemDebugger_1" is swept in optimizing("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":250)
+WARN  (NL0002) : The module "BufferCC_1" instantiated to "io_gpio_read_buffercc" is swept in optimizing("D:\2026work\Vex\murax_tangnano4k\dist\V2.2\MuraxJtag.v":1082)
+[95%] Generate netlist file "D:\2026work\Vex\murax_tangnano4k\dist\V2.2\impl\gwsynthesis\MuraxV2.vg" completed
+[100%] Generate report file "D:\2026work\Vex\murax_tangnano4k\dist\V2.2\impl\gwsynthesis\MuraxV2_syn.rpt.html" completed
+GowinSynthesis finish

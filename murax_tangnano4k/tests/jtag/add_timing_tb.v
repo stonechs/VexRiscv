@@ -9,7 +9,7 @@ module add_timing_tb;
     .io_loaderHold(1'b0), .io_loaderCyc(1'b0), .io_loaderWe(1'b0),
     .io_loaderAdr(32'd0), .io_loaderDat(32'd0), .io_loaderSel(4'd0),
     .io_debugPc(pc), .io_jtag_tms(1'b0), .io_jtag_tdi(1'b0),
-    .io_jtag_tck(1'b0), .io_gpioA_read(32'd0), .io_uart_rxd(1'b1)
+    .io_jtag_tck(1'b0), .io_gpioA_read(32'd0)
   );
   // Initialize the four byte lanes of the inferred RAM.
   task put_word;
@@ -23,9 +23,11 @@ module add_timing_tb;
     end
   endtask
   initial begin
-    $dumpfile("add_timing.vcd");
-    $dumpvars(1, add_timing_tb);
-    $dumpvars(1, dut.system_cpu);
+    if ($test$plusargs("WAVEFORM")) begin
+      $dumpfile("add_timing.vcd");
+      $dumpvars(1, add_timing_tb);
+      $dumpvars(1, dut.system_cpu);
+    end
     #1;
     put_word(0, 32'h00700093); // addi x1,x0,7
     put_word(1, 32'h00b00113); // addi x2,x0,11
