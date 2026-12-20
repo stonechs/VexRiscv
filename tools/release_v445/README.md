@@ -2,7 +2,7 @@
 
 基于 V4.4.4，将 8 KiB 指令 RAM 改为单数组共享读写端口，由高云综合器推断。I RAM 仅支持整字写入，适配当前 USER1 全字下载。本次映射为 4 块 SP8。CPU 和数据 RAM 配置保持不变。
 
-板载 27 MHz 输入经 PLL 得到标称 20.25 MHz，系统时钟按 27 MHz 约束，周期 37.037 ns。引脚频率未独立测量。Flash 不随 SRAM 下载写入。
+板载 27 MHz 输入经 PLL 得到标称 27 MHz，系统时钟按 27 MHz 约束，周期 37.037 ns。引脚频率未独立测量。Flash 不随 SRAM 下载写入。
 
 - `MuraxV4.4.5.gprj` 为 Gowin 工程，`MuraxV4.4.5.fs` 为位流。
 - `firmware/` 包含 CoreMark 和 Dhrystone 镜像。

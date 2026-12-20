@@ -10,7 +10,7 @@ module murax_tangnano4k_jtag (
     output wire tdo_pad_o,
     output wire LED
 );
-    // 27 MHz input, 20.25 MHz PLL output.
+    // 27 MHz input, 27 MHz PLL output.
     wire sys_clk, pll_lock;
     PLLVR pll_inst (
         .CLKOUT(sys_clk), .LOCK(pll_lock), .CLKOUTP(), .CLKOUTD(), .CLKOUTD3(),
@@ -22,7 +22,7 @@ module murax_tangnano4k_jtag (
     defparam pll_inst.DYN_IDIV_SEL = "false";
     defparam pll_inst.IDIV_SEL = 3;
     defparam pll_inst.DYN_FBDIV_SEL = "false";
-    defparam pll_inst.FBDIV_SEL = 2;
+    defparam pll_inst.FBDIV_SEL = 3;
     defparam pll_inst.DYN_ODIV_SEL = "false";
     defparam pll_inst.ODIV_SEL = 32;
     defparam pll_inst.CLKFB_SEL = "internal";
