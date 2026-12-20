@@ -1,7 +1,7 @@
 // Adapted from GoWinJtagLoader sync testbench ff1b2e8.
 `timescale 1ns/1ps
 `default_nettype none
-module jtag_user1_word_loader_sync_tb #(parameter USER2_SCAN_WIDTH = 80);
+module jtag_user1_word_loader_sync_tb #(parameter USER2_SCAN_WIDTH = 80, parameter USER2_SYS_SYNC = 0);
    reg sys_clk = 1'b0;
    reg tck = 1'b0;
    reg rst = 1'b1;
@@ -49,8 +49,8 @@ module jtag_user1_word_loader_sync_tb #(parameter USER2_SCAN_WIDTH = 80);
       forever #500 tck = !tck; // 2.5 MHz, asynchronous phase to sys_clk
    end
 
-   jtag_user1_word_loader_sync_ip #(.MEM_BYTES(8192),
-      .USER2_SCAN_WIDTH(USER2_SCAN_WIDTH), .DEBUG_TRACE(USER2_SCAN_WIDTH == 33)) dut (
+   jtag_user1_word_loader_sync_ip #(.MEM_BYTES(12288),
+      .USER2_SCAN_WIDTH(USER2_SCAN_WIDTH), .USER2_SYS_SYNC(USER2_SYS_SYNC), .DEBUG_TRACE(USER2_SCAN_WIDTH == 33)) dut (
       .i_sys_clk(sys_clk), .i_rst(rst), .i_jtag_tck(tck),
       .i_jtag_tdi(tap_tdi), .i_jtag_capture_shift(capture_shift),
       .i_jtag_update(update), .i_jtag_user1(user1), .i_jtag_user2(user2),
@@ -182,8 +182,6 @@ module jtag_user1_word_loader_sync_tb #(parameter USER2_SCAN_WIDTH = 80);
       repeat (8) @(posedge sys_clk);
       rst = 1'b0;
       repeat (8) @(posedge sys_clk);
-      ram.system_ram.ram_symbol0[0] = 8'h3c; ram.system_ram.ram_symbol1[0] = 8'hc3; ram.system_ram.ram_symbol2[0] = 8'h5a; ram.system_ram.ram_symbol3[0] = 8'ha5;
-      ram.system_ram.ram_symbol0[1] = 8'h78; ram.system_ram.ram_symbol1[1] = 8'h56; ram.system_ram.ram_symbol2[1] = 8'h34; ram.system_ram.ram_symbol3[1] = 8'h12;
 
       scan_user1({1'b1, 8'h04, 24'd0}, sampled); // HOLD
       wait_idle();
@@ -193,6 +191,7 @@ module jtag_user1_word_loader_sync_tb #(parameter USER2_SCAN_WIDTH = 80);
       capture_user2_diagnostic(debug_sample);
       if (debug_sample[39:8] !== 32'h81234567) $fatal(1, "PC snapshot mismatch %08x", debug_sample[39:8]);
       if (debug_sample[79:40] !== 40'h7a12345678) $fatal(1, "Mailbox snapshot mismatch");
+      if (debug_sample[0] !== 1'b0) $fatal(1, "USER2 first bit expected zero");
       if (!debug_sample[4])
          $fatal(1, "async USER2 did not report SERV HOLD: got %02x", debug_sample[7:0]);
       scan_user1({1'b1, 8'h02, 24'd0}, sampled); // WRITE mode
@@ -201,21 +200,27 @@ module jtag_user1_word_loader_sync_tb #(parameter USER2_SCAN_WIDTH = 80);
       scan_user1({1'b1, 8'h04, 24'd0}, sampled); // Exit WRITE mode; remain held.
       if (status[5]) $fatal(1, "HOLD did not clear WRITE mode");
       if (USER2_SCAN_WIDTH == 33 && !status[7]) $fatal(1, "third USER1 Update event was not traced");
-      scan_user1({1'b1, 8'h01, 24'd0}, sampled); // SET_ADDR 0
+      // Initialize the data RAM through the actual USER1 loader.
+      scan_user1({1'b1, 8'h01, 24'h002000}, sampled);
+      scan_user1({1'b1, 8'h02, 24'd0}, sampled);
+      scan_user1({1'b0, 32'hA55AC33C}, sampled);
+      scan_user1({1'b0, 32'h12345678}, sampled);
+      scan_user1({1'b1, 8'h04, 24'd0}, sampled);
+      scan_user1({1'b1, 8'h01, 24'h002000}, sampled); // SET_ADDR data word 0
       scan_user1({1'b1, 8'h03, 24'd0}, sampled); // READ word 0
-      if (wb_adr !== 32'h00000000 ||
+      if (wb_adr !== 32'h00002000 ||
           !dut.ram_controller.read_address_increment_pending)
          $fatal(1, "READ ACK advanced the address before a Capture consumed word 0");
       scan_user1({1'b0, 32'd0}, sampled); // continuation returns word 0
       if (sampled[31:0] !== 32'hA55AC33C)
          $fatal(1, "word 0 mismatch: got %08x", sampled[31:0]);
-      if (wb_adr !== 32'h00000004 ||
+      if (wb_adr !== 32'h00002004 ||
           !dut.ram_controller.read_address_increment_pending)
          $fatal(1, "Capture did not consume word 0 and advance to word 1");
       scan_user1({1'b1, 8'h06, 24'd0}, sampled); // END returns word 1
       if (sampled[31:0] !== 32'h12345678)
          $fatal(1, "word 1 mismatch: got %08x", sampled[31:0]);
-      if (wb_adr !== 32'h00000008 ||
+      if (wb_adr !== 32'h00002008 ||
           dut.ram_controller.read_address_increment_pending)
          $fatal(1, "READ_DATA_END Capture did not consume word 1 exactly once");
       wait_idle();
@@ -223,24 +228,32 @@ module jtag_user1_word_loader_sync_tb #(parameter USER2_SCAN_WIDTH = 80);
 
       // Keep the write outstanding. A later RESUME frame must be dropped,
       // preserve the write payload, and leave SERV held until ACK is released.
-      scan_user1({1'b1, 8'h01, 24'h000040}, sampled);
+      scan_user1({1'b1, 8'h01, 24'h002040}, sampled);
       scan_user1({1'b1, 8'h02, 24'd0}, sampled);
       ack_stall = 1'b1;
       scan_user1({1'b0, 32'hC001CAFE}, sampled);
       held_token = dut.scan_shift_user1;
-      if (!wb_cyc || wb_dat !== 32'hC001CAFE || wb_adr !== 32'h00000040)
+      if (!wb_cyc || wb_dat !== 32'hC001CAFE || wb_adr !== 32'h00002040)
          $fatal(1, "delayed request was not active with expected data/address");
       expect_drop = 1'b1;
       scan_user1({1'b1, 8'h05, 24'd0}, sampled);
       expect_drop = 1'b0;
-      if (!wb_cyc || wb_dat !== 32'hC001CAFE || wb_adr !== 32'h00000040)
+      if (!wb_cyc || wb_dat !== 32'hC001CAFE || wb_adr !== 32'h00002040)
          $fatal(1, "busy scan changed the outstanding Wishbone request");
       if (!hold || !status[0])
          $fatal(1, "busy RESUME was not dropped with SERV held and OVERFLOW set");
+      capture_user2_diagnostic(debug_sample);
+      if (debug_sample[0] !== 1'b1) $fatal(1, "USER2 first bit expected overflow");
+      if (debug_sample[79:8] !== {40'h7a12345678, 32'h81234567})
+         $fatal(1, "USER2 payload mismatch");
       ack_stall = 1'b0;
       wait_idle();
-      if ({ram.system_ram.ram_symbol3[16], ram.system_ram.ram_symbol2[16], ram.system_ram.ram_symbol1[16], ram.system_ram.ram_symbol0[16]} !== 32'hC001CAFE)
+      scan_user1({1'b1, 8'h01, 24'h002040}, sampled);
+      scan_user1({1'b1, 8'h03, 24'd0}, sampled);
+      scan_user1({1'b1, 8'h06, 24'd0}, sampled);
+      if (sampled[31:0] !== 32'hC001CAFE)
          $fatal(1, "held token was not committed after ACK release");
+      wait_idle();
 
       // Load a program through USER1, release reset, and observe CPU execution.
       scan_user1({1'b1, 8'h04, 24'd0}, sampled);

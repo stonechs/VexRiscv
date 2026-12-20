@@ -1,5 +1,9 @@
 # 项目状态
 
+## 2026-12-19 V4.3.1
+
+USER2 改为系统时钟扫描，整机节省 225 FF，布线 Fmax 25.337 MHz。JTAG 仿真和 CoreMark CRC 通过，27 MHz 未满足，尚未上板。见 [分析](user2_system_clock.md)。
+
 ## 2026-12-19 V4.3
 
 area 分支合入 APB 原选择信号加掩码 OR。布线 Fmax 27.028 MHz，CoreMark CRC 通过，APB 等价仿真 20000 拍通过。未上板。见 [V4.3 报告](official_v43.md)。
