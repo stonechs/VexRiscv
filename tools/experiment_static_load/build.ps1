@@ -26,12 +26,13 @@ $jtag = 'C:/Gowin/Gowin_V1.9.11.03_Education_x64/IDE/data/ipcores/gw_jtag.v'
 foreach ($path in @($upstream, $java, $launcher, $gowin, $jtag)) {
     if (!(Test-Path -LiteralPath $path)) { throw "Missing $path" }
 }
-$work = Join-Path $root $(if ($env:VEX_RELEASE_V442 -eq '1') { 'build/v442_sbt' } elseif ($env:VEX_RELEASE_V441 -eq '1') { 'build/v441_sbt' } elseif ($env:VEX_RELEASE_V44 -eq '1') { 'build/v44_sbt' } else { 'build/exp_static_load_sbt' })
+$work = Join-Path $root $(if ($env:VEX_RELEASE_V445 -eq '1') { 'build/v445_sbt' } elseif ($env:VEX_RELEASE_V442 -eq '1') { 'build/v442_sbt' } elseif ($env:VEX_RELEASE_V441 -eq '1') { 'build/v441_sbt' } elseif ($env:VEX_RELEASE_V44 -eq '1') { 'build/v44_sbt' } else { 'build/exp_static_load_sbt' })
 $stage = Join-Path $work 'build/fast_address_sbt'
 $local = Join-Path $work 'local'
 $out = Join-Path $root $(if ($env:VEX_RELEASE_V442 -eq '1') { 'build/v442_soc' } elseif ($env:VEX_RELEASE_V441 -eq '1') { 'build/v441_soc' } elseif ($env:VEX_RELEASE_V44 -eq '1') { 'build/v44_soc' } elseif ($env:VEX_RELEASE_V431 -eq '1') { 'build/v43_user2_sys_soc' } elseif ($env:VEX_RELEASE_V43 -eq '1') { 'build/v43_soc' } elseif ($env:VEX_RELEASE_V423 -eq '1') { 'build/v423_soc' } elseif ($env:VEX_RELEASE_V422 -eq '1') { 'build/v422_soc' } elseif ($env:VEX_RELEASE_V421 -eq '1') { 'build/v421_soc' } elseif ($env:VEX_RELEASE_V42 -eq '1') { 'build/v42_soc' } elseif ($BusLoaderGuard) { 'build/v31_soc' } elseif ($TimingDecision) { 'build/v302_soc' } else { 'build/exp_static_load_soc' })
 if ($env:VEX_RELEASE_V443 -eq '1') { $out = Join-Path $root 'build/v443_soc' }
 if ($env:VEX_RELEASE_V444 -eq '1') { $out = Join-Path $root 'build/v444_soc' }
+if ($env:VEX_RELEASE_V445 -eq '1') { $out = Join-Path $root 'build/v445_soc' }
 $generated = Join-Path $out 'generated'
 if (!(Test-Path (Join-Path $stage 'build.sbt'))) {
     New-Item -ItemType Directory -Force (Join-Path $stage 'project'), (Join-Path $stage 'src') | Out-Null
@@ -65,6 +66,9 @@ if ($env:VEX_RELEASE_V442 -eq '1') {
     foreach ($file in @('MuraxHarvardJtag.scala', 'MuraxInstructionDualPort.scala', 'MuraxTangNano4KJtagHarvard.scala', 'MuraxCompactTimer.scala')) {
         Copy-Item (Join-Path $root "tools/release_v442/scala/$file") (Join-Path $local 'vexriscv/demo') -Force
     }
+}
+if ($env:VEX_RELEASE_V445 -eq '1') {
+    Copy-Item (Join-Path $root 'tools/release_v445/MuraxInstructionDualPort.scala') (Join-Path $local 'vexriscv/demo/MuraxInstructionDualPort.scala') -Force
 }
 $env:JAVA_HOME = $javaHome
 $env:VEX_DATA_SP4K = '1'
@@ -148,6 +152,13 @@ if ($env:VEX_RELEASE_V44 -eq '1') {
             $project = $project.Replace('murax_tangnano4k_jtag_v441.sdc', 'murax_tangnano4k_jtag_v442.sdc')
         }
     }
+}
+if ($env:VEX_RELEASE_V445 -eq '1') {
+    Copy-Item (Join-Path $root 'tools/release_v445/board.cst') (Join-Path $out 'murax_v445.cst') -Force
+    Copy-Item (Join-Path $root 'tools/release_v445/board.sdc') (Join-Path $out 'v445.sdc') -Force
+    $project = $project.Replace('murax_v44.cst', 'murax_v445.cst')
+    $project = $project.Replace('../../src/jtag/murax_tangnano4k_jtag_v442.sdc', 'v445.sdc')
+    $project = $project.Replace('../../src/jtag/murax_tangnano4k_jtag_compact.v', '../../tools/release_v445/top.v')
 }
 [IO.File]::WriteAllText((Join-Path $out 'murax_jtag.gprj'), $project)
 $tcl = "open_project murax_jtag.gprj`nset_option -verilog_std sysv2017`nset_option -top_module murax_tangnano4k_jtag`nset_option -use_jtag_as_gpio 0`nset_option -bit_security 0`nset_option -gen_verilog_sim_netlist 1`nrun all`nexit`n"
