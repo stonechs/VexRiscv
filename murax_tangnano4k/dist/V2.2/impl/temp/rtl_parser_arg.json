@@ -1,0 +1,33 @@
+{
+ "Device" : "GW1NSR-4C",
+ "Files" : [
+  {
+   "Path" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.2/MuraxJtag.v",
+   "Type" : "verilog"
+  },
+  {
+   "Path" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.2/gw_jtag.v",
+   "Type" : "verilog"
+  },
+  {
+   "Path" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.2/rtl/jtag_user1_word_loader_ram.v",
+   "Type" : "verilog"
+  },
+  {
+   "Path" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.2/rtl/jtag_user1_word_loader_sync_ip.v",
+   "Type" : "verilog"
+  },
+  {
+   "Path" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.2/rtl/murax_tangnano4k_jtag.v",
+   "Type" : "verilog"
+  }
+ ],
+ "IncludePath" : [
+
+ ],
+ "LoopLimit" : 2000,
+ "ResultFile" : "D:/2026work/Vex/murax_tangnano4k/dist/V2.2/impl/temp/rtl_parser.result",
+ "Top" : "",
+ "VerilogStd" : "verilog_2001",
+ "VhdlStd" : "vhdl_93"
+}

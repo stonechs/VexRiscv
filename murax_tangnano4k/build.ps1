@@ -1,0 +1,128 @@
+param(
+    [switch]$GenerateOnly,
+    [switch]$LegacyDemo,
+    [switch]$V26Shift,
+    [switch]$V29,
+    [switch]$V291,
+    [switch]$V292,
+    [switch]$V293,
+    [switch]$V301,
+    [switch]$V302,
+    [switch]$V31,
+    [switch]$V42,
+    [switch]$V421,
+    [switch]$V422,
+    [switch]$V423,
+    [switch]$V43,
+    [switch]$V431,
+    [switch]$V44,
+    [switch]$V441,
+    [switch]$V442,
+    [switch]$V443,
+    [switch]$V444,
+    [switch]$V452,
+    [switch]$V451,
+    [switch]$V45,
+    [switch]$V445
+)
+
+$ErrorActionPreference = 'Stop'
+if (!$LegacyDemo) {
+    $entry = if ($V452) { 'tools/release_v452/build.ps1' } elseif ($V451) { 'tools/release_v451/build.ps1' } elseif ($V45) { 'tools/release_v45/build.ps1' } elseif ($V26Shift) { 'tools/shift_v26/build.ps1' } elseif ($V29) { 'tools/release_v29/build.ps1' } elseif ($V291) { 'tools/release_v291/build.ps1' } elseif ($V292) { 'tools/release_v292/build.ps1' } elseif ($V293) { 'tools/release_v293/build.ps1' } elseif ($V301) { 'tools/release_v301/build.ps1' } elseif ($V302) { 'tools/release_v302/build.ps1' } elseif ($V31) { 'tools/release_v31/build.ps1' } elseif ($V42) { 'tools/release_v42/build.ps1' } elseif ($V421) { 'tools/release_v421/build.ps1' } elseif ($V422) { 'tools/release_v422/build.ps1' } elseif ($V423) { 'tools/release_v423/build.ps1' } elseif ($V43) { 'tools/release_v43/build.ps1' } elseif ($V431) { 'tools/release_v431/build.ps1' } elseif ($V44) { 'tools/release_v44/build.ps1' } elseif ($V445) { 'tools/release_v445/build.ps1' } elseif ($V444) { 'tools/release_v444/build.ps1' } elseif ($V443) { 'tools/release_v443/build.ps1' } elseif ($V442) { 'tools/release_v442/build.ps1' } else { 'tools/release_v441/build.ps1' }
+    & (Join-Path $PSScriptRoot $entry) -GenerateOnly:$GenerateOnly
+    if ($LASTEXITCODE) { throw 'Murax build failed' }
+    return
+}
+
+$projectRoot = $PSScriptRoot
+$workspaceRoot = Split-Path -Parent $projectRoot
+$upstreamRoot = Join-Path $workspaceRoot 'upstream'
+$javaHome = 'C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot'
+$java = Join-Path $javaHome 'bin\java.exe'
+$launcher = Join-Path $projectRoot 'build\sbt-launch-1.6.0.jar'
+$generatedDir = Join-Path $projectRoot 'build\generated'
+$gowin = 'C:\Gowin\Gowin_V1.9.11.03_Education_x64\IDE\bin\gw_sh.exe'
+
+if (!(Test-Path -LiteralPath $java)) { throw "Java 17 not found: $java" }
+if (!(Test-Path -LiteralPath $upstreamRoot)) { throw "VexRiscv checkout not found: $upstreamRoot" }
+New-Item -ItemType Directory -Force -Path (Join-Path $projectRoot 'build') | Out-Null
+New-Item -ItemType Directory -Force -Path $generatedDir | Out-Null
+
+if (!(Test-Path -LiteralPath $launcher)) {
+    $launcherUrl = 'https://repo.maven.apache.org/maven2/org/scala-sbt/sbt-launch/1.6.0/sbt-launch-1.6.0.jar'
+    Invoke-WebRequest -Uri $launcherUrl -OutFile $launcher
+}
+
+$env:JAVA_HOME = $javaHome
+$scalaSource = (Join-Path $projectRoot 'src\main\scala').Replace('\', '/')
+$generatedArg = $generatedDir.Replace('\', '/')
+$sbtSetting = "set Compile / unmanagedSourceDirectories += file(`"$scalaSource`")"
+$sbtRun = "runMain vexriscv.demo.MuraxTangNano4K $generatedArg"
+Push-Location $upstreamRoot
+try {
+    & $java '-Dsbt.supershell=false' '-Dsbt.log.noformat=true' '-jar' $launcher $sbtSetting $sbtRun
+    if ($LASTEXITCODE -ne 0) { throw "SBT RTL generation failed with exit code $LASTEXITCODE" }
+}
+finally {
+    Pop-Location
+}
+
+$rtlFiles = @(Get-ChildItem -LiteralPath $generatedDir -Filter '*.v' -File | Sort-Object Name)
+if ($rtlFiles.Count -eq 0) { throw "No Verilog files generated in $generatedDir" }
+$ramInitFiles = @(Get-ChildItem -LiteralPath $generatedDir -Filter 'Murax.v_*.bin' -File)
+if ($ramInitFiles.Count -eq 0) { throw "Murax RAM initialization files were not generated in $generatedDir" }
+foreach ($initFile in $ramInitFiles) {
+    Copy-Item -LiteralPath $initFile.FullName -Destination (Join-Path $projectRoot 'build') -Force
+}
+
+# SpinalHDL wraps simulation-only random initialization and debug helpers in
+# `ifndef SYNTHESIS. Gowin does not predefine this macro, so declare it here.
+foreach ($rtl in $rtlFiles) {
+    $rtlText = Get-Content -LiteralPath $rtl.FullName -Raw
+    if ($rtlText.Contains('`ifndef SYNTHESIS') -and !$rtlText.Contains('`define SYNTHESIS')) {
+        $synthesisRtl = '`define SYNTHESIS' + [Environment]::NewLine + $rtlText
+        [System.IO.File]::WriteAllText($rtl.FullName, $synthesisRtl, [System.Text.UTF8Encoding]::new($false))
+    }
+}
+
+$gprjPath = Join-Path $projectRoot 'build\murax_tangnano4k.gprj'
+$gprjFiles = [System.Collections.Generic.List[string]]::new()
+$gprjFiles.Add('        <File path="../src/murax_tangnano4k.v" type="file.verilog" enable="1"/>')
+foreach ($rtl in $rtlFiles) {
+    $gprjFiles.Add("        <File path=`"generated/$($rtl.Name)`" type=`"file.verilog`" enable=`"1`"/>")
+}
+$gprjFiles.Add('        <File path="../src/murax_tangnano4k.cst" type="file.cst" enable="1"/>')
+$gprjFiles.Add('        <File path="../src/murax_tangnano4k.sdc" type="file.sdc" enable="1"/>')
+$gprj = @(
+    '<?xml version="1.0" encoding="UTF-8"?>'
+    '<!DOCTYPE gowin-fpga-project>'
+    '<Project>'
+    '    <Template>FPGA</Template>'
+    '    <Version>5</Version>'
+    '    <Device name="GW1NSR-4C" pn="GW1NSR-LV4CQN48PC6/I5">gw1nsr4c-000</Device>'
+    '    <FileList>'
+    $gprjFiles
+    '    </FileList>'
+    '</Project>'
+)
+Set-Content -LiteralPath $gprjPath -Value $gprj -Encoding UTF8
+
+# Keep a handoff copy at the project root, with source paths relative to it.
+$deliveryGprj = ($gprj -join [Environment]::NewLine)
+$deliveryGprj = $deliveryGprj.Replace('../src/', 'src/').Replace('generated/', 'build/generated/')
+Set-Content -LiteralPath (Join-Path $projectRoot 'murax_tangnano4k.gprj') -Value $deliveryGprj -Encoding UTF8
+
+if ($GenerateOnly) {
+    Write-Host "Generated $($rtlFiles.Count) Verilog file(s), build project, and deliverable project: $gprjPath"
+    exit 0
+}
+
+if (!(Test-Path -LiteralPath $gowin)) { throw "Gowin EDA not found: $gowin" }
+Push-Location (Join-Path $projectRoot 'build')
+try {
+    & $gowin (Join-Path $projectRoot 'gowin\run_all.tcl')
+    if ($LASTEXITCODE -ne 0) { throw "Gowin flow failed with exit code $LASTEXITCODE" }
+}
+finally {
+    Pop-Location
+}

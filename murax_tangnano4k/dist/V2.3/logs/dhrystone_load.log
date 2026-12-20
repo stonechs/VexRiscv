@@ -1,0 +1,11 @@
+Log: D:\2026work\Vex\murax_tangnano4k\dist\V2.3\logs\dhrystone_load.log
+Image: D:\2026work\Vex\murax_tangnano4k\dist\V2.3\firmware\dhrystone_50000.bin; bytes=8319; aligned=8320; words=2080
+FPGA configuration and Flash are not modified; loading only the active Murax RAM.
+D2XX device count: 2
+  [0] desc='USB Debugger A' serial='A' type=0x4 loc=305
+  [1] desc='USB Debugger B' serial='B' type=0x4 loc=306
+Opened D2XX index 0, handle=0x24544E82D70
+MPSSE sync: FA AA
+MPSSE divisor command: requested_nominal=1000000 Hz FT2232H_nominal=1000000 Hz divisor=29; physical TCK not measured
+HOLD_USER2=0x10
+WRITE_USER2=0x30

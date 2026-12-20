@@ -1,0 +1,31 @@
+package vexriscv.demo
+
+import spinal.core._
+import vexriscv.plugin._
+
+object MuraxTangNano4KJtagTwoStage {
+  def main(args: Array[String]): Unit = {
+    require(args.length == 1)
+    val config = MuraxConfig.default.copy(
+      coreFrequency = 27 MHz,
+      onChipRamHexFile = "src/main/ressource/hex/muraxDemo.hex"
+    )
+    def indexOf(matches: Any => Boolean): Int = {
+      val index = config.cpuPlugins.indexWhere(matches)
+      require(index >= 0)
+      index
+    }
+    config.cpuPlugins(indexOf(_.isInstanceOf[IBusSimplePlugin])) = new IBusSimplePlugin(
+      resetVector = 0x80000000l, cmdForkOnSecondStage = false,
+      cmdForkPersistence = false, prediction = NONE, catchAccessFault = false,
+      compressedGen = false
+    )
+    config.cpuPlugins(indexOf(_.isInstanceOf[BranchPlugin])) = new BranchPlugin(
+      earlyBranch = true, catchAddressMisaligned = false
+    )
+    config.cpuPlugins(indexOf(_.isInstanceOf[SrcPlugin])) = new SrcPlugin(
+      separatedAddSub = false, executeInsertion = true
+    )
+    SpinalConfig(targetDirectory = args(0)).generateVerilog(MuraxJtag(config, twoStage = true))
+  }
+}
