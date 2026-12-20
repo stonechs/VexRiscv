@@ -15,12 +15,13 @@ param(
     [switch]$V423,
     [switch]$V43,
     [switch]$V431,
-    [switch]$V44
+    [switch]$V44,
+    [switch]$V441
 )
 
 $ErrorActionPreference = 'Stop'
 if (!$LegacyDemo) {
-    $entry = if ($V26Shift) { 'tools/shift_v26/build.ps1' } elseif ($V29) { 'tools/release_v29/build.ps1' } elseif ($V291) { 'tools/release_v291/build.ps1' } elseif ($V292) { 'tools/release_v292/build.ps1' } elseif ($V293) { 'tools/release_v293/build.ps1' } elseif ($V301) { 'tools/release_v301/build.ps1' } elseif ($V302) { 'tools/release_v302/build.ps1' } elseif ($V31) { 'tools/release_v31/build.ps1' } elseif ($V42) { 'tools/release_v42/build.ps1' } elseif ($V421) { 'tools/release_v421/build.ps1' } elseif ($V422) { 'tools/release_v422/build.ps1' } elseif ($V423) { 'tools/release_v423/build.ps1' } elseif ($V43) { 'tools/release_v43/build.ps1' } elseif ($V431) { 'tools/release_v431/build.ps1' } else { 'tools/release_v44/build.ps1' }
+    $entry = if ($V26Shift) { 'tools/shift_v26/build.ps1' } elseif ($V29) { 'tools/release_v29/build.ps1' } elseif ($V291) { 'tools/release_v291/build.ps1' } elseif ($V292) { 'tools/release_v292/build.ps1' } elseif ($V293) { 'tools/release_v293/build.ps1' } elseif ($V301) { 'tools/release_v301/build.ps1' } elseif ($V302) { 'tools/release_v302/build.ps1' } elseif ($V31) { 'tools/release_v31/build.ps1' } elseif ($V42) { 'tools/release_v42/build.ps1' } elseif ($V421) { 'tools/release_v421/build.ps1' } elseif ($V422) { 'tools/release_v422/build.ps1' } elseif ($V423) { 'tools/release_v423/build.ps1' } elseif ($V43) { 'tools/release_v43/build.ps1' } elseif ($V431) { 'tools/release_v431/build.ps1' } elseif ($V44) { 'tools/release_v44/build.ps1' } else { 'tools/release_v441/build.ps1' }
     & (Join-Path $PSScriptRoot $entry) -GenerateOnly:$GenerateOnly
     if ($LASTEXITCODE) { throw 'Murax build failed' }
     return
