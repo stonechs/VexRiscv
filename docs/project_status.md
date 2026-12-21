@@ -1,5 +1,9 @@
 # 项目状态
 
+## 2026-12-21 V4.6（area）
+
+乘法与移位共用乘法器，CPU 综合 LUT 减少 12.33%。完整构建、CoreMark、Dhrystone 和移位乘法专项仿真通过。36 ns 定向约束下 Fmax 25.976 MHz，27 MHz 未满足。未上板。见 [V4.6](official_v46.md)。
+
 ## 2026-12-19 V4.4 单板验证
 
 SRAM 校验、USER1 定向读写恢复和 USER2 状态均通过。CoreMark 板测 CRC 通过，269334 周期。见 [单板记录](board_v44.md)。
