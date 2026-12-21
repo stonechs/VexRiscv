@@ -1,5 +1,7 @@
 # Murax Tang Nano 4K
 
+最新 area 版本为 **V4.6**。CPU LUT 减少 12.33%，Fmax 25.976 MHz，未满足 27 MHz。运行 ./build.ps1 -V46 构建。见 [V4.6](docs/official_v46.md)。
+
 最新正式版本为 **V4.5.3**。CPU 保持三级流水，Dhrystone 和 CoreMark 固件启用 GP 松弛。布线 Fmax 27.064 MHz，整机 1775 LUT、705 FF、272 ALU。运行 ./build.ps1 -V453 构建，运行 ./tools/release_v453/test_benchmarks.ps1 仿真。详见 [V4.5.3 报告](docs/official_v453.md)。
 
 当前默认配置为 V4.2.2，取指最大未完成请求数为 2，并合并 MEM 写回选择。运行 `./build.ps1` 构建，运行 `./tools/release_v422/test_coremark.ps1` 测试 CoreMark。见 [V4.2.2 报告](docs/official_v422.md)。使用 `./build.ps1 -V421` 重建 V4.2.1。使用 `./build.ps1 -V42` 重建 V4.2。V3.1 可用 `./build.ps1 -V31` 重建。V3.0.2 可用 `./build.ps1 -V302` 重建，V3.0.1 可用 `./build.ps1 -V301` 重建，V3.0.0 可用 `./build.ps1 -V293` 重建。资源和时序见 [V3.1 报告](docs/official_v31.md)。
