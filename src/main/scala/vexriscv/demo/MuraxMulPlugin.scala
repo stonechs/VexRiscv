@@ -35,6 +35,8 @@ class MuraxMulPlugin extends Plugin[VexRiscv] with VexRiscvRegressionArg {
   object MUL_A extends Stageable(SInt(33 bits))
   object MUL_B extends Stageable(SInt(33 bits))
   object IS_MUL extends Stageable(Bool)
+  object SHARED_SHIFT extends Stageable(Bool)
+  object SHIFT_LOW extends Stageable(Bool)
 
   override def getVexRiscvRegressionArgs(): Seq[String] = List("MUL=yes")
 
@@ -61,8 +63,25 @@ class MuraxMulPlugin extends Plugin[VexRiscv] with VexRiscvRegressionArg {
       val op = input(INSTRUCTION)(13 downto 12)
       val signedA = op === B"01" || op === B"10"
       val signedB = op === B"01"
-      insert(MUL_A) := ((signedA && input(RS1).msb) ## input(RS1)).asSInt
-      insert(MUL_B) := ((signedB && input(RS2).msb) ## input(RS2)).asSInt
+      if (sys.env.getOrElse("VEX_MUL_SHIFT", "0") == "1") {
+        val shifter = pipeline.plugins.collectFirst { case p: SharedMulShiftDecode => p }.get
+        import shifter._
+        val shift = input(SHIFT_CTRL) =/= ShiftCtrlEnum.DISABLE
+        val left = input(SHIFT_CTRL) === ShiftCtrlEnum.SLL
+        val amount = input(SRC2)(4 downto 0).asUInt
+        val factorAmount = Mux(left, amount, U(0, 5 bits) - amount)
+        val factor = (U(1, 32 bits) |<< factorAmount).asBits
+        val signA = Mux(shift, input(SHIFT_CTRL) === ShiftCtrlEnum.SRA, signedA) && input(RS1).msb
+        val signB = !shift && signedB && input(RS2).msb
+        insert(MUL_A) := (signA ## input(RS1)).asSInt
+        insert(MUL_B) := (signB ## Mux(shift, factor, input(RS2))).asSInt
+        insert(SHARED_SHIFT) := shift
+        insert(SHIFT_LOW) := Mux(shift, left || amount === 0, op === B"00")
+        insert(GroupedWritebackParts.MUL_LOW_SELECT) := Mux(shift, left || amount === 0, op === B"00")
+      } else {
+        insert(MUL_A) := ((signedA && input(RS1).msb) ## input(RS1)).asSInt
+        insert(MUL_B) := ((signedB && input(RS2).msb) ## input(RS2)).asSInt
+      }
     }
 
     memory plug new Area {
@@ -73,11 +92,20 @@ class MuraxMulPlugin extends Plugin[VexRiscv] with VexRiscvRegressionArg {
           insert(GroupedWritebackParts.MUL_LOW) := product(31 downto 0)
           insert(GroupedWritebackParts.MUL_HIGH) := product(63 downto 32)
         } else {
-          insert(GroupedWritebackParts.MUL_DATA) := Mux(input(INSTRUCTION)(13 downto 12) === B"00", product(31 downto 0), product(63 downto 32))
+          val low = if (sys.env.getOrElse("VEX_MUL_SHIFT", "0") == "1") input(SHIFT_LOW) else input(INSTRUCTION)(13 downto 12) === B"00"
+          insert(GroupedWritebackParts.MUL_DATA) := Mux(low, product(31 downto 0), product(63 downto 32))
         }
-        insert(GroupedWritebackParts.MUL_VALID) := arbitration.isValid && input(IS_MUL)
-      } else when(arbitration.isValid && input(IS_MUL)) {
-        when(input(INSTRUCTION)(13 downto 12) === B"00") {
+        if (sys.env.getOrElse("VEX_MUL_SHIFT", "0") == "1") {
+          insert(GroupedWritebackParts.SHIFT_DATA) := B(0, 32 bits)
+          insert(GroupedWritebackParts.SHIFT_VALID) := False
+          insert(GroupedWritebackParts.MUL_VALID) := arbitration.isValid && (input(IS_MUL) || input(SHARED_SHIFT))
+        } else {
+          insert(GroupedWritebackParts.MUL_VALID) := arbitration.isValid && input(IS_MUL)
+        }
+      } else when(arbitration.isValid && (input(IS_MUL) ||
+          (if (sys.env.getOrElse("VEX_MUL_SHIFT", "0") == "1") input(SHARED_SHIFT) else False))) {
+        val low = if (sys.env.getOrElse("VEX_MUL_SHIFT", "0") == "1") input(SHIFT_LOW) else input(INSTRUCTION)(13 downto 12) === B"00"
+        when(low) {
           output(REGFILE_WRITE_DATA) := product(31 downto 0)
         } otherwise {
           output(REGFILE_WRITE_DATA) := product(63 downto 32)

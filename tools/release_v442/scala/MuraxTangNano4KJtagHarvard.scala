@@ -44,7 +44,9 @@ object MuraxTangNano4KJtagHarvard {
     config.cpuPlugins(indexOf(_.isInstanceOf[RegFilePlugin])) = new RegFilePlugin(
       regFileReadyKind = vexriscv.plugin.SYNC, zeroBoot = false, readInExecute = true
     )
-    if (sys.env.getOrElse("VEX_PIPELINED_SHIFT", "0") == "1") {
+    if (sys.env.getOrElse("VEX_MUL_SHIFT", "0") == "1") {
+      config.cpuPlugins(indexOf(_.isInstanceOf[LightShifterPlugin])) = new SharedMulShiftDecode
+    } else if (sys.env.getOrElse("VEX_PIPELINED_SHIFT", "0") == "1") {
       config.cpuPlugins(indexOf(_.isInstanceOf[LightShifterPlugin])) = new PipelinedInferredShifterPlugin(coarseFirst = true)
     } else if (sys.env.getOrElse("VEX_COARSE_FINE_SHIFT", "0") == "1") {
       config.cpuPlugins(indexOf(_.isInstanceOf[LightShifterPlugin])) = new CoarseFineShifterPlugin(sys.env.getOrElse("VEX_SHIFT_STRIDE", "8").toInt)

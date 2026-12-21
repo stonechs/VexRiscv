@@ -45,3 +45,8 @@ class PipelinedInferredShifterPlugin(coarseFirst: Boolean) extends LightShifterP
     }
   }
 }
+
+// Decode shift instructions without building a separate shifter.
+class SharedMulShiftDecode extends LightShifterPlugin {
+  override def build(pipeline: VexRiscv): Unit = ()
+}
