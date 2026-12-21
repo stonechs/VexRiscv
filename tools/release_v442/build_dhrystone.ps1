@@ -1,4 +1,4 @@
-param([switch]$V26, [switch]$V23, [switch]$V24, [int]$Iterations = 50000, [switch]$Rv32im, [switch]$Relax, [switch]$O3, [switch]$NoInline, [Alias('V22')][switch]$Optimized, [switch]$AllowInline, [switch]$ByteStrings)
+param([string]$OutputDirectory = '', [switch]$GpRelax, [switch]$V26, [switch]$V23, [switch]$V24, [int]$Iterations = 50000, [switch]$Rv32im, [switch]$Relax, [switch]$O3, [switch]$NoInline, [Alias('V22')][switch]$Optimized, [switch]$AllowInline, [switch]$ByteStrings)
 $ErrorActionPreference = 'Stop'
 if ($V26) {
     if ($V23 -or $V24 -or $Rv32im -or $Relax -or $O3 -or $NoInline -or $Optimized -or $AllowInline -or $ByteStrings) { throw 'V26 uses a fixed compiler preset' }
@@ -37,19 +37,22 @@ if ($Relax) { $variant = "relax/$variant" }
 $march = if ($V26) { 'rv32i_zmmul' } elseif ($Rv32im) { 'rv32im' } else { 'rv32i' }
 if ($V23) { $variant = "split4k/$variant" }
 if ($V24) { $variant = "split4k/selectbuiltin/$variant" }
-$out = Join-Path $root "build/v442_dhrystone/$variant"
+if ($GpRelax -and !$Relax) { throw "GpRelax requires Relax" }
+if ($GpRelax) { $variant = "gp/$variant" }
+$out = if ($OutputDirectory) { $OutputDirectory } else { Join-Path $root "build/v442_dhrystone/$variant" }
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 $elf = Join-Path $out 'dhrystone.elf'
 $binary = Join-Path $out 'dhrystone.bin'
 $relaxCompile = if ($Relax) { '-mrelax' } else { '-mno-relax' }
-$relaxLink = if ($Relax) { '--relax,--no-relax-gp' } else { '--no-relax' }
+$relaxLink = if ($GpRelax) { '--relax,--relax-gp' } elseif ($Relax) { '--relax,--no-relax-gp' } else { '--no-relax' }
 $optimization = if ($O3) { @('-O3') } else { @('-O2', '-fno-inline') }
 if ($O3 -and $NoInline) { $optimization = @($optimization) + @('-fno-inline') }
 $flags = @('-std=gnu89') + $optimization + @('-fno-builtin',
     '-fno-tree-loop-distribute-patterns', '-ffreestanding', "-march=$march",
     '-mabi=ilp32', '-msmall-data-limit=0', $relaxCompile,
     '-nostdlib', '-nostartfiles', '-DTIME', "-DDHRY_ITERS=$Iterations",
-    "-Wl,$relaxLink,-Map,$out/dhrystone.map", '-T', (Join-Path (Join-Path $PSScriptRoot 'dhrystone') '../split4k.ld'))
+    "-Wl,$relaxLink,-Map,$out/dhrystone.map", '-T', $(if ($GpRelax) { "$PSScriptRoot/dhrystone_gp.ld" } else { "$PSScriptRoot/split4k.ld" }))
+$start = if ($GpRelax) { "$PSScriptRoot/dhrystone/start_gp.S" } else { "$PSScriptRoot/dhrystone/start.S" }
 if ($Optimized -and !$ByteStrings) { $flags += '-DDHRY_WORD_STRINGS' }
 if ($V24) {
     foreach ($unit in @('dhry_1', 'dhry_2', 'runtime_fixed')) {
@@ -57,9 +60,9 @@ if ($V24) {
         & $gcc @flags @extra '-c' (Join-Path (Join-Path $PSScriptRoot 'dhrystone') "$unit.c") '-o' (Join-Path $out "$unit.o")
         if ($LASTEXITCODE -ne 0) { throw "Compilation failed: $unit" }
     }
-    & $gcc @flags (Join-Path (Join-Path $PSScriptRoot 'dhrystone') 'start.S') (Join-Path $out 'dhry_1.o') (Join-Path $out 'dhry_2.o') (Join-Path $out 'runtime_fixed.o') '-lgcc' '-o' $elf
+    & $gcc @flags $start (Join-Path $out 'dhry_1.o') (Join-Path $out 'dhry_2.o') (Join-Path $out 'runtime_fixed.o') '-lgcc' '-o' $elf
 } else {
-    & $gcc @flags (Join-Path (Join-Path $PSScriptRoot 'dhrystone') 'start.S') (Join-Path (Join-Path $PSScriptRoot 'dhrystone') 'dhry_1.c') (Join-Path (Join-Path $PSScriptRoot 'dhrystone') 'dhry_2.c') (Join-Path (Join-Path $PSScriptRoot 'dhrystone') 'runtime_fixed.c') '-lgcc' '-o' $elf
+    & $gcc @flags $start (Join-Path (Join-Path $PSScriptRoot 'dhrystone') 'dhry_1.c') (Join-Path (Join-Path $PSScriptRoot 'dhrystone') 'dhry_2.c') (Join-Path (Join-Path $PSScriptRoot 'dhrystone') 'runtime_fixed.c') '-lgcc' '-o' $elf
 }
 if ($LASTEXITCODE -ne 0) { throw 'Compilation failed' }
 & $objcopy '-O' 'binary' $elf $binary

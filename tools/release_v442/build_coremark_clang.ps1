@@ -1,4 +1,5 @@
 param(
+    [string]$OutputDirectory = '',
     [string]$CoreMarkRoot = '',
     [switch]$OriginalMain,
     [switch]$GpRelax,
@@ -15,6 +16,7 @@ $out = Join-Path $root $(if ($OriginalMain) { 'build/v442_coremark_clang' } else
 if ($Optimization -ne 'Os') { $out = "${out}_$($Optimization.ToLowerInvariant())" }
 if ($GpRelax) { $out = "${out}_gp" }
 if ($NoUnroll) { $out = "${out}_nounroll" }
+if ($OutputDirectory) { $out = $OutputDirectory }
 New-Item -ItemType Directory -Force $out | Out-Null
 # The Windows LLVM distribution ships the multi-driver LLD as lld-link.exe.
 $linker = Join-Path $out 'ld.lld.exe'

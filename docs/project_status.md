@@ -402,3 +402,7 @@ V2.8 完整构建启用 Gowin Verilog 仿真网表，并复制到构建目录 ne
 ## 2026-12-20 V4.5.2 板级验证
 
 GW1NSR-4C SRAM 校验成功，USER1 固件回读和 USER2 状态通过。CoreMark CRC 和 Dhrystone 50000 次自检通过。未写 Flash。见 [板测记录](board_v452.md)。
+
+## 2026-12-21 V4.5.3
+
+正式固件启用 GP 链接松弛。Dhrystone 100 次 40517 拍，CoreMark 269322 拍。布线 Fmax 27.064 MHz。详见 docs/official_v453.md。尚未上板。
