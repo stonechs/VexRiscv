@@ -1,4 +1,4 @@
-param([string]$OutputDirectory = '', [switch]$GpRelax, [switch]$V26, [switch]$V23, [switch]$V24, [int]$Iterations = 50000, [switch]$Rv32im, [switch]$Relax, [switch]$O3, [switch]$NoInline, [Alias('V22')][switch]$Optimized, [switch]$AllowInline, [switch]$ByteStrings)
+param([string]$OutputDirectory = '', [switch]$GpRelax, [switch]$V26, [switch]$V23, [switch]$V24, [int]$Iterations = 50000, [switch]$Rv32im, [switch]$Relax, [switch]$O3, [switch]$NoInline, [Alias('V22')][switch]$Optimized, [switch]$AllowInline, [switch]$ByteStrings, [switch]$TimerCount)
 $ErrorActionPreference = 'Stop'
 if ($V26) {
     if ($V23 -or $V24 -or $Rv32im -or $Relax -or $O3 -or $NoInline -or $Optimized -or $AllowInline -or $ByteStrings) { throw 'V26 uses a fixed compiler preset' }
@@ -54,6 +54,7 @@ $flags = @('-std=gnu89') + $optimization + @('-fno-builtin',
     "-Wl,$relaxLink,-Map,$out/dhrystone.map", '-T', $(if ($GpRelax) { "$PSScriptRoot/dhrystone_gp.ld" } else { "$PSScriptRoot/split4k.ld" }))
 $start = if ($GpRelax) { "$PSScriptRoot/dhrystone/start_gp.S" } else { "$PSScriptRoot/dhrystone/start.S" }
 if ($Optimized -and !$ByteStrings) { $flags += '-DDHRY_WORD_STRINGS' }
+if ($TimerCount) { $flags += '-DBENCH_TIMER_COUNT=1' }
 if ($V24) {
     foreach ($unit in @('dhry_1', 'dhry_2', 'runtime_fixed')) {
         $extra = if ($unit -ne 'runtime_fixed') { @('-Dstrcpy=__builtin_strcpy', '-Dstrcmp=__builtin_strcmp') } else { @() }

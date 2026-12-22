@@ -1,5 +1,9 @@
 # 项目状态
 
+## V4.6 Mailbox 裁剪实验
+
+移除 Mailbox 独立计数，基准计时改用 Timer A。整机节省 32 FF、32 ALU、7 LUT，布线 Fmax 为 24.963 MHz。定向计时与中断仿真通过，CoreMark 和 Dhrystone 回归通过。未上板。详见 [实验记录](../EXPERIMENT.md)。
+
 ## 2026-12-21 V4.6（area）
 
 乘法与移位共用乘法器，CPU 综合 LUT 减少 12.33%。完整构建、CoreMark、Dhrystone 和移位乘法专项仿真通过。36 ns 定向约束下 Fmax 25.976 MHz，27 MHz 未满足。未上板。见 [V4.6](official_v46.md)。

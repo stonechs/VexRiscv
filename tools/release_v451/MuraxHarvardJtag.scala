@@ -228,16 +228,17 @@ case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false, th
     require(!genXip && dataSp4k)
     val gpioACtrl = Apb3Gpio(gpioWidth = gpioWidth, withReadSync = true)
     io.gpioA <> gpioACtrl.io.gpio
-    val timer = new MuraxCompactTimer()
+    val useTimerCount = sys.env.get("VEX_RELEASE_V46").contains("1")
+    val timer = new MuraxCompactTimer(withBenchmarkCount = useTimerCount)
     timerInterrupt setWhen(timer.io.interrupt)
-    val mailbox = new MuraxDebugMailbox
+    val mailbox = new MuraxDebugMailbox(legacyCycles = !useTimerCount)
     io.debugMailbox := mailbox.io.snapshot
     val apb = apbBridge.io.apb
     val deviceId = apb.PADDR(7 downto 5)
     val regIndex = apb.PADDR(4 downto 2)
     val gpioSel = apb.PSEL(0) && deviceId === 7 && regIndex <= 2
-    val timerSel = apb.PSEL(0) && deviceId === 6 && regIndex <= 5
-    val mailboxSel = apb.PSEL(0) && deviceId === 5 && regIndex <= 2
+    val timerSel = apb.PSEL(0) && deviceId === 6 && regIndex <= (if (useTimerCount) 6 else 5)
+    val mailboxSel = apb.PSEL(0) && deviceId === 5 && regIndex <= (if (useTimerCount) 1 else 2)
     def connectPeripheral(port: Apb3, selected: Bool): Unit = {
       port.PADDR := (apb.PADDR(4 downto 0) & U(0x1c, 5 bits)).resized
       port.PSEL(0) := selected

@@ -4,6 +4,7 @@ param(
     [switch]$OriginalMain,
     [switch]$GpRelax,
     [switch]$NoUnroll,
+    [switch]$TimerCount,
     [ValidateSet('O2','O3','Os','Oz')][string]$Optimization = 'O3',
     [string]$Llvm = 'C:/Users/maco/AppData/Local/Programs/LLVM/bin',
     [string]$RiscvBin = 'C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin'
@@ -37,6 +38,7 @@ $flags = @('--target=riscv32-unknown-elf',"-$Optimization",'-flto','-std=gnu99',
     '-DITERATIONS=1','-DCPU_HZ=27000000u','-I',$port,'-I',$CoreMarkRoot,
     '-Wl,--relax,--gc-sections',$relax,"-Wl,-T,$linkScript")
 if ($NoUnroll) { $flags += '-fno-unroll-loops' }
+if ($TimerCount) { $flags += '-DBENCH_TIMER_COUNT=1' }
 & "$Llvm/clang.exe" @flags $start "$out/core_main.c" `
     "$CoreMarkRoot/core_list_join.c" "$CoreMarkRoot/core_matrix.c" `
     "$CoreMarkRoot/core_state.c" "$CoreMarkRoot/core_util.c" "$port/core_portme.c" $libgcc '-o' "$out/coremark.elf"

@@ -5,15 +5,24 @@ import spinal.lib._
 import spinal.lib.bus.amba3.apb._
 import spinal.lib.misc.{InterruptCtrl, Prescaler, Timer}
 
+// Expose the existing downcounter without adding a second counter.
+class MuraxReadablePrescaler(width: Int) extends Prescaler(width) {
+  val value = out UInt(width bits)
+  value := counter
+}
+
 // Original prescaler and Timer A register map. Timer B is absent.
-class MuraxCompactTimer extends Component {
+class MuraxCompactTimer(withBenchmarkCount: Boolean = false) extends Component {
   val io = new Bundle {
     val apb = slave(Apb3(addressWidth = 5, dataWidth = 32))
     val interrupt = out Bool()
+    val cycleCount = out Bits(32 bits)
   }
-  val prescaler = Prescaler(16)
+  val prescaler = new MuraxReadablePrescaler(16)
   val timer = Timer(16)
+  io.cycleCount := timer.io.value.asBits ## (~prescaler.value).asBits
   val busCtrl = Apb3SlaveFactory(io.apb)
+  if (withBenchmarkCount) busCtrl.read(io.cycleCount, 0x18)
   val prescalerBridge = prescaler.driveFrom(busCtrl, 0x00)
   val timerBridge = timer.driveFrom(busCtrl, 0x0C)(
     ticks = List(True, prescaler.io.overflow),

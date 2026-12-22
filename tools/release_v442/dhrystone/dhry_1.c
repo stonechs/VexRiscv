@@ -18,6 +18,7 @@
 #include "dhry.h"
 #include <string.h>
 #include <stdint.h>
+#include "../benchmark_timer.h"
 #define printf(...) ((void)0)
 #define scanf(...) (0)
 
@@ -142,7 +143,8 @@ main ()
 
   printf ("Execution starts, %d runs through Dhrystone\n", Number_Of_Runs);
 
-  Benchmark_Start_Cycle = *(volatile uint32_t *)0xD0000008u;
+  benchmark_timer_init();
+  Benchmark_Start_Cycle = benchmark_timer_read();
 
   for (Run_Index = 1; Run_Index <= Number_Of_Runs; ++Run_Index)
   {
@@ -190,7 +192,7 @@ main ()
 
   } /* loop "for Run_Index" */
 
-  Benchmark_Elapsed_Cycles = *(volatile uint32_t *)0xD0000008u - Benchmark_Start_Cycle;
+  Benchmark_Elapsed_Cycles = benchmark_timer_read() - Benchmark_Start_Cycle;
   {
     unsigned fail_code = 0;
     if (Int_Glob != 5) fail_code = 1;

@@ -1,5 +1,6 @@
 #include "coremark.h"
 #include "core_portme.h"
+#include "../benchmark_timer.h"
 
 #if PERFORMANCE_RUN
 volatile ee_s32 seed1_volatile = 0, seed2_volatile = 0, seed3_volatile = 0x66;
@@ -13,10 +14,11 @@ ee_u32 default_num_contexts = 1;
 static ee_u32 start_cycles, elapsed_cycles;
 
 void start_time(void) {
-    start_cycles = *(volatile ee_u32 *)0xD0000008u;
+    benchmark_timer_init();
+    start_cycles = benchmark_timer_read();
 }
 void stop_time(void) {
-    elapsed_cycles = *(volatile ee_u32 *)0xD0000008u - start_cycles;
+    elapsed_cycles = benchmark_timer_read() - start_cycles;
 }
 CORE_TICKS get_time(void) { return elapsed_cycles; }
 secs_ret time_in_secs(CORE_TICKS ticks) { return ticks / CPU_HZ; }
