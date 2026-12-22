@@ -1,6 +1,8 @@
 # Murax Tang Nano 4K
 
-当前主线为 **V4.7**。运行 `./build.ps1` 或 `./build.ps1 -V47` 构建，运行 `python -B script/release_v47/test.py` 回归。使用仓库内的定版 Verilog 和固件。整机 1532 LUT、578 FF、196 ALU，Fmax 27.134 MHz，36 ns 定向约束仍有 4 个违规端点。详见 [V4.7 报告](docs/official_v47.md)。
+当前主线为 **V4.8**。见 [V4.8 报告](docs/official_v48.md)。运行 `./build.ps1 -V48` 构建。
+
+历史主线为 **V4.7**。运行 `./build.ps1 -V47` 构建，运行 `python -B script/release_v47/test.py` 回归。使用仓库内的定版 Verilog 和固件。整机 1532 LUT、578 FF、196 ALU，Fmax 27.134 MHz，36 ns 定向约束仍有 4 个违规端点。详见 [V4.7 报告](docs/official_v47.md)。
 
 ## 历史版本
 
