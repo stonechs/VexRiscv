@@ -1,8 +1,8 @@
 # Murax Tang Nano 4K
 
-当前 area 版本为 **V4.8.6**。[资源和验证报告](docs/official_v486.md) · 运行 `./build.ps1` 或 `./build.ps1 -V486` 构建。CPU 综合占用 823 LUT、284 FF、108 ALU。整机布线后为 1286 LUT、522 FF、162 ALU、897 CLS。全局 Fmax 23.286 MHz，未满足 27 MHz。RTL 仿真折算为 3.7130 CoreMark/MHz 和 1.4336 DMIPS/MHz。
+当前 area 版本为 **V4.8.7**。[资源和验证报告](docs/official_v487.md) · 运行 `./build.ps1` 或 `./build.ps1 -V487` 构建。CPU 综合占用 803 LUT、284 FF、108 ALU。相对 V4.8.6，CPU 和整机各少 20 LUT。整机布线后为 1266 LUT、522 FF、162 ALU、877 CLS，少 20 CLS。全局 Fmax 24.606 MHz，未满足 27 MHz。RTL 仿真折算为 3.7130 CoreMark/MHz 和 1.4336 DMIPS/MHz。
 
-[上一版 V4.8.3](docs/official_v483.md) 和 [V4.8.2](docs/official_v482.md) 分别使用 `./build.ps1 -V483` 和 `./build.ps1 -V482` 构建。
+历史 area 版本见 [V4.8.6](docs/official_v486.md)、[V4.8.5](docs/official_v485.md)、[V4.8.4](docs/official_v484.md)、[V4.8.3](docs/official_v483.md) 和 [V4.8.2](docs/official_v482.md)。用对应版本开关构建，例如 `./build.ps1 -V486`。
 
 历史版本 [V4.8.1](docs/official_v481.md) 和 [V4.8](docs/official_v48.md) 分别使用 ./build.ps1 -V481 和 ./build.ps1 -V48 构建。
 

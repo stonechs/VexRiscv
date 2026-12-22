@@ -20,6 +20,7 @@ param(
     [switch]$V442,
     [switch]$V443,
     [switch]$V444,
+    [switch]$V487,
     [switch]$V486,
     [switch]$V485,
     [switch]$V484,
@@ -40,7 +41,11 @@ param(
 $ErrorActionPreference = 'Stop'
 $versions = @($PSBoundParameters.Keys | Where-Object { ($_ -like 'V*' -or $_ -eq 'LegacyDemo') -and $PSBoundParameters[$_] })
 if ($versions.Count -gt 1) { throw 'Select one build version' }
-if ($V486 -or !$versions.Count) {
+if ($V487 -or !$versions.Count) {
+    & "$PSScriptRoot/script/release_v487/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V486) {
     & "$PSScriptRoot/script/release_v486/build.ps1" -GenerateOnly:$GenerateOnly
     return
 }

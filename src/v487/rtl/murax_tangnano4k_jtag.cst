@@ -1,0 +1,11 @@
+IO_LOC "clk27M" 45;
+IO_PORT "clk27M" IO_TYPE=LVCMOS33;
+IO_LOC "reset_n" 15;
+IO_PORT "reset_n" PULL_MODE=UP;
+IO_LOC "LED" 10;
+IO_PORT "LED" IO_TYPE=LVCMOS33 DRIVE=8 BANK_VCCIO=3.3;
+
+# CPU and RAM only; other logic remains free.
+INS_LOC "murax/system_spRam/gowinSp16" BSRAM_R10[4];
+INS_LOC "murax/system_spRam/gowinSp16_1" BSRAM_R10[5];
+# CPU logic only; hard blocks are constrained separately.
