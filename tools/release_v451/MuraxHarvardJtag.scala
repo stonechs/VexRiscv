@@ -231,14 +231,14 @@ case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false, th
     val useTimerCount = sys.env.get("VEX_RELEASE_V46").contains("1")
     val timer = new MuraxCompactTimer(withBenchmarkCount = useTimerCount)
     timerInterrupt setWhen(timer.io.interrupt)
-    val mailbox = new MuraxDebugMailbox(legacyCycles = !useTimerCount)
-    io.debugMailbox := mailbox.io.snapshot
+    val mailbox = if (!useTimerCount) Some(new MuraxDebugMailbox()) else None
+    io.debugMailbox := (if (useTimerCount) B(0, 40 bits) else mailbox.get.io.snapshot)
     val apb = apbBridge.io.apb
     val deviceId = apb.PADDR(7 downto 5)
     val regIndex = apb.PADDR(4 downto 2)
     val gpioSel = apb.PSEL(0) && deviceId === 7 && regIndex <= 2
     val timerSel = apb.PSEL(0) && deviceId === 6 && regIndex <= (if (useTimerCount) 6 else 5)
-    val mailboxSel = apb.PSEL(0) && deviceId === 5 && regIndex <= (if (useTimerCount) 1 else 2)
+    val mailboxSel = if (useTimerCount) False else apb.PSEL(0) && deviceId === 5 && regIndex <= 2
     def connectPeripheral(port: Apb3, selected: Bool): Unit = {
       port.PADDR := (apb.PADDR(4 downto 0) & U(0x1c, 5 bits)).resized
       port.PSEL(0) := selected
@@ -248,14 +248,17 @@ case class MuraxHarvardJtag(config : MuraxConfig, twoStage : Boolean = false, th
     }
     connectPeripheral(gpioACtrl.io.apb, gpioSel)
     connectPeripheral(timer.io.apb, timerSel)
-    connectPeripheral(mailbox.io.apb, mailboxSel)
+    if (!useTimerCount) connectPeripheral(mailbox.get.io.apb, mailboxSel)
+    val mailboxData = if (useTimerCount) B(0, 32 bits) else mailbox.get.io.apb.PRDATA
+    val mailboxReady = if (useTimerCount) True else mailbox.get.io.apb.PREADY
+    val mailboxError = if (useTimerCount) False else mailbox.get.io.apb.PSLVERROR
     apb.PRDATA := Mux(gpioSel, gpioACtrl.io.apb.PRDATA, B(0, 32 bits)) |
       Mux(timerSel, timer.io.apb.PRDATA, B(0, 32 bits)) |
-      Mux(mailboxSel, mailbox.io.apb.PRDATA, B(0, 32 bits))
+      Mux(mailboxSel, mailboxData, B(0, 32 bits))
     apb.PREADY := Mux(gpioSel, gpioACtrl.io.apb.PREADY,
-      Mux(timerSel, timer.io.apb.PREADY, Mux(mailboxSel, mailbox.io.apb.PREADY, True)))
+      Mux(timerSel, timer.io.apb.PREADY, Mux(mailboxSel, mailboxReady, True)))
     apb.PSLVERROR := (gpioSel && gpioACtrl.io.apb.PSLVERROR) ||
-      (timerSel && timer.io.apb.PSLVERROR) || (mailboxSel && mailbox.io.apb.PSLVERROR) ||
+      (timerSel && timer.io.apb.PSLVERROR) || (mailboxSel && mailboxError) ||
       (apb.PSEL(0) && !(gpioSel || timerSel || mailboxSel))
 
     val address = dataMaster.cmd.address

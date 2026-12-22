@@ -14,9 +14,9 @@ New-Item -ItemType Directory -Force -Path $sim | Out-Null
 $env:PATH="$Suite/bin;$Suite/lib;C:/Program Files/Git/usr/bin;$env:PATH"
 $env:VERILATOR_ROOT="$Suite/share/verilator"
 $prim='C:/Gowin/Gowin_V1.9.11.03_Education_x64/IDE/simlib/gw1n/prim_sim.v'
-& "$Suite/bin/verilator_bin.exe" --cc --timing --main --exe --Mdir "$sim/obj" --top-module coremark_v25_tb -Wno-fatal "$rtl/MuraxJtag.v" $prim "$root/tests/benchmarks/benchmark_word_tb.v" *> "$sim/verilate.log"
+& "$Suite/bin/verilator_bin.exe" --cc --timing --main --exe --Mdir "$sim/obj" --top-module benchmark_ram_tb -Wno-fatal "$rtl/MuraxJtag.v" $prim "$root/tests/benchmarks/benchmark_ram_tb.v" *> "$sim/verilate.log"
 if ($LASTEXITCODE) { throw 'Verilator failed' }
-& make.exe -C "$sim/obj" -f Vcoremark_v25_tb.mk -j4 'USER_CPPFLAGS=-std=gnu++17' *> "$sim/compile.log"
+& make.exe -C "$sim/obj" -f Vbenchmark_ram_tb.mk -j4 'USER_CPPFLAGS=-std=gnu++17' *> "$sim/compile.log"
 if ($LASTEXITCODE) { throw 'Compilation failed' }
 $cases=@(
     @('dhrystone_100',"$firm/dhrystone_100/dhrystone.bin"),
@@ -30,7 +30,7 @@ foreach ($case in $cases) {
     if ($LASTEXITCODE) { throw 'Image preparation failed' }
     Push-Location $dir
     try {
-        & "$sim/obj/Vcoremark_v25_tb.exe" *> simulation.log
+        & "$sim/obj/Vbenchmark_ram_tb.exe" *> simulation.log
         if ($LASTEXITCODE -or !(Select-String simulation.log -Pattern 'PASS benchmark cycles=' -Quiet)) { throw 'Benchmark failed' }
         Write-Output "$($case[0]) $(Select-String simulation.log -Pattern 'PASS benchmark cycles=')"
     } finally { Pop-Location }

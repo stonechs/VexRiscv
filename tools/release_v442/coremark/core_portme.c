@@ -14,6 +14,9 @@ ee_u32 default_num_contexts = 1;
 static ee_u32 start_cycles, elapsed_cycles;
 
 void start_time(void) {
+#ifdef BENCH_RAM_RESULT
+    benchmark_result_begin();
+#endif
     benchmark_timer_init();
     start_cycles = benchmark_timer_read();
 }
@@ -33,5 +36,9 @@ int ee_printf(const char *fmt, ...) { (void)fmt; return 0; }
 /* CRC status only. Short runs do not meet the official 10-second rule. */
 void coremark_report(int errors, int known_id, ee_u32 cycles) {
     ee_u32 status = (errors == 0 && known_id >= 0) ? 0x80000000u : 0xC0000000u;
+#ifdef BENCH_RAM_RESULT
+    benchmark_result_write(status, cycles, (unsigned int)errors);
+#else
     *(volatile ee_u32 *)0xD0000000u = status | (cycles & 0x3FFFFFFFu);
+#endif
 }

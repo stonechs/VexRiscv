@@ -168,6 +168,7 @@ if ($env:VEX_RELEASE_V445 -eq '1') {
     $project = $project.Replace('../../src/jtag/murax_tangnano4k_jtag_compact.v', '../../tools/release_v445/top.v')
 }
 if ($env:VEX_RELEASE_V46 -eq '1') {
+    $project = $project.Replace('../../tools/release_v445/top.v', '../../tools/release_v46/top.v')
     Add-Content -LiteralPath (Join-Path $out 'v445.sdc') -Value 'set_max_delay -from [get_pins {murax/system_spRam/gowinSp16*/DO*}] -to [get_pins {murax/system_instructionRam/ram_ram_*/AD*}] 36'
 }
 [IO.File]::WriteAllText((Join-Path $out 'murax_jtag.gprj'), $project)

@@ -143,6 +143,9 @@ main ()
 
   printf ("Execution starts, %d runs through Dhrystone\n", Number_Of_Runs);
 
+#ifdef BENCH_RAM_RESULT
+  benchmark_result_begin();
+#endif
   benchmark_timer_init();
   Benchmark_Start_Cycle = benchmark_timer_read();
 
@@ -204,8 +207,13 @@ main ()
     else if (Ptr_Glob->variant.var_1.Int_Comp != 17) fail_code = 7;
     else if (Ptr_Glob->variant.var_1.Enum_Comp != Ident_3) fail_code = 8;
     else if (strcmp(Ptr_Glob->variant.var_1.Str_Comp, "DHRYSTONE PROGRAM, SOME STRING") != 0) fail_code = 9;
+#ifdef BENCH_RAM_RESULT
+    benchmark_result_write(fail_code ? 0x40000000u : 0x80000000u,
+                           Benchmark_Elapsed_Cycles, fail_code);
+#else
     *(volatile uint32_t *)0xD0000000u = fail_code ? (0x40000000u | fail_code) :
       (0x80000000u | (Benchmark_Elapsed_Cycles & 0x3fffffffu));
+#endif
     for (;;) __asm__ volatile ("nop");
   }
 }

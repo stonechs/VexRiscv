@@ -1,4 +1,4 @@
-param([string]$OutputDirectory = '', [switch]$GpRelax, [switch]$V26, [switch]$V23, [switch]$V24, [int]$Iterations = 50000, [switch]$Rv32im, [switch]$Relax, [switch]$O3, [switch]$NoInline, [Alias('V22')][switch]$Optimized, [switch]$AllowInline, [switch]$ByteStrings, [switch]$TimerCount)
+param([string]$OutputDirectory = '', [switch]$GpRelax, [switch]$V26, [switch]$V23, [switch]$V24, [int]$Iterations = 50000, [switch]$Rv32im, [switch]$Relax, [switch]$O3, [switch]$NoInline, [Alias('V22')][switch]$Optimized, [switch]$AllowInline, [switch]$ByteStrings, [switch]$TimerCount, [switch]$RamResult)
 $ErrorActionPreference = 'Stop'
 if ($V26) {
     if ($V23 -or $V24 -or $Rv32im -or $Relax -or $O3 -or $NoInline -or $Optimized -or $AllowInline -or $ByteStrings) { throw 'V26 uses a fixed compiler preset' }
@@ -47,14 +47,19 @@ $relaxCompile = if ($Relax) { '-mrelax' } else { '-mno-relax' }
 $relaxLink = if ($GpRelax) { '--relax,--relax-gp' } elseif ($Relax) { '--relax,--no-relax-gp' } else { '--no-relax' }
 $optimization = if ($O3) { @('-O3') } else { @('-O2', '-fno-inline') }
 if ($O3 -and $NoInline) { $optimization = @($optimization) + @('-fno-inline') }
+if ($RamResult -and !$GpRelax) { throw 'RamResult requires GpRelax' }
+$linkScript = if ($RamResult) { "$root/tools/release_v46/benchmark_gp.ld" } elseif ($GpRelax) { "$PSScriptRoot/dhrystone_gp.ld" } else { "$PSScriptRoot/split4k.ld" }
 $flags = @('-std=gnu89') + $optimization + @('-fno-builtin',
     '-fno-tree-loop-distribute-patterns', '-ffreestanding', "-march=$march",
     '-mabi=ilp32', '-msmall-data-limit=0', $relaxCompile,
     '-nostdlib', '-nostartfiles', '-DTIME', "-DDHRY_ITERS=$Iterations",
-    "-Wl,$relaxLink,-Map,$out/dhrystone.map", '-T', $(if ($GpRelax) { "$PSScriptRoot/dhrystone_gp.ld" } else { "$PSScriptRoot/split4k.ld" }))
+    "-Wl,$relaxLink,-Map,$out/dhrystone.map", '-T', $linkScript)
 $start = if ($GpRelax) { "$PSScriptRoot/dhrystone/start_gp.S" } else { "$PSScriptRoot/dhrystone/start.S" }
 if ($Optimized -and !$ByteStrings) { $flags += '-DDHRY_WORD_STRINGS' }
 if ($TimerCount) { $flags += '-DBENCH_TIMER_COUNT=1' }
+if ($RamResult) {
+    $flags += '-DBENCH_RAM_RESULT=1'
+}
 if ($V24) {
     foreach ($unit in @('dhry_1', 'dhry_2', 'runtime_fixed')) {
         $extra = if ($unit -ne 'runtime_fixed') { @('-Dstrcpy=__builtin_strcpy', '-Dstrcmp=__builtin_strcmp') } else { @() }

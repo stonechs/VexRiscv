@@ -1,7 +1,7 @@
 // Adapted from GoWinJtagLoader sync testbench ff1b2e8.
 `timescale 1ns/1ps
 `default_nettype none
-module jtag_user1_word_loader_sync_tb #(parameter USER2_SCAN_WIDTH = 80, parameter USER2_SYS_SYNC = 0, parameter V442_MAP = 0, parameter COMPACT_PC = 0);
+module jtag_user1_word_loader_sync_tb #(parameter USER2_SCAN_WIDTH = 80, parameter USER2_SYS_SYNC = 0, parameter V442_MAP = 0, parameter COMPACT_PC = 0, parameter RAM_RESULTS = 0);
    reg sys_clk = 1'b0;
    reg tck = 1'b0;
    reg rst = 1'b1;
@@ -182,6 +182,36 @@ module jtag_user1_word_loader_sync_tb #(parameter USER2_SCAN_WIDTH = 80, paramet
       repeat (8) @(posedge sys_clk);
       rst = 1'b0;
       repeat (8) @(posedge sys_clk);
+
+      if (RAM_RESULTS) begin
+         scan_user1({1'b1, 8'h04, 24'd0}, sampled); // HOLD
+         wait_idle();
+         if (!hold) $fatal(1, "HOLD failed");
+         scan_user1({1'b1, 8'h01, 24'd0}, sampled); // program address
+         scan_user1({1'b1, 8'h02, 24'd0}, sampled); // WRITE
+         scan_user1({1'b0, 32'h000022b7}, sampled); // lui x5, 0x2
+         scan_user1({1'b0, 32'h80000337}, sampled); // lui x6, 0x80000
+         scan_user1({1'b0, 32'h07b00393}, sampled); // addi x7, x0, 123
+         scan_user1({1'b0, 32'h0072a223}, sampled); // sw x7, 4(x5)
+         scan_user1({1'b0, 32'h0002a423}, sampled); // sw x0, 8(x5)
+         scan_user1({1'b0, 32'h0062a023}, sampled); // sw x6, 0(x5)
+         scan_user1({1'b0, 32'h0000006f}, sampled); // loop
+         scan_user1({1'b1, 8'h05, 24'd0}, sampled); // RESUME
+         repeat (2000) @(posedge sys_clk);
+         scan_user1({1'b1, 8'h04, 24'd0}, sampled); // HOLD after completion
+         wait_idle();
+         if (!hold) $fatal(1, "final HOLD failed");
+         scan_user1({1'b1, 8'h01, 24'h002000}, sampled);
+         scan_user1({1'b1, 8'h03, 24'd0}, sampled);
+         scan_user1({1'b0, 32'd0}, sampled);
+         if (sampled[31:0] !== 32'h80000000) $fatal(1, "status read %h", sampled);
+         scan_user1({1'b0, 32'd0}, sampled);
+         if (sampled[31:0] !== 32'd123) $fatal(1, "cycles read %h", sampled);
+         scan_user1({1'b1, 8'h06, 24'd0}, sampled);
+         if (sampled[31:0] !== 32'd0) $fatal(1, "detail read %h", sampled);
+         $display("PASS USER1 CPU result RAM read after HOLD");
+         $finish;
+      end
 
       scan_user1({1'b1, 8'h04, 24'd0}, sampled); // HOLD
       wait_idle();

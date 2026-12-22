@@ -1,5 +1,9 @@
 # 项目状态
 
+## V4.6 Mailbox 全部裁剪实验
+
+测试结果写入预留的 32 字节数据 RAM，USER1 在程序结束后复位 CPU 并读回。整机 1632 LUT、596 FF、232 ALU，Fmax 26.272 MHz。完整构建、基准、乘移和 USER1 串行仿真通过。未上板。见 [实验记录](../EXPERIMENT.md)。
+
 ## V4.6 Mailbox 裁剪实验
 
 移除 Mailbox 独立计数，基准计时改用 Timer A。整机节省 32 FF、32 ALU、7 LUT，布线 Fmax 为 24.963 MHz。定向计时与中断仿真通过，CoreMark 和 Dhrystone 回归通过。未上板。详见 [实验记录](../EXPERIMENT.md)。

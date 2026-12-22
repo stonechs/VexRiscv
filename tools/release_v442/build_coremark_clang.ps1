@@ -5,6 +5,7 @@ param(
     [switch]$GpRelax,
     [switch]$NoUnroll,
     [switch]$TimerCount,
+    [switch]$RamResult,
     [ValidateSet('O2','O3','Os','Oz')][string]$Optimization = 'O3',
     [string]$Llvm = 'C:/Users/maco/AppData/Local/Programs/LLVM/bin',
     [string]$RiscvBin = 'C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin'
@@ -29,6 +30,10 @@ $prepare = if ($OriginalMain) { "$port/prepare_main.py" } else { "$PSScriptRoot/
 if ($LASTEXITCODE) { throw 'CoreMark preparation failed' }
 $start = if ($GpRelax) { "$PSScriptRoot/coremark_start_gp.S" } else { "$port/start.S" }
 $linkScript = if ($GpRelax) { "$PSScriptRoot/coremark_gp.ld" } else { "$PSScriptRoot/split4k.ld" }
+if ($RamResult) {
+    if (!$GpRelax) { throw 'RamResult requires GpRelax' }
+    $linkScript = "$root/tools/release_v46/benchmark_gp.ld"
+}
 $relax = if ($GpRelax) { '-Wl,--relax-gp' } else { '-Wl,--no-relax-gp' }
 $flags = @('--target=riscv32-unknown-elf',"-$Optimization",'-flto','-std=gnu99',
     '-march=rv32i_zmmul','-mabi=ilp32','-mrelax','-msmall-data-limit=0',
@@ -39,6 +44,7 @@ $flags = @('--target=riscv32-unknown-elf',"-$Optimization",'-flto','-std=gnu99',
     '-Wl,--relax,--gc-sections',$relax,"-Wl,-T,$linkScript")
 if ($NoUnroll) { $flags += '-fno-unroll-loops' }
 if ($TimerCount) { $flags += '-DBENCH_TIMER_COUNT=1' }
+if ($RamResult) { $flags += '-DBENCH_RAM_RESULT=1' }
 & "$Llvm/clang.exe" @flags $start "$out/core_main.c" `
     "$CoreMarkRoot/core_list_join.c" "$CoreMarkRoot/core_matrix.c" `
     "$CoreMarkRoot/core_state.c" "$CoreMarkRoot/core_util.c" "$port/core_portme.c" $libgcc '-o' "$out/coremark.elf"
