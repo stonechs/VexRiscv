@@ -1,8 +1,10 @@
 # Murax Tang Nano 4K
 
-当前主线为 **V4.8**。见 [V4.8 报告](docs/official_v48.md)。运行 `./build.ps1 -V48` 构建。
+当前 area 版本为 **V4.8.2**。[资源和验证报告](docs/official_v482.md) · 运行 ./build.ps1 或 ./build.ps1 -V482 构建。CPU 核含取指 FIFO 共 916 LUT、336 FF、108 ALU。整机 1363 LUT、575 FF、162 ALU、995 CLS。全局 Fmax 24.732 MHz，未满足 27 MHz。RTL 仿真折算为 3.7130 CoreMark/MHz 和 1.4336 DMIPS/MHz。
 
-历史主线为 **V4.7**。运行 `./build.ps1 -V47` 构建，运行 `python -B script/release_v47/test.py` 回归。使用仓库内的定版 Verilog 和固件。整机 1532 LUT、578 FF、196 ALU，Fmax 27.134 MHz，36 ns 定向约束仍有 4 个违规端点。详见 [V4.7 报告](docs/official_v47.md)。
+历史版本 [V4.8.1](docs/official_v481.md) 和 [V4.8](docs/official_v48.md) 分别使用 ./build.ps1 -V481 和 ./build.ps1 -V48 构建。
+
+历史主线为 **V4.7**。运行 `./build.ps1 -V47` 构建，运行 `python -B script/release_v47/test.py` 回归。使用仓库内的定版 Verilog 和固件。整机 1532 LUT、578 FF、196 ALU，Fmax 27.134 MHz。详见 [V4.7 报告](docs/official_v47.md)。
 
 ## 历史版本
 
