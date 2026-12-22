@@ -1,5 +1,9 @@
 # 项目状态
 
+## 2026-12-21 V4.6.2（area）
+
+正式采用 14 位跳转目标。整机 1643 LUT、578 FF、196 ALU，Fmax 24.922 MHz。CoreMark、Dhrystone 和乘移仿真通过，27 MHz 约束未满足，尚未上板。高位跳转目标会回绕。见 [资源报告](../tools/release_v462/resources.md)。
+
 ## 2026-12-21 14 位跳转目标实验
 
 减少 36 ALU、18 FF，增加 11 LUT。Fmax 24.922 MHz，基准周期不变。布局约束有调整，未上板。默认保持 32 位。见 [实验记录](target14_study.md)。

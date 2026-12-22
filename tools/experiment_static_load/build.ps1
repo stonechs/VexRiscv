@@ -178,6 +178,10 @@ if ($env:VEX_RELEASE_V44 -eq '1') {
     $tcl = $tcl.Replace('run all', "set_option -place_option 2`nset_option -route_option 1`nrun all")
 }
 [IO.File]::WriteAllText((Join-Path $out 'run.tcl'), $tcl)
+if ($env:VEX_TARGET_WIDTH -eq '14') {
+    & python -B (Join-Path $root 'tools/release_v46/filter_target_constraints.py') $out
+    if ($LASTEXITCODE) { throw 'Target placement adjustment failed' }
+}
 if ($GenerateOnly) { return }
 Push-Location $out
 try {
