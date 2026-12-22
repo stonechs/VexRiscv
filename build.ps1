@@ -20,7 +20,7 @@ param(
     [switch]$V442,
     [switch]$V443,
     [switch]$V444,
-    [switch]$V46,
+    [Alias('V461')][switch]$V46,
     [switch]$V453,
     [switch]$V452,
     [switch]$V451,

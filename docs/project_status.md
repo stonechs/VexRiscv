@@ -1,8 +1,8 @@
 # 项目状态
 
-## V4.6 Mailbox 全部裁剪实验
+## 2026-12-26 V4.6.1（area）
 
-测试结果写入预留的 32 字节数据 RAM，USER1 在程序结束后复位 CPU 并读回。整机 1632 LUT、596 FF、232 ALU，Fmax 26.272 MHz。完整构建、基准、乘移和 USER1 串行仿真通过。未上板。见 [实验记录](../EXPERIMENT.md)。
+裁剪整个 Mailbox，基准计时复用 Timer A，测试结果写入预留的 32 字节数据 RAM。USER1 在程序结束后复位 CPU 并读回。整机 1632 LUT、596 FF、232 ALU，Fmax 26.272 MHz。完整构建、基准、乘移和 USER1 串行仿真通过。未上板。见 [V4.6.1](official_v461.md)。
 
 ## V4.6 Mailbox 裁剪实验
 

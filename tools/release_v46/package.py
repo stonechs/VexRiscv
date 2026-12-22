@@ -1,4 +1,4 @@
-"""Package a V4.6 build using the V4.5.2 firmware and board scripts."""
+"""Package a V4.6.1 build using the V4.5.2 firmware and board scripts."""
 import argparse
 import hashlib
 from pathlib import Path
@@ -17,7 +17,7 @@ def main():
         raise FileExistsError(out)
     pnr = build / "impl/pnr"
     files = {
-        pnr / "murax_jtag.fs": "MuraxV4.6.fs",
+        pnr / "murax_jtag.fs": "MuraxV4.6.1.fs",
         pnr / "murax_jtag.vo": "netlist/murax_jtag_post_pnr.v",
         pnr / "murax_jtag_tr_content.html": "reports/murax_jtag_tr_content.html",
         pnr / "murax_jtag.rpt.txt": "reports/murax_jtag.rpt.txt",
@@ -26,7 +26,11 @@ def main():
         build / "generated/MuraxJtag.v": "MuraxJtag.v",
         build / "murax_v445.cst": "rtl/murax_tangnano4k_jtag.cst",
         build / "v445.sdc": "rtl/murax_tangnano4k_jtag.sdc",
-        Path(__file__).parent / "README.md": "README.md",
+        Path(__file__).parent / "top.v": "rtl/top.v",
+        Path(__file__).parent / "read_results.ps1": "read_results.ps1",
+        Path(__file__).parent / "delivery_readme.md": "README.md",
+        Path(__file__).parents[1] / "jtag_port/host/murax_read_results.py":
+            "tools/jtag_port/host/murax_read_results.py",
         Path(__file__).parent / "resources.md": "reports/resources.md",
     }
     firmware = build.parent / "v46_firmware"
@@ -40,12 +44,13 @@ def main():
     for f in files:
         if not f.is_file():
             raise FileNotFoundError(f)
-    shutil.copytree(base, out, ignore=shutil.ignore_patterns("logs", "SHA256SUMS.txt"))
-    (out / "MuraxV4.5.2.fs").rename(out / "MuraxV4.6.fs")
-    (out / "MuraxV4.5.2.gprj").rename(out / "MuraxV4.6.gprj")
+    shutil.copytree(base, out, ignore=shutil.ignore_patterns(
+        "logs", "SHA256SUMS.txt", "murax_compact_debug.py"))
+    (out / "MuraxV4.5.2.fs").rename(out / "MuraxV4.6.1.fs")
+    (out / "MuraxV4.5.2.gprj").rename(out / "MuraxV4.6.1.gprj")
     for path in out.rglob("*"):
         if path.is_file() and path.suffix.lower() in (".ps1", ".tcl", ".gprj"):
-            text = path.read_text(encoding="utf-8-sig").replace("MuraxV4.5.2.", "MuraxV4.6.")
+            text = path.read_text(encoding="utf-8-sig").replace("MuraxV4.5.2.", "MuraxV4.6.1.")
             path.write_text(text, encoding="utf-8")
     for src, name in files.items():
         dest = out / name
@@ -53,6 +58,11 @@ def main():
         if dest.exists():
             dest.chmod(stat.S_IREAD | stat.S_IWRITE)
         shutil.copy2(src, dest)
+    # Preserve the familiar entry point with the new RAM-based reader.
+    debug_entry = out / "read_debug.ps1"
+    if debug_entry.exists():
+        debug_entry.chmod(stat.S_IREAD | stat.S_IWRITE)
+    shutil.copy2(out / "read_results.ps1", debug_entry)
     lines = [hashlib.sha256(f.read_bytes()).hexdigest() + "  " + f.relative_to(out).as_posix()
              for f in sorted(p for p in out.rglob("*") if p.is_file())]
     (out / "SHA256SUMS.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
