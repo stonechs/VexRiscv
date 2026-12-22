@@ -1,7 +1,8 @@
 param(
     [string]$Suite='C:/Users/maco/AppData/Local/oss-cad-suite',
     [string]$RtlDirectory='',
-    [string]$FirmwareDirectory=''
+    [string]$FirmwareDirectory='',
+    [string]$SimulationDirectory=''
 )
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path "$PSScriptRoot/../..").Path.Replace('\','/')
@@ -9,7 +10,7 @@ if (!$RtlDirectory) { $RtlDirectory="$root/build/v46_soc/generated" }
 if (!$FirmwareDirectory) { $FirmwareDirectory="$root/build/v46_firmware" }
 $rtl=(Resolve-Path -LiteralPath $RtlDirectory).Path.Replace('\','/')
 $firm=(Resolve-Path -LiteralPath $FirmwareDirectory).Path.Replace('\','/')
-$sim="$root/build/v46_bench_sim"
+$sim=if ($SimulationDirectory) { $SimulationDirectory } else { "$root/build/v46_bench_sim" }
 New-Item -ItemType Directory -Force -Path $sim | Out-Null
 $env:PATH="$Suite/bin;$Suite/lib;C:/Program Files/Git/usr/bin;$env:PATH"
 $env:VERILATOR_ROOT="$Suite/share/verilator"

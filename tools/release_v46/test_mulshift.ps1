@@ -1,9 +1,9 @@
-param([string]$RtlDirectory = '')
+param([string]$RtlDirectory = '', [string]$SimulationDirectory = '', [string]$OutputDirectory = '')
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot/../..").Path.Replace('\', '/')
 if (!$RtlDirectory) { $RtlDirectory = "$root/build/v46_soc/generated" }
 $bin = 'C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin'
-$out = "$root/build/mulshift_directed"
+$out = if ($OutputDirectory) { $OutputDirectory } else { "$root/build/mulshift_directed" }
 New-Item -ItemType Directory -Force $out | Out-Null
 & python -B "$root/tests/mulshift/make_cases.py" "$out/cases.inc"
 if ($LASTEXITCODE) { throw 'Case generation failed' }
@@ -25,7 +25,7 @@ foreach ($case in @('mulshift', 'exhaustive')) {
   if ($LASTEXITCODE) { throw 'Image preparation failed' }
   Copy-Item "$RtlDirectory/*.bin" "$out/$case" -Force
 }
-$sim = "$root/build/v46_bench_sim/obj/Vbenchmark_ram_tb.exe"
+$sim = if ($SimulationDirectory) { "$SimulationDirectory/obj/Vbenchmark_ram_tb.exe" } else { "$root/build/v46_bench_sim/obj/Vbenchmark_ram_tb.exe" }
 if (!(Test-Path $sim)) { throw 'Run test_benchmarks.ps1 to build the RTL simulator first' }
 foreach ($case in @('mulshift', 'exhaustive')) {
   Push-Location "$out/$case"

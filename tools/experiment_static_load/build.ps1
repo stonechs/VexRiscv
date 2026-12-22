@@ -28,6 +28,7 @@ foreach ($path in @($upstream, $java, $launcher, $gowin, $jtag)) {
 }
 $work = Join-Path $root $(if ($env:VEX_RELEASE_V452 -eq '1') { 'build/v452_sbt' } elseif ($env:VEX_RELEASE_V451 -eq '1') { 'build/v451_sbt' } elseif ($env:VEX_RELEASE_V445 -eq '1') { 'build/v445_sbt' } elseif ($env:VEX_RELEASE_V442 -eq '1') { 'build/v442_sbt' } elseif ($env:VEX_RELEASE_V441 -eq '1') { 'build/v441_sbt' } elseif ($env:VEX_RELEASE_V44 -eq '1') { 'build/v44_sbt' } else { 'build/exp_static_load_sbt' })
 if ($env:VEX_BUILD_DIRECTORY) { $work = Join-Path $root 'build/v453_sbt' }
+if ($env:VEX_SBT_DIRECTORY) { $work = $env:VEX_SBT_DIRECTORY }
 $stage = Join-Path $work 'build/fast_address_sbt'
 $local = Join-Path $work 'local'
 $out = Join-Path $root $(if ($env:VEX_RELEASE_V442 -eq '1') { 'build/v442_soc' } elseif ($env:VEX_RELEASE_V441 -eq '1') { 'build/v441_soc' } elseif ($env:VEX_RELEASE_V44 -eq '1') { 'build/v44_soc' } elseif ($env:VEX_RELEASE_V431 -eq '1') { 'build/v43_user2_sys_soc' } elseif ($env:VEX_RELEASE_V43 -eq '1') { 'build/v43_soc' } elseif ($env:VEX_RELEASE_V423 -eq '1') { 'build/v423_soc' } elseif ($env:VEX_RELEASE_V422 -eq '1') { 'build/v422_soc' } elseif ($env:VEX_RELEASE_V421 -eq '1') { 'build/v421_soc' } elseif ($env:VEX_RELEASE_V42 -eq '1') { 'build/v42_soc' } elseif ($BusLoaderGuard) { 'build/v31_soc' } elseif ($TimingDecision) { 'build/v302_soc' } else { 'build/exp_static_load_soc' })

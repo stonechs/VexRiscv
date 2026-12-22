@@ -1,5 +1,9 @@
 # 项目状态
 
+## 2026-12-21 EX 乘移实验
+
+EX 计算方案布线 1680 LUT、627 FF、232 ALU，Fmax 26.080 MHz。CoreMark、Dhrystone 和乘移测试通过，周期与 V4.6.1 相同。默认保留 MEM 计算。未上板。见 [实验记录](mul_ex_study.md)。
+
 ## 2026-12-26 V4.6.1（area）
 
 裁剪整个 Mailbox，基准计时复用 Timer A，测试结果写入预留的 32 字节数据 RAM。USER1 在程序结束后复位 CPU 并读回。整机 1632 LUT、596 FF、232 ALU，Fmax 26.272 MHz。完整构建、基准、乘移和 USER1 串行仿真通过。未上板。见 [V4.6.1](official_v461.md)。
