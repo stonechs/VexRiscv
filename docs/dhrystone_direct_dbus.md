@@ -18,4 +18,4 @@
 
 Gowin SRAM 校验、JTAG 回读、Dhrystone 自检通过。未写 Flash。Fmax 仅高于约束 0.304 MHz，仍有 PR1014 通用时钟布线警告。
 
-使用 `./tools/jtag_port/build.ps1 -DirectDBus` 构建。位流与日志位于 `build/jtag_direct_dbus/`，波形为 `load_timing.vcd`。
+使用 `./script/jtag_port/build.ps1 -DirectDBus` 构建。位流与日志位于 `build/jtag_direct_dbus/`，波形为 `load_timing.vcd`。

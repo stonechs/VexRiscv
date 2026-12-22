@@ -22,4 +22,4 @@ CoreMark Verilator CRC 通过，269334 周期。RTL 与 V4.3.1 仅 Git 版本注
 
 ## 复现
 
-运行 `./build.ps1 -V44`，CoreMark 回归运行 `./tools/release_v44/test_coremark.ps1`。布线报告位于 `build/v44_soc/impl/pnr/`。约束源文件为 `src/jtag/murax_tangnano4k_jtag_v44.cst`。
+运行 `./build.ps1 -V44`，CoreMark 回归运行 `./script/release_v44/test_coremark.ps1`。布线报告位于 `build/v44_soc/impl/pnr/`。约束源文件为 `src/jtag/murax_tangnano4k_jtag_v44.cst`。

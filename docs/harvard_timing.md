@@ -26,8 +26,8 @@
 ## 复现
 
 ```powershell
-.\tools\harvard\test.ps1 -ThreeStage -TimingVariants
-.\tools\jtag_port\build.ps1 -Harvard -ThreeStage -AluOnlyMemoryBypass -FastFetchEnable
+.\script\harvard\test.ps1 -ThreeStage -TimingVariants
+.\script\jtag_port\build.ps1 -Harvard -ThreeStage -AluOnlyMemoryBypass -FastFetchEnable
 ```
 
 组合版布线报告位于 `build/jtag_harvard_three_stage_alu_fast_no_uart/impl/pnr/`。各变体 Dhrystone 和 JTAG RTL 回归均通过。

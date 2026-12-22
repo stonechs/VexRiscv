@@ -4,4 +4,4 @@
 
 CoreMark CRC 和 APB 定向仿真通过。公共约束布线 1796 LUT、705 FF、272 ALU、8 BSRAM，Fmax 26.152 MHz，Setup WNS −1.201 ns。**27 MHz 时序未满足，尚未上板。**
 
-详细对比见 [资源报告](../tools/release_v451/resources.md)。交付打包见 `tools/release_v451/README.md`。
+详细对比见 [资源报告](../script/release_v451/resources.md)。交付打包见 `script/release_v451/README.md`。

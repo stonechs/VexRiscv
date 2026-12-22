@@ -19,7 +19,7 @@ APB 定向仿真 20000 拍通过，覆盖 8 种 PSEL 编码及随机数据，比
 ./build.ps1 -V423 -GenerateOnly
 ./build.ps1 -V43
 ./tests/v43_apb/test.ps1
-./tools/release_v43/test_coremark.ps1
+./script/release_v43/test_coremark.ps1
 ```
 
-默认构建为 V4.3。工程、位流和非加密布线网表位于 `build/v43_soc/`。构建在生成 RTL 后通过 `tools/release_v43/patch_apb_prdata.py` 修改 Router 的 PRDATA 逻辑。Gowin 版本为 1.9.11.03 Education。
+默认构建为 V4.3。工程、位流和非加密布线网表位于 `build/v43_soc/`。构建在生成 RTL 后通过 `script/release_v43/patch_apb_prdata.py` 修改 Router 的 PRDATA 逻辑。Gowin 版本为 1.9.11.03 Education。

@@ -15,6 +15,6 @@
 
 复现
 
-`./tools/experiment_v4/build.ps1 -Study pcaddcarry -CoreMark`
+`./script/experiment_v4/build.ps1 -Study pcaddcarry -CoreMark`
 
 报告保存在 `build/studies/pcaddcarry`。Fmax 按 27 MHz 约束下的 Setup WNS 换算。

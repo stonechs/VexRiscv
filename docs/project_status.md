@@ -1,8 +1,12 @@
 # 项目状态
 
+## 2026-12-21 脚本目录迁移
+
+版本脚本及配套源码移至 `script/`，共享链接器保留在 `tools/`。V4.6.2 完整构建及布线通过。
+
 ## 2026-12-21 V4.6.2（area）
 
-正式采用 14 位跳转目标。整机 1643 LUT、578 FF、196 ALU，Fmax 24.922 MHz。CoreMark、Dhrystone 和乘移仿真通过，27 MHz 约束未满足，尚未上板。高位跳转目标会回绕。见 [资源报告](../tools/release_v462/resources.md)。
+正式采用 14 位跳转目标。整机 1643 LUT、578 FF、196 ALU，Fmax 24.922 MHz。CoreMark、Dhrystone 和乘移仿真通过，27 MHz 约束未满足，尚未上板。高位跳转目标会回绕。见 [资源报告](../script/release_v462/resources.md)。
 
 ## 2026-12-21 14 位跳转目标实验
 
@@ -145,7 +149,7 @@ area 分支合入 APB 原选择信号加掩码 OR。布线 Fmax 27.028 MHz，Cor
 
 ## 当前 JTAG 构建配置
 
-默认使用两级流水、数据旁路、直接 D-Bus（pipelineDBus=false）和 RV32I 软件乘除法。使用 ./tools/jtag_port/build.ps1 构建。
+默认使用两级流水、数据旁路、直接 D-Bus（pipelineDBus=false）和 RV32I 软件乘除法。使用 ./script/jtag_port/build.ps1 构建。
 
 ## 两级关闭数据旁路实验
 

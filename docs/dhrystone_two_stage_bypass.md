@@ -11,6 +11,6 @@
 
 两级有旁路实测 56,350,021 周期，约 1127 周期/次。相对两级无旁路同频性能提高 27.95%。计时使用系统周期计数器，频率为板载标称值，未独立测量。
 
-使用 `./tools/jtag_port/build.ps1 -TwoStageBypass` 构建。位流和日志位于 `build/jtag_two_stage_bypass/`。SRAM 校验、JTAG 回读和 Dhrystone 自检通过，未写 Flash。
+使用 `./script/jtag_port/build.ps1 -TwoStageBypass` 构建。位流和日志位于 `build/jtag_two_stage_bypass/`。SRAM 校验、JTAG 回读和 Dhrystone 自检通过，未写 Flash。
 
 布线后 Fmax 仅略高于 27 MHz 约束，保留 PR1014 通用时钟布线警告。高速运行需重新验证时序。

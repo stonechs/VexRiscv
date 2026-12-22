@@ -17,7 +17,7 @@ V4.6 实验配置不实例化 Mailbox，删除 APB 选择和 JTAG 虚拟地址 `
 
 CPU 最后写状态。程序结束后，USER1 Hold 使 CPU 复位并取得 RAM 端口，读取结果时 RAM 内容保留。释放 Hold 后 CPU 从复位入口重新执行。读取前须由上位机等待程序完成。
 
-使用 `python -B tools/jtag_port/host/murax_read_results.py` 读取。默认保持 CPU 复位，传入 `--resume` 可重新启动。该命令会主动 Hold，请在测试结束后使用。
+使用 `python -B script/jtag_port/host/murax_read_results.py` 读取。默认保持 CPU 复位，传入 `--resume` 可重新启动。该命令会主动 Hold，请在测试结束后使用。
 
 ## 资源与时序
 
@@ -35,4 +35,4 @@ CPU 最后写状态。程序结束后，USER1 Hold 使 CPU 复位并取得 RAM �
 
 `./build.ps1 -V46` 完整构建通过。Verilator 基准回归通过，Dhrystone 100 次为 39616 拍，CoreMark 为 269323 拍。乘移及移位专项通过。CoreMark 相对仅移除计数器版多 1 拍，软件重新编译后代码布局发生变化。
 
-`tools/release_v46/test_results_jtag.ps1` 通过 Icarus 模拟 USER1 下载程序、运行写 RAM、Hold 后串行读回。上位机脚本仅完成命令行检查，尚未实板验证。
+`script/release_v46/test_results_jtag.ps1` 通过 Icarus 模拟 USER1 下载程序、运行写 RAM、Hold 后串行读回。上位机脚本仅完成命令行检查，尚未实板验证。

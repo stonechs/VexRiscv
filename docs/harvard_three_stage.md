@@ -38,4 +38,4 @@ Gowin 最差 setup 路径从数据 RAM 经执行旁路和加法逻辑到后续�
 
 ## 复现
 
-运行 `./tools/harvard/test.ps1 -ThreeStage` 对比 Dhrystone。运行 `./tools/jtag_port/build.ps1 -Harvard -ThreeStage` 构建 Gowin 工程，输出在 `build/jtag_harvard_three_stage_no_uart/`。
+运行 `./script/harvard/test.ps1 -ThreeStage` 对比 Dhrystone。运行 `./script/jtag_port/build.ps1 -Harvard -ThreeStage` 构建 Gowin 工程，输出在 `build/jtag_harvard_three_stage_no_uart/`。

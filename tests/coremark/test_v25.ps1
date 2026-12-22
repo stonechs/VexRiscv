@@ -24,7 +24,7 @@ foreach ($mode in $modes) {
     $dir = Join-Path $sim $mode
     New-Item -ItemType Directory -Force $dir | Out-Null
     Get-ChildItem $rtl -Filter '*.bin' -File | Copy-Item -Destination $dir -Force
-    & python -B (Join-Path $root 'tools/harvard/prepare_split4k.py') "$out/$mode.bin" $dir
+    & python -B (Join-Path $root 'script/harvard/prepare_split4k.py') "$out/$mode.bin" $dir
     if ($LASTEXITCODE) { throw 'CoreMark image preparation failed' }
     Push-Location $dir
     try {

@@ -23,7 +23,7 @@ GPIO 综合层级由 5 LUT/64 FF 变为 6 LUT/2 FF。GPIO 单项实验整机 LUT
 
 ```powershell
 ./build.ps1 -V423
-./tools/release_v423/test_coremark.ps1
+./script/release_v423/test_coremark.ps1
 ./tests/v423/test.ps1 -RtlDirectory build/v423_soc/generated
 ```
 

@@ -17,7 +17,7 @@ foreach ($test in $Tests) {
     if ($LASTEXITCODE) { throw "$test GCC failed" }
     & "$bin/riscv-none-elf-objcopy.exe" '-O' 'binary' "$out/test.elf" "$out/test.bin"
     if ($LASTEXITCODE) { throw "$test objcopy failed" }
-    & python -B "$root/tools/harvard/prepare_split4k.py" "$out/test.bin" $out
+    & python -B "$root/script/harvard/prepare_split4k.py" "$out/test.bin" $out
     if ($LASTEXITCODE) { throw "$test image preparation failed" }
     Get-ChildItem $rtlDir -Filter '*.bin' -File | Copy-Item -Destination $out -Force
     Push-Location $out

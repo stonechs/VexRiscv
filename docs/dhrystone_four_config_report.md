@@ -63,6 +63,6 @@ add  x4, x3, x2
 | 两级无旁路 | `-TwoStage` | `build/jtag_two_stage/` |
 | 两级有旁路 | `-TwoStageBypass` | `build/jtag_two_stage_bypass/` |
 
-在项目目录执行 `./tools/jtag_port/build.ps1` 并附加对应参数。固件构建使用 `./tests/dhrystone/build.ps1`，镜像位于 `build/dhrystone/run-50000/dhrystone.bin`。下载和读取步骤见 [dhrystone.md](dhrystone.md)。
+在项目目录执行 `./script/jtag_port/build.ps1` 并附加对应参数。固件构建使用 `./tests/dhrystone/build.ps1`，镜像位于 `build/dhrystone/run-50000/dhrystone.bin`。下载和读取步骤见 [dhrystone.md](dhrystone.md)。
 
 ADD 测试平台位于 `tests/jtag/add_timing_tb.v`（四级）和 `tests/jtag/add_two_stage_tb.v`（两级）。波形与日志位于各版本构建目录，四级使用 `add_timing.vcd`，两级使用 `add_two_stage.vcd`。

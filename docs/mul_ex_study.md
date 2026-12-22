@@ -21,4 +21,4 @@ EX 方案最差报告路径仍为数据 RAM → RS1 → 加法 → 取指控制 
 
 ## 复现
 
-运行 `tools/release_v46/build_mul_ex.ps1`，输出至 `build/v461_mul_ex_soc`。测试可用 `tools/release_v46/test_benchmarks.ps1` 的 `-RtlDirectory`、`-FirmwareDirectory`、`-SimulationDirectory` 指定独立目录，再用 `test_mulshift.ps1` 的 `-RtlDirectory`、`-SimulationDirectory`、`-OutputDirectory` 运行乘移测试。注意使用 V4.6.1 RAM 结果格式的固件。
+运行 `script/release_v46/build_mul_ex.ps1`，输出至 `build/v461_mul_ex_soc`。测试可用 `script/release_v46/test_benchmarks.ps1` 的 `-RtlDirectory`、`-FirmwareDirectory`、`-SimulationDirectory` 指定独立目录，再用 `test_mulshift.ps1` 的 `-RtlDirectory`、`-SimulationDirectory`、`-OutputDirectory` 运行乘移测试。注意使用 V4.6.1 RAM 结果格式的固件。

@@ -16,8 +16,8 @@
 在 `murax_tangnano4k` 目录运行
 
 ```powershell
-./tools/jtag_port/build.ps1
-./tools/jtag_port/test.ps1
+./script/jtag_port/build.ps1
+./script/jtag_port/test.ps1
 ```
 
 位流位于 `build/jtag/impl/pnr/murax_jtag.fs`。JTAG 版本独立于原点灯工程。脚本不会下载或写 Flash。
@@ -43,8 +43,8 @@
 先将 JTAG 版本位流下载到 FPGA 配置 SRAM，之后可加载链接到 `0x80000000` 的 raw binary。镜像最多 8192 字节，需包含启动代码。主机加载会 HOLD、写入、逐字回读比对，成功后 RESUME。失败时 CPU 可能保持 HOLD。
 
 ```powershell
-python ./tools/jtag_port/host/murax_jtag_load.py ./program.bin
-python ./tools/jtag_port/host/murax_jtag_debug.py --count 10
+python ./script/jtag_port/host/murax_jtag_load.py ./program.bin
+python ./script/jtag_port/host/murax_jtag_debug.py --count 10
 ```
 
 工具使用 Windows D2XX/MPSSE，默认选择通道 0，可用 `--ftd2xx` 和 `--channel` 指定。调试命令显示 `STATUS`、`PC`、`DATA` 和 `SEQ`。GoWinJtagLoader 的原加载器针对 16 KiB SERV RAM，本工程主机工具已限制为 8 KiB。

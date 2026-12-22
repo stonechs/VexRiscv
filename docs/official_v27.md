@@ -5,10 +5,10 @@ V2.7 采用三级流水、独立 I/D RAM、ALU 和写回缓冲旁路，增加 Lo
 ## 构建
 
 ```powershell
-./tools/release_v27/build.ps1
-./tools/harvard/test_v27.ps1 -Boot
-./tools/release_v27/build_coremark.ps1
-./tools/release_v27/package_v27.ps1 -SkipBuild
+./script/release_v27/build.ps1
+./script/harvard/test_v27.ps1 -Boot
+./script/release_v27/build_coremark.ps1
+./script/release_v27/package_v27.ps1 -SkipBuild
 ```
 
 CoreMark 主源码默认位于 `D:/2026work/Vex/coremark-rv32i`。可用 `-CoreMarkRoot` 指定其他路径。Dhrystone 使用 `tests/dhrystone/build.ps1 -V26` 固定编译预设。

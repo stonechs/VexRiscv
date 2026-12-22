@@ -6,7 +6,7 @@ V4.2 在 V4 基线上启用 PC 加法复用与加减比较共享进位。保留�
 
 `./build.ps1` 或 `./build.ps1 -V42` 构建 V4.2，输出位于 `build/v42_soc`。仅生成 RTL 使用 `-GenerateOnly`。V3.1 可用 `./build.ps1 -V31` 构建。
 
-`./tools/release_v42/test_coremark.ps1` 运行 CoreMark CRC 回归。
+`./script/release_v42/test_coremark.ps1` 运行 CoreMark CRC 回归。
 
 ## 实验对比
 

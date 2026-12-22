@@ -8,9 +8,9 @@
 
 ```powershell
 ./build.ps1
-./tools/shift_v26/test.ps1 -Boot
-./tools/harvard/test_v28_pipeline.ps1 -Generated build/v26_shift2_soc/generated
-./tools/shift_v26/test_coremark.ps1
+./script/shift_v26/test.ps1 -Boot
+./script/harvard/test_v28_pipeline.ps1 -Generated build/v26_shift2_soc/generated
+./script/shift_v26/test_coremark.ps1
 ```
 
 输出位于 `build/v26_shift2_soc`，明文布线网表位于其 `netlist` 子目录。历史 `dist` 交付件保持原样。`./build.ps1 -LegacyDemo` 保留原始上游点灯构建。

@@ -12,4 +12,4 @@
 
 周期增加 32.33%，同频吞吐下降 24.43%。DMIPS 按 1757 Dhrystones/s 每 DMIPS 换算，未测实板频率。
 
-生成 RTL 使用 `./tools/jtag_port/build.ps1 -TwoStageNoBypassDirect -GenerateOnly`。仿真日志位于 `build/jtag_two_stage_no_bypass_direct/dhrystone_rerun.log`。尚未综合或上板。
+生成 RTL 使用 `./script/jtag_port/build.ps1 -TwoStageNoBypassDirect -GenerateOnly`。仿真日志位于 `build/jtag_two_stage_no_bypass_direct/dhrystone_rerun.log`。尚未综合或上板。

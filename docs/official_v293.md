@@ -63,22 +63,22 @@ Dhrystone 100 次为 44020 拍。CoreMark 单次 CRC 通过，369106 拍，2.709
 | `--no-relax-gp` | 7924 B | 332445 | 3.0080 |
 | `--relax-gp` | 7904 B | 332414 | 3.0083 |
 
-GP 版本 CRC 通过，节省 20 B、减少 31 拍。复现使用 `./tools/release_v293/test_coremark_clang.ps1 -GpRelax`。
+GP 版本 CRC 通过，节省 20 B、减少 31 拍。复现使用 `./script/release_v293/test_coremark_clang.ps1 -GpRelax`。
 
 ```powershell
-./tools/release_v293/test_coremark_clang.ps1
-./tools/release_v293/test_coremark_clang.ps1 -Optimization Os
-./tools/release_v293/test_coremark_clang.ps1 -OriginalMain -Optimization Os
+./script/release_v293/test_coremark_clang.ps1
+./script/release_v293/test_coremark_clang.ps1 -Optimization Os
+./script/release_v293/test_coremark_clang.ps1 -OriginalMain -Optimization Os
 ```
 
 ## 复现
 
 ```powershell
 ./build.ps1
-./tools/release_v293/test.ps1 -Boot
-./tools/harvard/test_v28_pipeline.ps1 -Generated build/v293_soc/generated
-./tools/release_v293/test_coremark.ps1
-./tools/release_v293/package_v293.ps1 -SkipBuild
+./script/release_v293/test.ps1 -Boot
+./script/harvard/test_v28_pipeline.ps1 -Generated build/v293_soc/generated
+./script/release_v293/test_coremark.ps1
+./script/release_v293/package_v293.ps1 -SkipBuild
 ```
 
 V2.9.2 可用 `./build.ps1 -V292` 重建。明文布线网表位于 `build/v293_soc/netlist`，交付件见 [dist/V2.9.3](../dist/V2.9.3/README.md)。

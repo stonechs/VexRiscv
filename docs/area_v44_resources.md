@@ -10,4 +10,4 @@
 
 各版本系统时钟均按 27 MHz 约束，Gowin 1.9.11.03 Education，布局 2、布线 1。V4.4.5 的 PLL 输出仍为标称 20.25 MHz，27 MHz 为静态时序约束。
 
-历史数据来自 [V4.4.1](official_v441.md)、[V4.4.2](../tools/release_v442/resources.md)、[V4.4.3](official_v443.md)、[V4.4.4](official_v444.md)。V4.4.5 来自本次布线报告。各版本均通过 CoreMark CRC，269334 周期。
+历史数据来自 [V4.4.1](official_v441.md)、[V4.4.2](../script/release_v442/resources.md)、[V4.4.3](official_v443.md)、[V4.4.4](official_v444.md)。V4.4.5 来自本次布线报告。各版本均通过 CoreMark CRC，269334 周期。

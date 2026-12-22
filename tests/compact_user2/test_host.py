@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/jtag_port/host"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "script/jtag_port/host"))
 import murax_compact_debug as debug
 
 

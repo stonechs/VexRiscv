@@ -2,9 +2,9 @@
 
 最新 area 版本为 **V4.6**。CPU LUT 减少 12.33%，Fmax 25.976 MHz，未满足 27 MHz。运行 ./build.ps1 -V46 构建。见 [V4.6](docs/official_v46.md)。
 
-最新正式版本为 **V4.5.3**。CPU 保持三级流水，Dhrystone 和 CoreMark 固件启用 GP 松弛。布线 Fmax 27.064 MHz，整机 1775 LUT、705 FF、272 ALU。运行 ./build.ps1 -V453 构建，运行 ./tools/release_v453/test_benchmarks.ps1 仿真。详见 [V4.5.3 报告](docs/official_v453.md)。
+最新正式版本为 **V4.5.3**。CPU 保持三级流水，Dhrystone 和 CoreMark 固件启用 GP 松弛。布线 Fmax 27.064 MHz，整机 1775 LUT、705 FF、272 ALU。运行 ./build.ps1 -V453 构建，运行 ./script/release_v453/test_benchmarks.ps1 仿真。详见 [V4.5.3 报告](docs/official_v453.md)。
 
-当前默认配置为 V4.2.2，取指最大未完成请求数为 2，并合并 MEM 写回选择。运行 `./build.ps1` 构建，运行 `./tools/release_v422/test_coremark.ps1` 测试 CoreMark。见 [V4.2.2 报告](docs/official_v422.md)。使用 `./build.ps1 -V421` 重建 V4.2.1。使用 `./build.ps1 -V42` 重建 V4.2。V3.1 可用 `./build.ps1 -V31` 重建。V3.0.2 可用 `./build.ps1 -V302` 重建，V3.0.1 可用 `./build.ps1 -V301` 重建，V3.0.0 可用 `./build.ps1 -V293` 重建。资源和时序见 [V3.1 报告](docs/official_v31.md)。
+当前默认配置为 V4.2.2，取指最大未完成请求数为 2，并合并 MEM 写回选择。运行 `./build.ps1` 构建，运行 `./script/release_v422/test_coremark.ps1` 测试 CoreMark。见 [V4.2.2 报告](docs/official_v422.md)。使用 `./build.ps1 -V421` 重建 V4.2.1。使用 `./build.ps1 -V42` 重建 V4.2。V3.1 可用 `./build.ps1 -V31` 重建。V3.0.2 可用 `./build.ps1 -V302` 重建，V3.0.1 可用 `./build.ps1 -V301` 重建，V3.0.0 可用 `./build.ps1 -V293` 重建。资源和时序见 [V3.1 报告](docs/official_v31.md)。
 
 CoreMark 和 Dhrystone 源码及编译预设已纳入仓库。运行 `./tools/build_benchmarks.ps1` 构建，详见 [基准测试构建说明](docs/benchmarks.md)。
 
@@ -12,15 +12,15 @@ V2.9.3 使用 EX/MEM 两拍移位和原始 `cmd.ready` 逻辑，关闭 Load 快�
 
 ## V2.5
 
-V2.5 在 V2.4 三级流水基础上关闭静态分支预测和单项 RAS，保留目标预计算与数据旁路。运行 `./tools/release_v25/build.ps1` 构建，运行 `./tools/harvard/test_v25.ps1` 回归。交付件见 [dist/V2.5](dist/V2.5/README.md)，详情见 [V2.5 配置](docs/official_v25.md)。
+V2.5 在 V2.4 三级流水基础上关闭静态分支预测和单项 RAS，保留目标预计算与数据旁路。运行 `./script/release_v25/build.ps1` 构建，运行 `./script/harvard/test_v25.ps1` 回归。交付件见 [dist/V2.5](dist/V2.5/README.md)，详情见 [V2.5 配置](docs/official_v25.md)。
 
 ## V2.3
 
-V2.3 使用简单 ALU 和写回缓冲旁路，8 KiB 指令 RAM 与 4 KiB 单端口数据 RAM。运行 `./tools/jtag_port/build.ps1 -V23` 构建。交付件见 [dist/V2.3](dist/V2.3/README.md)，详情见 [V2.3 配置](docs/official_v23.md)。
+V2.3 使用简单 ALU 和写回缓冲旁路，8 KiB 指令 RAM 与 4 KiB 单端口数据 RAM。运行 `./script/jtag_port/build.ps1 -V23` 构建。交付件见 [dist/V2.3](dist/V2.3/README.md)，详情见 [V2.3 配置](docs/official_v23.md)。
 
-V2.2 JTAG 构建采用[正式三级流水配置](docs/official_harvard.md)，包含独立 I/D RAM、完整数据旁路和单项 RAS。运行 `./tools/jtag_port/build.ps1 -V22` 构建。历史 V2.1 交付件保持原样。
+V2.2 JTAG 构建采用[正式三级流水配置](docs/official_harvard.md)，包含独立 I/D RAM、完整数据旁路和单项 RAS。运行 `./script/jtag_port/build.ps1 -V22` 构建。历史 V2.1 交付件保持原样。
 
-V2.2 交付件见 [dist/V2.2](dist/V2.2/README.md)。使用 `./tools/release_v22/package_v22.ps1` 可重新构建和打包到不存在的输出目录。
+V2.2 交付件见 [dist/V2.2](dist/V2.2/README.md)。使用 `./script/release_v22/package_v22.ps1` 可重新构建和打包到不存在的输出目录。
 
 ## V2.1
 
@@ -38,7 +38,7 @@ V1.1 在 V1.0.1 基础上移除 JTAG 版 UART。独立交付件位于 [dist/V1.1
 
 默认 JTAG 构建使用 VexRiscv 两级流水、数据旁路、同步寄存器堆、关闭取指注入级、直接 D-Bus 和 RV32I 软件乘除法。 JTAG 版已移除 UART 控制器、APB 映射、中断连接和 UART 端口。GPIO、定时器、调试邮箱及 JTAG 保留。
 
-在本目录运行 `./tools/jtag_port/build.ps1` 生成 RTL、Gowin 工程并综合布线。仅生成 RTL 使用 `-GenerateOnly`。输出位于 `build/jtag_two_stage_no_injector_sync/`。V1.0 配置可通过 `-TwoStageBypassDirect` 构建。
+在本目录运行 `./script/jtag_port/build.ps1` 生成 RTL、Gowin 工程并综合布线。仅生成 RTL 使用 `-GenerateOnly`。输出位于 `build/jtag_two_stage_no_injector_sync/`。V1.0 配置可通过 `-TwoStageBypassDirect` 构建。
 
 V1.0.1 已通过 RTL 访存、JTAG 和 Dhrystone 自检，FPGA SRAM 校验及板上 Dhrystone 50,000 次自检通过。板上按标称 27 MHz 折算约 17.50 DMIPS。布线 Fmax 为 26.367 MHz，27 MHz 约束未满足，仍需优化时序。未写 Flash。详见 [版本报告](docs/v1.0.1.md)。
 ## 历史默认板级演示工程
@@ -73,4 +73,4 @@ CPU 插件配置保持 `MuraxConfig.default`。仅将 Murax 声明的主频改�
 
 2026-12-16：SBT 1.6.0 / SpinalHDL 1.13.0 成功生成 Murax RTL；Gowin EDA 1.9.11.03 完成 GW1NSR-4C 综合、布局布线和 `.fs` 位流生成。资源与时序详情见 [`docs/build_report.md`](docs/build_report.md)。
 
-同日纯 GPIO 点灯固件已通过 SRAM Program 下载，用户确认板上 LED 周期亮灭。用 `./tools/led_test/build.ps1` 可从已有生成 RTL 重建，位流位于 `build/led_test/impl/pnr/led_test.fs`。
+同日纯 GPIO 点灯固件已通过 SRAM Program 下载，用户确认板上 LED 周期亮灭。用 `./script/led_test/build.ps1` 可从已有生成 RTL 重建，位流位于 `build/led_test/impl/pnr/led_test.fs`。

@@ -4,7 +4,7 @@ import tempfile
 import unittest
 
 
-SCRIPT = Path(__file__).resolve().parents[2] / "tools/jtag_port/patch_prediction.py"
+SCRIPT = Path(__file__).resolve().parents[2] / "script/jtag_port/patch_prediction.py"
 SPEC = importlib.util.spec_from_file_location("patch_prediction", SCRIPT)
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)

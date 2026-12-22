@@ -10,4 +10,4 @@
 
 两级为 Decode、Execute，关闭 Memory 和 WriteBack 独立级，保留同步寄存器堆。为适配两级，取指不在第二级发起，分支提前处理，Src 在 Execute 插入计算逻辑。四项旁路均关闭。两级版共测得 72,100,023 周期，固件自检通过。时间换算采用标称频率，实际频率未用仪器测量。
 
-运行 `./tools/jtag_port/build.ps1 -TwoStage` 生成独立位流。日志位于 `build/jtag_two_stage/`。SRAM 校验和 JTAG 回读通过，未写 Flash。布线报告有 PR1014 通用时钟布线警告。
+运行 `./script/jtag_port/build.ps1 -TwoStage` 生成独立位流。日志位于 `build/jtag_two_stage/`。SRAM 校验和 JTAG 回读通过，未写 Flash。布线报告有 PR1014 通用时钟布线警告。

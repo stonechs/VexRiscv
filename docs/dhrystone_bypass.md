@@ -18,4 +18,4 @@
 
 开启 Execute、Memory、WriteBack 和 WriteBackBuffer 四项旁路，其他 CPU 配置保持默认。Gowin SRAM Program and Verify 成功，JTAG 镜像回读和固件自检通过。未写 Flash。
 
-在项目目录运行 `./tools/jtag_port/build.ps1 -Bypass` 生成独立的 `build/jtag_bypass/` 位流。下载至 SRAM 后，按 [dhrystone.md](dhrystone.md) 加载同一镜像。日志见 `build/jtag_bypass/`。
+在项目目录运行 `./script/jtag_port/build.ps1 -Bypass` 生成独立的 `build/jtag_bypass/` 位流。下载至 SRAM 后，按 [dhrystone.md](dhrystone.md) 加载同一镜像。日志见 `build/jtag_bypass/`。

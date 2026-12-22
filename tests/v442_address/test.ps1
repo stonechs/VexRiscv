@@ -14,7 +14,7 @@ try {
     if ($LASTEXITCODE) { throw 'Assembly failed' }
     & $obj '-O' 'binary' "$out/test.elf" "$out/test.bin"
     if ($LASTEXITCODE) { throw 'Objcopy failed' }
-    & python -B "$root/tools/harvard/prepare_split4k.py" "$out/test.bin" $out
+    & python -B "$root/script/harvard/prepare_split4k.py" "$out/test.bin" $out
     if ($LASTEXITCODE) { throw 'Image preparation failed' }
     Get-ChildItem $rtl -Filter '*.bin' -File | Copy-Item -Destination $out -Force
     & iverilog -g2012 -s address_tb -o "$out/test.vvp" "$rtl/MuraxJtag.v" $prim "$PSScriptRoot/address_tb.v" *> "$out/compile.log"

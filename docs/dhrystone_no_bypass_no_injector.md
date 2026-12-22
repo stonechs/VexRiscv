@@ -12,4 +12,4 @@
 
 Dhrystone 自检、连续加载与依赖 ADD、JTAG 同步仿真均通过。未综合或上板。
 
-生成 RTL 使用 ./tools/jtag_port/build.ps1 -TwoStageNoBypassNoInjectorSync -GenerateOnly。日志位于 build/jtag_two_stage_no_bypass_no_injector_sync/。
+生成 RTL 使用 ./script/jtag_port/build.ps1 -TwoStageNoBypassNoInjectorSync -GenerateOnly。日志位于 build/jtag_two_stage_no_bypass_no_injector_sync/。

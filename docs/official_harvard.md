@@ -5,8 +5,8 @@
 ## 构建
 
 ```powershell
-./tools/jtag_port/build.ps1 -V22
-./tools/harvard/test_fast_paths.ps1 -V22 -Generate
+./script/jtag_port/build.ps1 -V22
+./script/harvard/test_fast_paths.ps1 -V22 -Generate
 ./tests/dhrystone/build.ps1 -Iterations 100 -V22
 ./tests/dhrystone/build.ps1 -Iterations 100 -V22 -ByteStrings
 ```

@@ -38,7 +38,7 @@ CPU 占 SoC 综合 LUT 的 57.3%、FF 的 45.2%。Gowin 的 ALU 是器件算术�
 在工程目录执行以下命令。需要与 `build.ps1` 相同的 Java、SBT launcher 和 Gowin 安装路径。
 
 ```powershell
-./tools/resource_analysis/run.ps1
+./script/resource_analysis/run.ps1
 ```
 
 生成的 RTL、工程、日志和 `impl/gwsynthesis/analysis_syn_rsc.xml` 位于 `build/resource_analysis/<配置>/`。脚本仅运行综合。已有 RTL 时可用 `-SkipGenerate`。基线与原工程的 CPU 和 SoC 综合计数一致。

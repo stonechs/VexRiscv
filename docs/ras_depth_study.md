@@ -26,7 +26,7 @@ RAS 在执行级指令完成时更新，保存调用的 PC+4。Decode 识别 JAL
 
 三版 Dhrystone、JTAG、地址生成及取指有效性回归通过。1/2 项另用仿真注入错误预测目标，确认执行级纠正且 Dhrystone 通过。默认配置不启用 RAS。
 
-构建使用 `tools/jtag_port/build.ps1 -Harvard -ThreeStage -AluOnlyMemoryBypass -FastFetchEnable -FastAddress -FastOperands -BranchStudy targetstatic -LoadBypassStudy none -LoadSelectStudy legacy -FetchValidStudy retime -RasDepth <0|1|2>`。回归使用 `tools/harvard/test_fast_paths.ps1 -BranchStudy targetstatic -LoadBypassStudy none -LoadSelectStudy legacy -FetchValidStudy retime -RasDepth <0|1|2>`。松弛版用 `tests/dhrystone/build.ps1 -Iterations 100 -Relax` 生成，按 profile_bubbles.ps1 流程统计。日志位于 build/build_ras*.log、build/test_ras*.log、build/profile_ras*。
+构建使用 `script/jtag_port/build.ps1 -Harvard -ThreeStage -AluOnlyMemoryBypass -FastFetchEnable -FastAddress -FastOperands -BranchStudy targetstatic -LoadBypassStudy none -LoadSelectStudy legacy -FetchValidStudy retime -RasDepth <0|1|2>`。回归使用 `script/harvard/test_fast_paths.ps1 -BranchStudy targetstatic -LoadBypassStudy none -LoadSelectStudy legacy -FetchValidStudy retime -RasDepth <0|1|2>`。松弛版用 `tests/dhrystone/build.ps1 -Iterations 100 -Relax` 生成，按 profile_bubbles.ps1 流程统计。日志位于 build/build_ras*.log、build/test_ras*.log、build/profile_ras*。
 
 ## 1 项 RAS 的 O3 内联实验
 

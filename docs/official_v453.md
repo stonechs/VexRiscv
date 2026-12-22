@@ -4,4 +4,4 @@
 
 Dhrystone 100 次仿真由 41121 拍降至 40517 拍，吞吐量提高约 1.49%。CoreMark 由 269333 拍降至 269322 拍。布线 Fmax 27.064 MHz，整机 1775 LUT、705 FF、272 ALU。未进行新的板级验证。
 
-构建和交付说明见 tools/release_v453/README.md，资源见 tools/release_v453/resources.md。
+构建和交付说明见 script/release_v453/README.md，资源见 script/release_v453/resources.md。
