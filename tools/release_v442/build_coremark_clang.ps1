@@ -20,9 +20,7 @@ if ($GpRelax) { $out = "${out}_gp" }
 if ($NoUnroll) { $out = "${out}_nounroll" }
 if ($OutputDirectory) { $out = $OutputDirectory }
 New-Item -ItemType Directory -Force $out | Out-Null
-# The Windows LLVM distribution ships the multi-driver LLD as lld-link.exe.
-$linker = Join-Path $out 'ld.lld.exe'
-Copy-Item -LiteralPath (Join-Path $Llvm 'lld-link.exe') -Destination $linker -Force
+$linker = & "$root/tools/resolve_ld_lld.ps1" -ProjectRoot $root
 $libgcc = (& "$RiscvBin/riscv-none-elf-gcc.exe" '-march=rv32i_zmmul' '-mabi=ilp32' '-print-libgcc-file-name').Trim()
 if ($LASTEXITCODE -or !(Test-Path -LiteralPath $libgcc)) { throw 'RISC-V libgcc not found' }
 $prepare = if ($OriginalMain) { "$port/prepare_main.py" } else { "$PSScriptRoot/prepare_main_compact.py" }
