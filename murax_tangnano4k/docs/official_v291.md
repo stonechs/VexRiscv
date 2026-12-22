@@ -25,10 +25,10 @@ GW1NSR-4C，Gowin 1.9.11.03，27 MHz 约束。此次 LUT 减少 41 个，Fmax �
 
 ```powershell
 ./build.ps1
-./tools/release_v291/test.ps1 -Boot
-./tools/harvard/test_v28_pipeline.ps1 -Generated build/v291_soc/generated
-./tools/release_v291/test_coremark.ps1
-./tools/release_v291/package_v291.ps1 -SkipBuild
+./script/release_v291/test.ps1 -Boot
+./script/harvard/test_v28_pipeline.ps1 -Generated build/v291_soc/generated
+./script/release_v291/test_coremark.ps1
+./script/release_v291/package_v291.ps1 -SkipBuild
 ```
 
 V2.9 可用 `./build.ps1 -V29` 重建。V2.9.1 布线明文网表位于 `build/v291_soc/netlist`，交付件位于 [dist/V2.9.1](../dist/V2.9.1/README.md)。

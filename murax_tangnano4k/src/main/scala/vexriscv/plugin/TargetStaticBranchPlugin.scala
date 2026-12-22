@@ -14,6 +14,12 @@ object HarvardRasPrediction {
 }
 
 class TargetStaticBranchPlugin extends BranchPlugin(earlyBranch = true, catchAddressMisaligned = false) {
+  private val targetWidth = sys.env.getOrElse("VEX_TARGET_WIDTH", "32").toInt
+  require(targetWidth >= 2 && targetWidth <= 32)
+  private def targetAdd(a: UInt, b: UInt): UInt = {
+    if (targetWidth == 32) a + b
+    else (a(targetWidth - 1 downto 0) + b(targetWidth - 1 downto 0)).resize(32)
+  }
   override def buildDecodePrediction(pipeline: VexRiscv): Unit = {
     object PREDICTION_HAD_BRANCHED extends Stageable(Bool)
 
@@ -33,11 +39,11 @@ class TargetStaticBranchPlugin extends BranchPlugin(earlyBranch = true, catchAdd
       val imm = IMM(input(INSTRUCTION))
       val relative = ((input(BRANCH_CTRL) === BranchCtrlEnum.JAL) ? imm.j_sext | imm.b_sext).asUInt
       if (sys.env.getOrElse("VEX_RESOURCE_STUDY", "none").split(",").contains("pcadd")) {
-        insert(PC_REL_TARGET) := input(PC) + Mux(decodePrediction.cmd.hadBranch, U(4, 32 bits), relative)
-        insert(PC_FALLTHROUGH) := input(PC) + 4
+        insert(PC_REL_TARGET) := targetAdd(input(PC), Mux(decodePrediction.cmd.hadBranch, U(4, 32 bits), relative))
+        insert(PC_FALLTHROUGH) := targetAdd(input(PC), U(4, 32 bits))
       } else {
-        insert(PC_REL_TARGET) := input(PC) + relative
-        insert(PC_FALLTHROUGH) := input(PC) + 4
+        insert(PC_REL_TARGET) := targetAdd(input(PC), relative)
+        insert(PC_FALLTHROUGH) := targetAdd(input(PC), U(4, 32 bits))
       }
     }
 
@@ -87,7 +93,9 @@ class TargetStaticBranchPlugin extends BranchPlugin(earlyBranch = true, catchAdd
       ))
 
       //Calculation of the branch target / correction
-      val jalrTarget = if (sys.env.getOrElse("VEX_TIMING_OPT", "none") == "jalr") {
+      val jalrTarget = if (targetWidth != 32) {
+        targetAdd(input(RS1).asUInt, imm.i_sext.asUInt)
+      } else if (sys.env.getOrElse("VEX_TIMING_OPT", "none") == "jalr") {
         // Four parallel 8-bit additions with group carry generation.
         val a = input(RS1).asUInt
         val b = imm.i_sext.asUInt

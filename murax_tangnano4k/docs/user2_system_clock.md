@@ -17,8 +17,8 @@
 
 ```powershell
 ./build.ps1 -V431
-./tools/jtag_port/test_user2_sys.ps1
-./tools/release_v431/test_coremark.ps1
+./script/jtag_port/test_user2_sys.ps1
+./script/release_v431/test_coremark.ps1
 ```
 
 构建输出位于 `build/v43_user2_sys_soc/`。V4.3 使用 `-V43`，原标签及交付包保持不变。

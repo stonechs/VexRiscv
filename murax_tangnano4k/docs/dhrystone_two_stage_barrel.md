@@ -18,4 +18,4 @@
 
 周期来自板上系统计数器，DMIPS 使用标称 27 MHz 换算。Fmax 来自布线后 STA，余量较小。PR1014 时钟布线警告仍存在。SRAM 校验、JTAG 回读和 Dhrystone 自检通过，未写 Flash。
 
-运行 `./tools/jtag_port/build.ps1 -TwoStageBarrel` 构建。位流、布线报告和板级日志位于 `build/jtag_two_stage_barrel/`。
+运行 `./script/jtag_port/build.ps1 -TwoStageBarrel` 构建。位流、布线报告和板级日志位于 `build/jtag_two_stage_barrel/`。

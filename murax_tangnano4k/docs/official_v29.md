@@ -22,9 +22,9 @@
 
 ```powershell
 ./build.ps1
-./tools/release_v29/test.ps1 -Boot
-./tools/harvard/test_v28_pipeline.ps1 -Generated build/v29_soc/generated
-./tools/release_v29/test_coremark.ps1
+./script/release_v29/test.ps1 -Boot
+./script/harvard/test_v28_pipeline.ps1 -Generated build/v29_soc/generated
+./script/release_v29/test_coremark.ps1
 ```
 
 RTL 回归通过，Dhrystone 100 次为 42920 拍。访存、Zmmul、加载器、JTAG、启动和移位依赖测试通过。逐拍检查 Load→RS1 704 次、Load→RS2 404 次，数据匹配，预测请求为 0。

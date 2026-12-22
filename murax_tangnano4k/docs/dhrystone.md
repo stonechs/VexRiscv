@@ -33,11 +33,11 @@ GCC 15.2.0，RV32I / ILP32，`-O2 -fno-inline -fno-builtin`。50000 次版本的
 在 `murax_tangnano4k` 目录运行。首先用 SRAM Program and Verify 下载 JTAG 版本位流，随后加载程序。加载会覆盖当前 Murax RAM。
 
 ```powershell
-./tools/jtag_port/build.ps1
+./script/jtag_port/build.ps1
 ./tests/dhrystone/build.ps1
-python ./tools/jtag_port/host/murax_jtag_load.py ./build/dhrystone/run-50000/dhrystone.bin
+python ./script/jtag_port/host/murax_jtag_load.py ./build/dhrystone/run-50000/dhrystone.bin
 Start-Sleep -Seconds 8
-python ./tools/jtag_port/host/murax_jtag_debug.py --count 3
+python ./script/jtag_port/host/murax_jtag_debug.py --count 3
 ```
 
 本次 596 个 32 位字 JTAG 回读一致。日志位于 `build/jtag/board_security_verify.log` 和 `build/dhrystone/run-50000/`。另以 1000、5000 次运行核对周期随迭代次数增长。JTAG 联合仿真和两项主机单测通过。周期计数器未做独立仿真断言，已通过单板运行验证读数。

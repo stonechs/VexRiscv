@@ -17,10 +17,10 @@
 
 ```powershell
 ./build.ps1
-./tools/release_v31/test_coremark.ps1
-./tools/test_fast_bus_hits.ps1
-./tools/test_fast_bus_monitor.ps1
-./tools/test_bus_loader_guard.ps1
+./script/release_v31/test_coremark.ps1
+./script/test_fast_bus_hits.ps1
+./script/test_fast_bus_monitor.ps1
+./script/test_bus_loader_guard.ps1
 ```
 
 输出位于 `build/v31_soc`，包含生成 RTL、Gowin 工程、位流和非加密布线网表。使用 `./build.ps1 -V302` 可重建上一版。

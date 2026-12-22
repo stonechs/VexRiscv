@@ -27,6 +27,6 @@
 旁路仍采用 `HarvardSelectiveBypass`。MEM 到 EX 的快速旁路仅允许普通 ALU 和 LUI/AUIPC 的已寄存结果，并受运行时结果可用标志控制。Load、移位和跳转链接等不走该快速通路，相关指令等待结果可用，随后可由写回缓冲旁路提供。具体影响取决于依赖距离和访存等待。
 
 ```powershell
-.\tools\jtag_port\build.ps1 -Harvard -ThreeStage -AluOnlyMemoryBypass -FastFetchEnable -FastAddress -FastOperands -BranchStudy targetstatic
-.\tools\harvard\test_fast_paths.ps1 -Variant Both -BranchStudy targetstatic
+.\script\jtag_port\build.ps1 -Harvard -ThreeStage -AluOnlyMemoryBypass -FastFetchEnable -FastAddress -FastOperands -BranchStudy targetstatic
+.\script\harvard\test_fast_paths.ps1 -Variant Both -BranchStudy targetstatic
 ```

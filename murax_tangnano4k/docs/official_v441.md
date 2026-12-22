@@ -24,4 +24,4 @@ RAM→ADB 最大时延 slack −0.471 ns，RAM→PC CE +1.862 ns。ADB 的 36 ns
 
 综合、布线、位流生成通过。定向 RTL 与主机测试通过，CoreMark Verilator CRC 通过，269334 周期。尚未上板验证。
 
-运行 ./build.ps1 -V441，报告位于 build/v441_soc/impl/pnr/。运行 ./tests/compact_user2/test.ps1 进行定向测试，运行 ./tools/release_v441/test_coremark.ps1 进行 CoreMark 回归。
+运行 ./build.ps1 -V441，报告位于 build/v441_soc/impl/pnr/。运行 ./tests/compact_user2/test.ps1 进行定向测试，运行 ./script/release_v441/test_coremark.ps1 进行 CoreMark 回归。

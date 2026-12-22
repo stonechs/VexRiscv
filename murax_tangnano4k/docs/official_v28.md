@@ -5,12 +5,12 @@ V2.8 保留三级流水、独立 I/D RAM、ALU 和写回缓冲旁路、Load 格�
 ## 构建与验证
 
 ```powershell
-./tools/release_v28/build.ps1 -OriginalV28 -OutputName v28_soc
-./tools/harvard/test_v28.ps1 -Boot
-./tools/harvard/test_v28_pipeline.ps1
-./tools/release_v28/build_coremark.ps1
-python -B tools/harvard/run_coremark_stalls.py --rtl build/v28_soc/generated --image build/v28_coremark/lanes --out build/v28_coremark_trace
-./tools/release_v28/package_v28.ps1 -SkipBuild
+./script/release_v28/build.ps1 -OriginalV28 -OutputName v28_soc
+./script/harvard/test_v28.ps1 -Boot
+./script/harvard/test_v28_pipeline.ps1
+./script/release_v28/build_coremark.ps1
+python -B script/harvard/run_coremark_stalls.py --rtl build/v28_soc/generated --image build/v28_coremark/lanes --out build/v28_coremark_trace
+./script/release_v28/package_v28.ps1 -SkipBuild
 ```
 
 GW1NSR-4C，Gowin 1.9.11.03，27 MHz 约束。布线结果为 1989 LUT、1230 FF、339 ALU、8 BSRAM、2 DSP，Fmax 23.308 MHz，未满足 27 MHz。最差路径从数据 RAM 到指令 RAM 地址，数据延迟 42.860 ns。尚未上板。
@@ -26,7 +26,7 @@ V2.7 交付件及构建脚本保留。V2.8 的构建目录为 `build/v28_soc`，
 完整构建同时输出明文布局布线后 Verilog 网表，位于构建目录的 `netlist/murax_jtag_post_pnr.v`。原始 Gowin 仿真网表保留在 `impl/pnr/murax_jtag.vo`。Gowin 的 `impl/gwsynthesis/murax_jtag.vg` 仍由工具以加密格式生成。仅生成 RTL 的构建不会产生布局布线网表。
 
 ```powershell
-./tools/release_v28/build.ps1
+./script/release_v28/build.ps1
 ```
 
 27 MHz 约束下，恢复版布线为 2048 LUT、1230 FF、339 ALU、24.950 MHz，未满足 27 MHz。全量启动、流水、CoreMark CRC 及全 Load 旁路定向 RTL 验证通过。CoreMark 单次 322140 拍，3.1042 CoreMark/MHz。原 V2.8 交付件保持不变。

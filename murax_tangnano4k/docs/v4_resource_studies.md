@@ -37,4 +37,4 @@ Fmax 由 27 MHz 约束下布线 Setup WNS 换算，公式为 1000 / (1000 / 27 �
 
 ## 复现
 
-在该工作树运行 `./tools/experiment_v4/build.ps1 -Study bypass -CoreMark`，其余选项为 `baseline`、`carry`、`branch`、`loader`、`pcadd`。构建共用 `build/v31_soc`，下一次构建会覆盖该目录。实验日志和报告保留在 `build/studies`。
+在该工作树运行 `./script/experiment_v4/build.ps1 -Study bypass -CoreMark`，其余选项为 `baseline`、`carry`、`branch`、`loader`、`pcadd`。构建共用 `build/v31_soc`，下一次构建会覆盖该目录。实验日志和报告保留在 `build/studies`。

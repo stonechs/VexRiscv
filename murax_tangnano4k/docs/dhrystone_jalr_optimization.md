@@ -17,7 +17,7 @@
 
 周期减少 3800 拍，包括 1900 条 AUIPC 和 1900 拍跳转空洞。RTL 未改动，沿用原布线 Fmax 26.145 MHz 估算约 24.11 DMIPS。RTL Dhrystone 仿真通过，未上板。
 
-使用 `tests/dhrystone/build.ps1 -Iterations 100 -Relax` 生成镜像。默认构建维持关闭松弛。使用 `tools/harvard/profile_bubbles.ps1` 对相同 RTL 和新 lane 文件运行统计。
+使用 `tests/dhrystone/build.ps1 -Iterations 100 -Relax` 生成镜像。默认构建维持关闭松弛。使用 `script/harvard/profile_bubbles.ps1` 对相同 RTL 和新 lane 文件运行统计。
 
 ## 返回地址栈
 

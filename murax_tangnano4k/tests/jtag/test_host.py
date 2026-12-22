@@ -3,7 +3,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / 'tools/jtag_port/host'))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / 'script/jtag_port/host'))
 import murax_jtag_debug as debug
 import murax_jtag_load as loader
 

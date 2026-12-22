@@ -33,8 +33,8 @@ Gowin GW1NSR-4C，27 MHz 约束，Gowin 综合和布局布线结果。LUT 与 AL
 在仓库根目录运行以下命令。将 `load` 换成 `none`、`jalr`、`pc` 或 `ras` 可分别构建。
 
 ```powershell
-./tools/jtag_port/build.ps1 -Harvard -ThreeStage -AluOnlyMemoryBypass -FastFetchEnable -FastAddress -FastOperands -BranchStudy targetstatic -LoadBypassStudy none -FetchValidStudy retime -RasDepth 1 -TimingOpt load
-./tools/harvard/test_fast_paths.ps1 -RasDepth 1 -FetchValidStudy retime -BranchStudy targetstatic -TimingOpt load
+./script/jtag_port/build.ps1 -Harvard -ThreeStage -AluOnlyMemoryBypass -FastFetchEnable -FastAddress -FastOperands -BranchStudy targetstatic -LoadBypassStudy none -FetchValidStudy retime -RasDepth 1 -TimingOpt load
+./script/harvard/test_fast_paths.ps1 -RasDepth 1 -FetchValidStudy retime -BranchStudy targetstatic -TimingOpt load
 ```
 
 五版 RTL 回归、JTAG、取指有效性、地址生成、强制 RAS 恢复和主机测试通过。JALR 另通过 1000 个加法向量；Load 另通过 LB/LBU/LH/LHU/LW 后紧接 ADD/JALR 的定向测试。布线报告位于各版本 `build/.../impl/pnr`。未进行单板下载或测试。

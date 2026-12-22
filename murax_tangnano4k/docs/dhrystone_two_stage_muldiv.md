@@ -22,7 +22,7 @@ SRAM 校验、JTAG 回读和 Dhrystone 自检通过。未写 Flash。布线仍�
 ## 复现
 
 ```powershell
-./tools/jtag_port/build.ps1 -TwoStageMulDiv
+./script/jtag_port/build.ps1 -TwoStageMulDiv
 ./tests/dhrystone/build.ps1 -Rv32im
 ```
 

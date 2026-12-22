@@ -6,7 +6,7 @@ V4.2.1 在 V4.2 基础上共享 MEM 的 ALU / 格式化 Load 数据选择，再�
 
 `./build.ps1` 或 `./build.ps1 -V421` 构建 V4.2.1，输出到 `build/v421_soc`。使用 `./build.ps1 -V42` 重建 V4.2。
 
-`./tools/release_v421/test_coremark.ps1` 运行 CoreMark CRC 回归。
+`./script/release_v421/test_coremark.ps1` 运行 CoreMark CRC 回归。
 
 ## 实验参考
 

@@ -25,8 +25,8 @@
 在项目目录运行
 
 ```powershell
-./tools/jtag_port/build.ps1
-./tools/jtag_port/test.ps1
+./script/jtag_port/build.ps1
+./script/jtag_port/test.ps1
 ```
 
 默认输出位于 `build/jtag_two_stage_no_injector_sync_no_uart/`。其他 JTAG 配置的输出也增加 `_no_uart` 后缀，避免覆盖历史构建。

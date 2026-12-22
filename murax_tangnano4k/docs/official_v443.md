@@ -2,7 +2,7 @@
 
 基于 V4.4.2，将 APB Bridge 的写命令数据寄存器与有效读响应寄存器合并。读事务期间 PWDATA 无有效意义。响应有效信号和响应延迟保持不变。
 
-使用 ./build.ps1 -V443 构建，输出 build/v443_soc。V4.4.2 入口保留。修改由 tools/release_v443/patch_apb_shared.py 在生成 RTL 后应用。
+使用 ./build.ps1 -V443 构建，输出 build/v443_soc。V4.4.2 入口保留。修改由 script/release_v443/patch_apb_shared.py 在生成 RTL 后应用。
 
 | 指标 | V4.4.2 | V4.4.3 |
 |---|---:|---:|

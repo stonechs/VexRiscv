@@ -18,8 +18,8 @@ Fmax 根据布线 Setup WNS 换算，公式为 1000 / (1000 / 27 − WNS_ns)。�
 
 ## 复现
 
-`./tools/experiment_v4/build.ps1 -Study four -CoreMark`
+`./script/experiment_v4/build.ps1 -Study four -CoreMark`
 
-`./tools/experiment_v4/build.ps1 -Study all -CoreMark`
+`./script/experiment_v4/build.ps1 -Study all -CoreMark`
 
 构建共用工作树内的 `build/v31_soc`。本次日志和报告保存在 `build/studies/four` 与 `build/studies/all`。

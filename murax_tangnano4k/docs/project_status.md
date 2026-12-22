@@ -1,5 +1,41 @@
 # 项目状态
 
+## V4.8
+
+固定未连接的旧调试注入状态，布线选项 2。全局 27.238 MHz，1485 LUT。见 [报告](official_v48.md)。
+
+## 2026-12-21 V4.7
+
+写数据分级复制、移位因子行列译码及有符号比较共用借位已合入。默认构建和测试详见 [V4.7](official_v47.md)。尚未上板，36 ns 定向约束未完全满足。
+
+## 2026-12-21 脚本目录迁移
+
+版本脚本及配套源码移至 `script/`，共享链接器保留在 `tools/`。V4.6.2 完整构建及布线通过。
+
+## 2026-12-21 V4.6.2（area）
+
+正式采用 14 位跳转目标。整机 1643 LUT、578 FF、196 ALU，Fmax 24.922 MHz。CoreMark、Dhrystone 和乘移仿真通过，27 MHz 约束未满足，尚未上板。高位跳转目标会回绕。见 [资源报告](../script/release_v462/resources.md)。
+
+## 2026-12-21 14 位跳转目标实验
+
+减少 36 ALU、18 FF，增加 11 LUT。Fmax 24.922 MHz，基准周期不变。布局约束有调整，未上板。默认保持 32 位。见 [实验记录](target14_study.md)。
+
+## 2026-12-21 EX 乘移实验
+
+EX 计算方案布线 1680 LUT、627 FF、232 ALU，Fmax 26.080 MHz。CoreMark、Dhrystone 和乘移测试通过，周期与 V4.6.1 相同。默认保留 MEM 计算。未上板。见 [实验记录](mul_ex_study.md)。
+
+## 2026-12-26 V4.6.1（area）
+
+裁剪整个 Mailbox，基准计时复用 Timer A，测试结果写入预留的 32 字节数据 RAM。USER1 在程序结束后复位 CPU 并读回。整机 1632 LUT、596 FF、232 ALU，Fmax 26.272 MHz。完整构建、基准、乘移和 USER1 串行仿真通过。未上板。见 [V4.6.1](official_v461.md)。
+
+## V4.6 Mailbox 裁剪实验
+
+移除 Mailbox 独立计数，基准计时改用 Timer A。整机节省 32 FF、32 ALU、7 LUT，布线 Fmax 为 24.963 MHz。定向计时与中断仿真通过，CoreMark 和 Dhrystone 回归通过。未上板。详见 [实验记录](../EXPERIMENT.md)。
+
+## 2026-12-21 V4.6（area）
+
+乘法与移位共用乘法器，CPU 综合 LUT 减少 12.33%。完整构建、CoreMark、Dhrystone 和移位乘法专项仿真通过。36 ns 定向约束下 Fmax 25.976 MHz，27 MHz 未满足。未上板。见 [V4.6](official_v46.md)。
+
 ## 2026-12-19 V4.4 单板验证
 
 SRAM 校验、USER1 定向读写恢复和 USER2 状态均通过。CoreMark 板测 CRC 通过，269334 周期。见 [单板记录](board_v44.md)。
@@ -121,7 +157,7 @@ area 分支合入 APB 原选择信号加掩码 OR。布线 Fmax 27.028 MHz，Cor
 
 ## 当前 JTAG 构建配置
 
-默认使用两级流水、数据旁路、直接 D-Bus（pipelineDBus=false）和 RV32I 软件乘除法。使用 ./tools/jtag_port/build.ps1 构建。
+默认使用两级流水、数据旁路、直接 D-Bus（pipelineDBus=false）和 RV32I 软件乘除法。使用 ./script/jtag_port/build.ps1 构建。
 
 ## 两级关闭数据旁路实验
 
@@ -402,3 +438,7 @@ V2.8 完整构建启用 Gowin Verilog 仿真网表，并复制到构建目录 ne
 ## 2026-12-20 V4.5.2 板级验证
 
 GW1NSR-4C SRAM 校验成功，USER1 固件回读和 USER2 状态通过。CoreMark CRC 和 Dhrystone 50000 次自检通过。未写 Flash。见 [板测记录](board_v452.md)。
+
+## 2026-12-21 V4.5.3
+
+正式固件启用 GP 链接松弛。Dhrystone 100 次 40517 拍，CoreMark 269322 拍。布线 Fmax 27.064 MHz。详见 docs/official_v453.md。尚未上板。

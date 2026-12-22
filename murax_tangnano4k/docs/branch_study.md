@@ -47,8 +47,8 @@ Dhrystone 使用 RV32I，100 次，DMIPS/MHz = 100 × 10^6 / 周期 / 1757。Fma
 
 ~~~powershell
 foreach ($mode in 'jal','target','redirect','static','jalr') {
-  .\tools\jtag_port\build.ps1 -Harvard -ThreeStage -AluOnlyMemoryBypass -FastFetchEnable -FastAddress -FastOperands -BranchStudy $mode
-  .\tools\harvard\test_fast_paths.ps1 -Variant Both -BranchStudy $mode
+  .\script\jtag_port\build.ps1 -Harvard -ThreeStage -AluOnlyMemoryBypass -FastFetchEnable -FastAddress -FastOperands -BranchStudy $mode
+  .\script\harvard\test_fast_paths.ps1 -Variant Both -BranchStudy $mode
 }
 ~~~
 

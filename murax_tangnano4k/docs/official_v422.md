@@ -6,7 +6,7 @@ V4.2.2 在 V4.2.1 上将取指最大未完成请求数从 7 降至 2，并合并
 
 `./build.ps1` 或 `./build.ps1 -V422` 构建 V4.2.2，输出到 `build/v422_soc`。使用 `./build.ps1 -V421` 重建 V4.2.1。
 
-`./tools/release_v422/test_coremark.ps1` 运行 CoreMark CRC 回归。
+`./script/release_v422/test_coremark.ps1` 运行 CoreMark CRC 回归。
 
 ## 正式构建结果
 

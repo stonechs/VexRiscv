@@ -33,7 +33,7 @@ Gowin 1.9.11.03，GW1NSR-4C，27 MHz 约束。CoreMark 单轮 CRC 通过。生�
 
 ```powershell
 ./build.ps1
-./tools/release_v302/test_coremark.ps1
+./script/release_v302/test_coremark.ps1
 ./build.ps1 -V301
 ```
 

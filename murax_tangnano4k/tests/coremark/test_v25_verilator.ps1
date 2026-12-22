@@ -36,7 +36,7 @@ try {
     $null = Get-Command g++.exe -ErrorAction Stop
     New-Item -ItemType Directory -Force $sim | Out-Null
     Get-ChildItem $rtl -Filter '*.bin' -File | Copy-Item -Destination $sim -Force
-    & python -B "$root/tools/harvard/prepare_split4k.py" "$out/performance.bin" $sim
+    & python -B "$root/script/harvard/prepare_split4k.py" "$out/performance.bin" $sim
     if ($LASTEXITCODE) { throw 'Image preparation failed' }
     & $verilator '--cc' '--timing' '--main' '--exe' '--Mdir' $obj '--top-module' 'coremark_v25_tb' '-Wno-fatal' "$rtl/MuraxJtag.v" $prim "$PSScriptRoot/coremark_v25_tb.v" *> "$sim/verilate-cxx17.log"
     if ($LASTEXITCODE) { throw "Verilator generation failed, see $sim/verilate-cxx17.log" }

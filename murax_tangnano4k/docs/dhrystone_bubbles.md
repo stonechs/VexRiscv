@@ -31,6 +31,6 @@
 
 ## 复现
 
-使用 `tools/jtag_port/build.ps1` 的 Harvard、ThreeStage、AluOnlyMemoryBypass、FastFetchEnable、FastAddress、FastOperands、BranchStudy targetstatic 和 FetchValidStudy retime 参数。全旁路使用 LoadBypassStudy none、LoadSelectStudy legacy。受限版使用 LoadBypassStudy both、LoadSelectStudy finalmux。先用现有 Dhrystone 构建脚本生成 100 次测试及 lane 文件。
+使用 `script/jtag_port/build.ps1` 的 Harvard、ThreeStage、AluOnlyMemoryBypass、FastFetchEnable、FastAddress、FastOperands、BranchStudy targetstatic 和 FetchValidStudy retime 参数。全旁路使用 LoadBypassStudy none、LoadSelectStudy legacy。受限版使用 LoadBypassStudy both、LoadSelectStudy finalmux。先用现有 Dhrystone 构建脚本生成 100 次测试及 lane 文件。
 
-运行 `tools/harvard/profile_bubbles.ps1 -GeneratedDir <RTL生成目录> -LaneDir <lane文件目录> -OutputDir <输出目录>`。分别对两版运行后，执行 `python -B tools/harvard/analyze_bubbles.py <全旁路bubbles.csv> --compare <受限版bubbles.csv>`。CSV 包含每拍末级及执行级指令和停顿信号。
+运行 `script/harvard/profile_bubbles.ps1 -GeneratedDir <RTL生成目录> -LaneDir <lane文件目录> -OutputDir <输出目录>`。分别对两版运行后，执行 `python -B script/harvard/analyze_bubbles.py <全旁路bubbles.csv> --compare <受限版bubbles.csv>`。CSV 包含每拍末级及执行级指令和停顿信号。

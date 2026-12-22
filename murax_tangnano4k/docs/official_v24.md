@@ -4,9 +4,9 @@
 
 ## 构建与交付
 
-    ./tools/jtag_port/build.ps1 -V24
-    ./tools/harvard/test_v24.ps1
-    ./tools/release_v24/package_v24.ps1 -SkipBuild
+    ./script/jtag_port/build.ps1 -V24
+    ./script/harvard/test_v24.ps1
+    ./script/release_v24/package_v24.ps1 -SkipBuild
 
 V2.3 仍可通过 -V23 构建。V2.4 使用相同的 split4k 固件布局及 JTAG 板级封装。
 

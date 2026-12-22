@@ -23,10 +23,10 @@ Dhrystone 100 次为 44020 拍。CoreMark 单次 CRC 通过，369106 拍，2.709
 
 ```powershell
 ./build.ps1
-./tools/release_v292/test.ps1 -Boot
-./tools/harvard/test_v28_pipeline.ps1 -Generated build/v292_soc/generated
-./tools/release_v292/test_coremark.ps1
-./tools/release_v292/package_v292.ps1 -SkipBuild
+./script/release_v292/test.ps1 -Boot
+./script/harvard/test_v28_pipeline.ps1 -Generated build/v292_soc/generated
+./script/release_v292/test_coremark.ps1
+./script/release_v292/package_v292.ps1 -SkipBuild
 ```
 
 V2.9.1 可用 `./build.ps1 -V291` 重建。明文布线网表位于 `build/v292_soc/netlist`，交付件见 [dist/V2.9.2](../dist/V2.9.2/README.md)。
