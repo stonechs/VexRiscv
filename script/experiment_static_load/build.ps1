@@ -172,6 +172,11 @@ if ($env:VEX_RELEASE_V46 -eq '1') {
     $project = $project.Replace('../../script/release_v445/top.v', '../../script/release_v46/top.v')
     Add-Content -LiteralPath (Join-Path $out 'v445.sdc') -Value 'set_max_delay -from [get_pins {murax/system_spRam/gowinSp16*/DO*}] -to [get_pins {murax/system_instructionRam/ram_ram_*/AD*}] 36'
 }
+$buildRoot = [IO.Path]::GetFullPath((Join-Path $root 'build')) + [IO.Path]::DirectorySeparatorChar
+if (![IO.Path]::GetFullPath($out).StartsWith($buildRoot, [StringComparison]::OrdinalIgnoreCase)) {
+    $projectRoot = $root.Replace('\', '/')
+    $project = $project.Replace('../../src/', "$projectRoot/src/").Replace('../../script/', "$projectRoot/script/")
+}
 [IO.File]::WriteAllText((Join-Path $out 'murax_jtag.gprj'), $project)
 $tcl = "open_project murax_jtag.gprj`nset_option -verilog_std sysv2017`nset_option -top_module murax_tangnano4k_jtag`nset_option -use_jtag_as_gpio 0`nset_option -bit_security 0`nset_option -gen_verilog_sim_netlist 1`nrun all`nexit`n"
 if ($env:VEX_RELEASE_V44 -eq '1') {

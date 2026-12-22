@@ -1,11 +1,13 @@
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot/../..").Path
+$experiments = & "$root/script/resolve_experiments_root.ps1" -ProjectRoot $root
+$out = Join-Path $experiments 'v461-target14'
 $oldWidth = $env:VEX_TARGET_WIDTH
 $oldSbt = $env:VEX_SBT_DIRECTORY
 try {
     $env:VEX_TARGET_WIDTH = '14'
-    $env:VEX_SBT_DIRECTORY = "$root/build/v461_target14_sbt"
-    $out = "$root/build/v461_target14_soc"
+    $env:VEX_SBT_DIRECTORY = "$out/sbt"
+    $out = "$out/soc"
     try {
         & "$PSScriptRoot/build.ps1" -HardwareOnly -OutputDirectory $out
     } catch {
