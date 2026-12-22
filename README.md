@@ -1,31 +1,38 @@
 # Murax Tang Nano 4K 优化版
 
-本 fork 基于 [SpinalHDL/VexRiscv](https://github.com/SpinalHDL/VexRiscv) 上游提交 `baf7dc82`，在 [murax_tangnano4k](murax_tangnano4k/) 中维护针对高云 Tang Nano 4K 的 Murax SoC。上游通用源码和文档继续保留。
+本 fork 基于 [SpinalHDL/VexRiscv](https://github.com/SpinalHDL/VexRiscv)，在 [murax_tangnano4k](murax_tangnano4k/) 维护高云 Tang Nano 4K 的 Murax SoC。上游通用源码和文档继续保留。
 
-## V4.5.2 性能与资源
+## V4.8 性能与资源
 
-| 指标 | 结果 |
-|---|---:|
-| CoreMark/MHz | 3.7129 |
-| Dhrystone DMIPS/MHz | 1.3848 |
-| 布线 Fmax | 27.064 MHz |
-| CPU LUT / FF / ALU | 1289 / 394 / 176 |
-| CPU BSRAM / DSP | 2 / 1 |
-| 整机 LUT / FF / ALU | 1775 / 705 / 272 |
-| 整机 BSRAM / DSP | 8 / 1 |
+| 指标 | V4.7 | V4.8 |
+|---|---:|---:|
+| CPU LUT / FF / ALU | 1050 / 339 / 140 | 1008 / 336 / 140 |
+| 整机 LUT / FF / ALU | 1532 / 578 / 196 | 1485 / 575 / 196 |
+| CLS / BSRAM / DSP | 1080 / 8 / 2 | 1056 / 8 / 2 |
+| 布线 Fmax | 27.134 MHz | 27.238 MHz |
 
-资源来自 Gowin 综合层级和布线报告，CPU 包含指令响应 FIFO。采用 27 MHz 约束、布局 2、布线 1。板测使用标称 27 MHz PLL，实际引脚频率未独立测量。CoreMark 为单轮 CRC 短测，269333 周期，未达到官方 10 秒测试时长。Dhrystone 为 50000 次自检。
+V4.8 比 V4.7 少 47 个整机 LUT。布局 2、布线 2，全局 27 MHz 和 Hold 通过。36 ns 定向路径仍有一个违规端点，裕量 −0.140 ns。
 
-[资源与时序报告](murax_tangnano4k/tools/release_v452/resources.md) · [板测记录](murax_tangnano4k/docs/board_v452.md) · [V4.5.2 下载](https://github.com/stonechs/VexRiscv/releases/tag/V4.5.2)
+CoreMark 单轮 269323 拍，Dhrystone 100 次 39616 拍、50000 次 19850016 拍。RTL 定向测试和 JTAG 回读通过。尚未上板验证。
 
-## 相对上游的主要修改
+## V4.8 更新
 
-- **CPU**：面向板卡采用三级流水配置、同步寄存器堆、选择性数据旁路和静态分支预测；优化操作数选择、加减与比较、两拍移位及乘法写回。V4.5.2 将乘法高低位选择合并到写回掩码 OR 网络，使用 FPGA 乘法资源。
-- **存储与总线**：指令和数据 RAM 分离，配置 8 KiB 指令 RAM 和 4 KiB 数据 RAM。优化地址掩码、取指响应和总线选择，APB 使用直接访问与外设读数据掩码 OR。
-- **板级系统**：面向 GW1NSR-4C 增加时钟、引脚和布局约束，裁剪 GPIO、定时器及 JTAG 调试逻辑。USER1 用于固件加载，USER2 用于调试状态读取。
-- **验证与交付**：加入 CoreMark、Dhrystone 构建及回归脚本、定向仿真、Gowin 工程、位流和下载脚本。V4.5.2 已通过 SRAM 校验及板上基准测试。
+- 固定当前板级接线中未使用的旧调试注入状态，保留独立 USER1 加载和 USER2 状态读取。
+- 使用布线选项 2，保留原有时钟和约束。
+- V4.7 的写数据共享、移位译码和有符号比较优化继续保留。
 
-[版本交付](https://github.com/stonechs/VexRiscv/releases) · [项目构建与历史说明](murax_tangnano4k/README.md)
+## 构建
+
+进入 [项目目录](murax_tangnano4k/) 后在 PowerShell 中运行
+
+~~~powershell
+./build.ps1 -V48
+python -B script/release_v48/test.py
+~~~
+
+构建需要 Gowin EDA，回归还需要 Verilator、Icarus 和 RISC-V GCC。使用定版 Verilog，Scala 生成器尚未同步。恢复旧 JTAG 调试注入时需恢复对应状态机。
+
+[详细报告](murax_tangnano4k/docs/official_v48.md) · [V4.8 发布说明](https://github.com/stonechs/VexRiscv/releases/tag/V4.8) · [项目构建与历史](murax_tangnano4k/README.md)
 
 ---
 ## Index
