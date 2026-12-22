@@ -1,10 +1,14 @@
 # Murax Tang Nano 4K
 
-最新 area 版本为 **V4.6**。CPU LUT 减少 12.33%，Fmax 25.976 MHz，未满足 27 MHz。运行 ./build.ps1 -V46 构建。见 [V4.6](docs/official_v46.md)。
+当前主线为 **V4.7**。运行 `./build.ps1` 或 `./build.ps1 -V47` 构建，运行 `python -B script/release_v47/test.py` 回归。使用仓库内的定版 Verilog 和固件。整机 1532 LUT、578 FF、196 ALU，Fmax 27.134 MHz，36 ns 定向约束仍有 4 个违规端点。详见 [V4.7 报告](docs/official_v47.md)。
 
-最新正式版本为 **V4.5.3**。CPU 保持三级流水，Dhrystone 和 CoreMark 固件启用 GP 松弛。布线 Fmax 27.064 MHz，整机 1775 LUT、705 FF、272 ALU。运行 ./build.ps1 -V453 构建，运行 ./script/release_v453/test_benchmarks.ps1 仿真。详见 [V4.5.3 报告](docs/official_v453.md)。
+## 历史版本
 
-当前默认配置为 V4.2.2，取指最大未完成请求数为 2，并合并 MEM 写回选择。运行 `./build.ps1` 构建，运行 `./script/release_v422/test_coremark.ps1` 测试 CoreMark。见 [V4.2.2 报告](docs/official_v422.md)。使用 `./build.ps1 -V421` 重建 V4.2.1。使用 `./build.ps1 -V42` 重建 V4.2。V3.1 可用 `./build.ps1 -V31` 重建。V3.0.2 可用 `./build.ps1 -V302` 重建，V3.0.1 可用 `./build.ps1 -V301` 重建，V3.0.0 可用 `./build.ps1 -V293` 重建。资源和时序见 [V3.1 报告](docs/official_v31.md)。
+历史 area 版本为 **V4.6**。CPU LUT 减少 12.33%，Fmax 25.976 MHz，未满足 27 MHz。运行 ./build.ps1 -V46 构建。见 [V4.6](docs/official_v46.md)。
+
+历史正式版本为 **V4.5.3**。CPU 保持三级流水，Dhrystone 和 CoreMark 固件启用 GP 松弛。布线 Fmax 27.064 MHz，整机 1775 LUT、705 FF、272 ALU。运行 ./build.ps1 -V453 构建，运行 ./script/release_v453/test_benchmarks.ps1 仿真。详见 [V4.5.3 报告](docs/official_v453.md)。
+
+V4.2.2 配置说明，取指最大未完成请求数为 2，并合并 MEM 写回选择。运行 `./build.ps1 -V422` 构建，运行 `./script/release_v422/test_coremark.ps1` 测试 CoreMark。见 [V4.2.2 报告](docs/official_v422.md)。使用 `./build.ps1 -V421` 重建 V4.2.1。使用 `./build.ps1 -V42` 重建 V4.2。V3.1 可用 `./build.ps1 -V31` 重建。V3.0.2 可用 `./build.ps1 -V302` 重建，V3.0.1 可用 `./build.ps1 -V301` 重建，V3.0.0 可用 `./build.ps1 -V293` 重建。资源和时序见 [V3.1 报告](docs/official_v31.md)。
 
 CoreMark 和 Dhrystone 源码及编译预设已纳入仓库。运行 `./tools/build_benchmarks.ps1` 构建，详见 [基准测试构建说明](docs/benchmarks.md)。
 
@@ -56,7 +60,7 @@ CPU 插件配置保持 `MuraxConfig.default`。仅将 Murax 声明的主频改�
 在 PowerShell 中运行：
 
 ```powershell
-./build.ps1
+./build.ps1 -LegacyDemo
 ```
 
 脚本从 `upstream/` 编译 VexRiscv，并把生成 RTL 放在 `build/generated/`。工程根目录的 [`murax_tangnano4k.gprj`](murax_tangnano4k.gprj) 是可交付、可用 Gowin IDE 打开的工程文件，源文件路径均相对于该目录。RAM 初始化文件会复制到 Gowin 项目的工作目录，确保综合时将演示固件写入片上 RAM。首次运行如果找不到 SBT launcher，会从 Maven Central 下载 SBT 1.6.0 launcher 到本工程 `build/`。随后脚本创建 Gowin 工程并调用本机 Gowin EDA 执行综合、布局布线和位流生成。

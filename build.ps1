@@ -20,6 +20,7 @@ param(
     [switch]$V442,
     [switch]$V443,
     [switch]$V444,
+    [switch]$V47,
     [switch]$V462,
     [Alias('V461')][switch]$V46,
     [switch]$V453,
@@ -30,6 +31,12 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+$versions = @($PSBoundParameters.Keys | Where-Object { ($_ -like 'V*' -or $_ -eq 'LegacyDemo') -and $PSBoundParameters[$_] })
+if ($versions.Count -gt 1) { throw 'Select one build version' }
+if ($V47 -or !$versions.Count) {
+    & "$PSScriptRoot/script/release_v47/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
 if (!$LegacyDemo) {
     $entry = if ($V462) { 'script/release_v462/build.ps1' } elseif ($V46) { 'script/release_v46/build.ps1' } elseif ($V453) { 'script/release_v453/build.ps1' } elseif ($V452) { 'script/release_v452/build.ps1' } elseif ($V451) { 'script/release_v451/build.ps1' } elseif ($V45) { 'script/release_v45/build.ps1' } elseif ($V26Shift) { 'script/shift_v26/build.ps1' } elseif ($V29) { 'script/release_v29/build.ps1' } elseif ($V291) { 'script/release_v291/build.ps1' } elseif ($V292) { 'script/release_v292/build.ps1' } elseif ($V293) { 'script/release_v293/build.ps1' } elseif ($V301) { 'script/release_v301/build.ps1' } elseif ($V302) { 'script/release_v302/build.ps1' } elseif ($V31) { 'script/release_v31/build.ps1' } elseif ($V42) { 'script/release_v42/build.ps1' } elseif ($V421) { 'script/release_v421/build.ps1' } elseif ($V422) { 'script/release_v422/build.ps1' } elseif ($V423) { 'script/release_v423/build.ps1' } elseif ($V43) { 'script/release_v43/build.ps1' } elseif ($V431) { 'script/release_v431/build.ps1' } elseif ($V44) { 'script/release_v44/build.ps1' } elseif ($V445) { 'script/release_v445/build.ps1' } elseif ($V444) { 'script/release_v444/build.ps1' } elseif ($V443) { 'script/release_v443/build.ps1' } elseif ($V442) { 'script/release_v442/build.ps1' } else { 'script/release_v441/build.ps1' }
     & (Join-Path $PSScriptRoot $entry) -GenerateOnly:$GenerateOnly
