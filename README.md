@@ -15,6 +15,17 @@ V4.8 比 V4.7 少 47 个整机 LUT。布局 2、布线 2，全局 27 MHz 和 Hol
 
 CoreMark 单轮 269323 拍，Dhrystone 100 次 39616 拍、50000 次 19850016 拍。RTL 定向测试和 JTAG 回读通过。尚未上板验证。
 
+## 基准分数
+
+| 指标 | V4.8 |
+|---|---:|
+| CoreMark/MHz | 3.7130 |
+| CoreMark，27 MHz | 100.25 |
+| Dhrystone DMIPS/MHz | 1.4336 |
+| Dhrystone DMIPS，27 MHz | 38.71 |
+
+由 RTL 仿真周期换算。CoreMark 单轮 269323 拍，未达到官方 10 秒测试时长。Dhrystone 按 50000 次、19850016 拍及 1757 次/秒每 DMIPS 换算。27 MHz 为标称频率。
+
 ## V4.8 更新
 
 - 固定当前板级接线中未使用的旧调试注入状态，保留独立 USER1 加载和 USER2 状态读取。
