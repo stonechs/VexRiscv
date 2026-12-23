@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE gowin-fpga-project>
+<Project><Template>FPGA</Template><Version>5</Version>
+<Device name="GW1NSR-4C" pn="GW1NSR-LV4CQN48PC6/I5">gw1nsr4c-000</Device>
+<FileList>
+<File path="MuraxJtag.v" type="file.verilog" enable="1"/>
+<File path="gw_jtag.v" type="file.verilog" enable="1"/>
+<File path="rtl/jtag_user1_word_loader_ram.v" type="file.verilog" enable="1"/>
+<File path="rtl/jtag_user1_word_loader_sync_ip.v" type="file.verilog" enable="1"/>
+<File path="rtl/top.v" type="file.verilog" enable="1"/>
+<File path="rtl/murax_tangnano4k_jtag.cst" type="file.cst" enable="1"/>
+<File path="rtl/murax_tangnano4k_jtag.sdc" type="file.sdc" enable="1"/>
+</FileList></Project>
