@@ -43,3 +43,9 @@ python -B script/release_v4814/package.py
 ~~~
 
 独立交付包包含 MuraxV4.8.14.gprj、MuraxV4.8.14.fs、固件、报告和硬件脚本。历版数据见包内 reports/area_performance.csv。
+
+## 低 CPU LUT 方案
+
+运行 `./build.ps1 -V4814Compact` 构建备选 RTL，输出到 `build/v4814_compact_soc`。该方案使用 703 CPU LUT、181 FF、43 ALU，整机 1172 LUT、419 FF、87 ALU、782 CLS，Fmax 24.454 MHz。
+
+备选方案共享 CSR 地址公共位，并在取指加法前合并 I、B、J 偏移的 [10:5]。两种配置各自保留定版 RTL，便于比较综合网表。

@@ -10,6 +10,8 @@
 |Dhrystone 50000 次|19850016|1.4336 DMIPS/MHz|
 |Dhrystone 100 次|39616|短回归|
 
+V4.8.14 的低 CPU LUT 方案可用 `./build.ps1 -V4814Compact` 构建。默认构建使用整机 CLS 更少的配置。详见 [V4.8.14 报告](docs/official_v4814.md)。
+
 历史 area 版本见 [V4.8.13](docs/official_v4813.md)、[V4.8.12](docs/official_v4812.md)、[V4.8.11](docs/official_v4811.md)、[V4.8.10](docs/official_v4810.md)、[V4.8.9](docs/official_v489.md)、[V4.8.8](docs/official_v488.md)、[V4.8.7](docs/official_v487.md)、[V4.8.6](docs/official_v486.md)、[V4.8.5](docs/official_v485.md)、[V4.8.4](docs/official_v484.md)、[V4.8.3](docs/official_v483.md) 和 [V4.8.2](docs/official_v482.md)。用对应版本开关构建，例如 `./build.ps1 -V486`。
 
 历史版本 [V4.8.1](docs/official_v481.md) 和 [V4.8](docs/official_v48.md) 分别使用 ./build.ps1 -V481 和 ./build.ps1 -V48 构建。

@@ -1,9 +1,14 @@
-param([switch]$GenerateOnly, [string]$Gowin=$env:GOWIN_SH)
+param([switch]$Compact, [switch]$GenerateOnly, [string]$Gowin=$env:GOWIN_SH)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path "$PSScriptRoot/../..").Path
 $out="$root/build/v4814_soc"
+$source = "$root/src/v4814"
+if ($Compact) {
+    $out="$root/build/v4814_compact_soc"
+    $source="$root/src/v4814_compact"
+}
 New-Item -ItemType Directory -Force $out | Out-Null
-Get-ChildItem "$root/src/v4814" -Exclude '.gitattributes' | Copy-Item -Destination $out -Recurse -Force
+Get-ChildItem $source -Exclude '.gitattributes' | Copy-Item -Destination $out -Recurse -Force
 if ($GenerateOnly) { Write-Output "V4.8.14 project ready in $out"; return }
 if (!$Gowin) {
     $version='Gowin_V1.9.11.03_Education_x64/IDE/bin/gw_sh.exe'
