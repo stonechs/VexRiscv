@@ -1,8 +1,16 @@
 # Murax Tang Nano 4K
 
-当前 area 版本为 **V4.8.12**。[资源报告](docs/official_v4812.md) · 使用 \`./build.ps1 -V4812\` 构建。分支对齐检查由 DEBUG_BRANCH_ALIGNMENT 参数控制，默认关闭。整机 798 CLS，Fmax 23.402 MHz。
+当前 area 版本为 **V4.8.13**。[版本报告](docs/official_v4813.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
 
-历史 area 版本见 [V4.8.11](docs/official_v4811.md)、[V4.8.10](docs/official_v4810.md)、[V4.8.9](docs/official_v489.md)、[V4.8.8](docs/official_v488.md)、[V4.8.7](docs/official_v487.md)、[V4.8.6](docs/official_v486.md)、[V4.8.5](docs/official_v485.md)、[V4.8.4](docs/official_v484.md)、[V4.8.3](docs/official_v483.md) 和 [V4.8.2](docs/official_v482.md)。用对应版本开关构建，例如 `./build.ps1 -V486`。
+运行 `./build.ps1` 或 `./build.ps1 -V4813` 构建。CPU 726 LUT、203 FF、45 ALU，整机 790 CLS。全局 Fmax 24.431 MHz，未达到 27 MHz，未上板。V4.8.12 可用 `./build.ps1 -V4812` 重建。
+
+|RTL 仿真|周期数|分数|
+|---|---:|---:|
+|CoreMark 单次|269323|3.7130 CoreMark/MHz|
+|Dhrystone 50000 次|19850016|1.4336 DMIPS/MHz|
+|Dhrystone 100 次|39616|短回归|
+
+历史 area 版本见 [V4.8.12](docs/official_v4812.md)、[V4.8.11](docs/official_v4811.md)、[V4.8.10](docs/official_v4810.md)、[V4.8.9](docs/official_v489.md)、[V4.8.8](docs/official_v488.md)、[V4.8.7](docs/official_v487.md)、[V4.8.6](docs/official_v486.md)、[V4.8.5](docs/official_v485.md)、[V4.8.4](docs/official_v484.md)、[V4.8.3](docs/official_v483.md) 和 [V4.8.2](docs/official_v482.md)。用对应版本开关构建，例如 `./build.ps1 -V486`。
 
 历史版本 [V4.8.1](docs/official_v481.md) 和 [V4.8](docs/official_v48.md) 分别使用 ./build.ps1 -V481 和 ./build.ps1 -V48 构建。
 
