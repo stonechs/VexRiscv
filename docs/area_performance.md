@@ -51,3 +51,11 @@ CoreMark 为 2 KiB 单次迭代，分数按 1,000,000 ÷ 周期换算，供版�
 V4.6.2 来自交付版基线复测，长测取单独的仿真日志。其余各行均核对该版 RTL、tests.json 和三份仿真日志。CSV 保留 RTL SHA-256。
 
 新版本完成构建和回归后，在仓库根目录运行 `python -B script/record_area.py V4.8.14=build/v4814_soc`，将参数改成相应版本及目录。相同版本会更新原行。
+
+## V4.8.14 Compact 配置
+
+|CPU LUT / FF / ALU|整机 LUT / FF / ALU|CLS|Fmax MHz|CoreMark 周期 / 每 MHz|Dhrystone 50000 周期 / DMIPS 每 MHz|
+|---|---|---:|---:|---|---|
+|703 / 181 / 43|1172 / 419 / 87|782|24.454|269323 / 3.7130|19850016 / 1.4336|
+
+[Compact 版本报告](official_v4814_compact.md)
