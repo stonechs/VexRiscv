@@ -16,6 +16,17 @@
 
 历史主线为 **V4.7**。运行 `./build.ps1 -V47` 构建，运行 `python -B script/release_v47/test.py` 回归。使用仓库内的定版 Verilog 和固件。整机 1532 LUT、578 FF、196 ALU，Fmax 27.134 MHz。详见 [V4.7 报告](docs/official_v47.md)。
 
+## 频率优先版本
+
+|版本|全局 Fmax|CLS|说明|
+|---|---:|---:|---|
+|[V4.8](docs/official_v48.md)|27.238 MHz|1056|满足 27 MHz 全局约束，保留 USER1/USER2|
+|[V4.7](docs/official_v47.md)|27.134 MHz|1080|满足 27 MHz 全局约束，保留完整流水|
+
+资源优先的当前版本 V4.8.13 为 24.431 MHz，27 MHz 时序未满足。下载位流前请按目标频率选择版本。
+
+[下载 V4.8.13 发布件](https://github.com/stonechs/VexRiscv/releases/tag/V4.8.13)
+
 ## 历史版本
 
 历史 area 版本为 **V4.6**。CPU LUT 减少 12.33%，Fmax 25.976 MHz，未满足 27 MHz。运行 ./build.ps1 -V46 构建。见 [V4.6](docs/official_v46.md)。
