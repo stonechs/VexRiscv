@@ -2,6 +2,30 @@
 
 本 fork 基于 [SpinalHDL/VexRiscv](https://github.com/SpinalHDL/VexRiscv)，在 [murax_tangnano4k](murax_tangnano4k/) 维护高云 Tang Nano 4K 的 Murax SoC。上游通用源码和文档继续保留。
 
+## Murax Tang Nano 4K 最新版本 V4.8.13
+
+[下载发布件](https://github.com/stonechs/VexRiscv/releases/tag/V4.8.13) · [源码和性能记录](https://github.com/stonechs/VexRiscv/tree/area)
+
+|指标|V4.8.13|
+|---|---:|
+|CPU LUT / FF / ALU|726 / 203 / 45|
+|整机 LUT / FF / ALU|1186 / 441 / 89|
+|CLS / BSRAM / DSP|790 / 8 / 2|
+|全局 Fmax|24.431 MHz|
+|CoreMark|269323 周期，3.7130 CoreMark/MHz|
+|Dhrystone 50000 次|19850016 周期，1.4336 DMIPS/MHz|
+
+资源优先版本，27 MHz 全局时序未满足，尚未上板。共享取指加法器并压缩流水控制，基准周期保持一致。
+
+## 频率优先版本 V4.8 与 V4.7
+
+|版本|全局 Fmax|CLS|
+|---|---:|---:|
+|[V4.8](https://github.com/stonechs/VexRiscv/releases/tag/V4.8)|27.238 MHz|1056|
+|[V4.7](https://github.com/stonechs/VexRiscv/blob/area/docs/official_v47.md)|27.134 MHz|1080|
+
+两版全局 Fmax 均超过 27 MHz。按目标频率选择版本。
+
 ## V4.8 性能与资源
 
 | 指标 | V4.7 | V4.8 |
