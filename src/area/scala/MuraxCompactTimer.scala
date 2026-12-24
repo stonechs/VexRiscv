@@ -13,7 +13,17 @@ class MuraxCompactTimer extends Component {
     val interrupt = out Bool()
     val cycleCount = out Bits(32 bits)
   }
-  val busCtrl = Apb3SlaveFactory(io.apb)
+  // Only Timer A count is readable, as its 16-bit value or the 32-bit
+  // cycle-count view. Timer and IRQ writes retain their original semantics.
+  val writeBus = Apb3(addressWidth = 5, dataWidth = 32)
+  writeBus.PADDR := io.apb.PADDR
+  writeBus.PSEL := io.apb.PSEL
+  writeBus.PENABLE := io.apb.PENABLE
+  writeBus.PWRITE := io.apb.PWRITE
+  writeBus.PWDATA := io.apb.PWDATA
+  io.apb.PREADY := writeBus.PREADY
+  io.apb.PSLVERROR := writeBus.PSLVERROR
+  val busCtrl = Apb3SlaveFactory(writeBus)
   val limit = busCtrl.createReadAndWrite(UInt(16 bits), 0x00)
   val counter = Reg(UInt(16 bits))
   val overflow = counter === 0
@@ -26,7 +36,12 @@ class MuraxCompactTimer extends Component {
   }
   val timer = Timer(16)
   io.cycleCount := timer.io.value.asBits ## (~counter).asBits
-  busCtrl.read(io.cycleCount, 0x18)
+  val readCycles = io.apb.PADDR === U(0x18, 5 bits)
+  val readTimerA = io.apb.PADDR === U(0x14, 5 bits)
+  val readHigh = Mux(readCycles, timer.io.value.asBits, B(0, 16 bits))
+  val readLow = Mux(readCycles, (~counter).asBits, B(0, 16 bits)) |
+                Mux(readTimerA, timer.io.value.asBits, B(0, 16 bits))
+  io.apb.PRDATA := readHigh ## readLow
   val timerBridge = timer.driveFrom(busCtrl, 0x0C)(
     ticks = List(True, overflow),
     clears = List(timer.io.full)
