@@ -63,9 +63,14 @@ class AreaDBus extends DBusSimplePlugin() {
       val upper = Mux(lane === 2, raw(31 downto 24), raw(15 downto 8))
       val lb = mem(13 downto 12) === B"00"
       val sign = !mem(14) && Mux(lb, byte.msb, upper.msb)
-      val lowHalf = Mux(lb, Mux(sign, B(255,8 bits), B(0,8 bits)), upper) ## byte
       val forward = Bits(32 bits)
-      forward(15 downto 0) := Mux(load, lowHalf, ordinary(15 downto 0))
+      forward(7 downto 0) := Mux(load, byte, ordinary(7 downto 0))
+      // Byte loads fill the next eight bits with the sign or zero.
+      // Other loads select the upper byte of the addressed halfword.
+      val ext = load && lb
+      val selectUpper = load && (!lb || sign)
+      for (i <- 8 until 16)
+        forward(i) := Cells.select(ordinary(i), upper(i - 8), selectUpper, ext)
       val fill = load && !mem(13)
       val pick = load && (mem(13) || sign)
       for (i <- 16 until 32)
@@ -89,26 +94,19 @@ class AreaHazard(bus: DBusSimplePlugin) extends HazardSimplePlugin(bypassMemory 
         (!load || memory.arbitration.isFiring)
       val forward = memory.output(REGFILE_WRITE_DATA)
 
-      // Synchronous RF reads and the write at this edge may refer to the
-      // same address. Sample the two matches against the exact RF addresses,
-      // including replay on EX stalls. Both ports share a single data word.
+      // The falling-edge write has already updated the RF for n-2.
+      // Re-read a stalled EX instruction so a retiring producer is visible
+      // even after the MEM stage advances to another instruction.
       val ex = execute.input(INSTRUCTION)
-      val next = Mux(execute.arbitration.isStuck, ex, decode.input(INSTRUCTION))
-      val wbData = RegNext(forward)
-      val wbHit = Reg(Bits(2 bits)).setName("wb_hit") init(0)
       def port(n: Int, lo: Int, key: Stageable[Bits], used: Bool): Bool = {
-        wbHit(n) := memory.arbitration.isFiring && wr && Cells.sameTag(rd, next(lo, 5 bits))
         val hit = valid && Cells.sameTag(rd, ex(lo, 5 bits))
-        // Newer MEM always wins. A pending load cannot fall back to stale WB.
-        // The RF plugin inserts the raw synchronous read at EX. Keep the
-        // two selects separate so the mapper cannot duplicate the MEM load
-        // formatter across both source ports. INIT 0xcaca selects I1 on I2.
+        // MEM has priority over the synchronous RF. An outstanding load
+        // stalls its consumer until the response can be forwarded.
         val rf = execute.insert(key)
         val value = Bits(32 bits)
         val forwardHit = (hit && ready).setName("memHit" + n)
         for (i <- 0 until 32) {
-          val older = Cells.lut(0xcaca, rf(i), wbData(i), wbHit(n), False)
-          value(i) := Cells.lut(0xcaca, older, forward(i), forwardHit, False)
+          value(i) := Cells.lut(0xcaca, rf(i), forward(i), forwardHit, False)
         }
         execute.input(key).removeAssignments() := value
         hit && !ready && used

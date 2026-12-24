@@ -46,16 +46,47 @@ always @(posedge clk) begin
 end
 `endif
 
+`ifdef RF_FALL_WRITE
+// Track the previous MEM writer in the monitor only. Its result must be
+// visible on each matching synchronous RF port at the next EX cycle.
+reg [1:0] prior_match = 0;
+reg [31:0] prior_data;
+reg write_enable = 0;
+reg [4:0] write_rd;
+reg [31:0] write_data;
+always @(negedge clk) if (!rst) begin
+    write_enable <= g.lastStageRegFileWrite_valid;
+    write_rd <= g.lastStageRegFileWrite_payload_address;
+    write_data <= g.lastStageRegFileWrite_payload_data;
+end
+always @(posedge clk) if (!rst) begin
+    if (write_enable !== g.lastStageRegFileWrite_valid ||
+        (write_enable && (write_rd !== g.lastStageRegFileWrite_payload_address ||
+                          write_data !== g.lastStageRegFileWrite_payload_data ||
+                          g.RegFilePlugin_regFile[write_rd] !== write_data)))
+        $fatal(1,"RF falling write or retirement mismatch at %0d",clocks);
+    prior_match[0] <= write_enable && write_rd == g.AreaRegFile_src[19:15];
+    prior_match[1] <= write_enable && write_rd == g.AreaRegFile_src[24:20];
+    prior_data <= write_data;
+    if (prior_match[0] && g.RegFilePlugin_regFile_spinal_port0 !== prior_data)
+        $fatal(1,"rs1 stale after falling write at %0d",clocks);
+    if (prior_match[1] && g.RegFilePlugin_regFile_spinal_port1 !== prior_data)
+        $fatal(1,"rs2 stale after falling write at %0d",clocks);
+end
+`else
+wire [1:0] prior_match = g.wb_hit;
+`endif
+
 always @(posedge clk) if (!rst) begin
     clocks<=clocks+1;
     if (g.execute_arbitration_isValid) begin
-      if (g.wb_hit[0]) h1<=h1+1;
-      if (g.wb_hit[1]) h2<=h2+1;
-      if (&g.wb_hit) db<=db+1;
+      if (prior_match[0]) h1<=h1+1;
+      if (prior_match[1]) h2<=h2+1;
+      if (&prior_match) db<=db+1;
 `ifdef NATIVE_AREA
-      if ((g.wb_hit[0] && g.memHit0) || (g.wb_hit[1] && g.memHit1)) priorityhit<=priorityhit+1;
+      if ((prior_match[0] && g.memHit0) || (prior_match[1] && g.memHit1)) priorityhit<=priorityhit+1;
 `else
-      if ((g.wb_hit[0] && g.when_HarvardSelectiveBypass_l208) || (g.wb_hit[1] && g.when_HarvardSelectiveBypass_l209)) priorityhit<=priorityhit+1;
+      if ((prior_match[0] && g.when_HarvardSelectiveBypass_l208) || (prior_match[1] && g.when_HarvardSelectiveBypass_l209)) priorityhit<=priorityhit+1;
 `endif
     end
     r<={r[30:0],r[31]^r[21]^r[1]^r[0]};

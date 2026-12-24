@@ -25,8 +25,7 @@ object GenerateArea {
         // Initialize both synchronous RF copies in the FPGA image. x0
         // stays zero across warm resets because writes to rd=0 are blocked
         // by AreaPipeline and again at the physical RF write port.
-        case _: RegFilePlugin => new RegFilePlugin(vexriscv.plugin.SYNC,
-          zeroBoot = true, x0Init = false, readInExecute = true)
+        case _: RegFilePlugin => new AreaRegFile
         case _: HazardSimplePlugin => new AreaHazard(bus)
         case _: IntAluPlugin => new AreaAlu(shift, mul, csr)
         case _: SrcPlugin => src

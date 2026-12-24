@@ -4,19 +4,17 @@ package vexriscv.demo
 import spinal.core._
 import spinal.lib._
 import spinal.lib.bus.amba3.apb._
-import spinal.lib.bus.misc.SizeMapping
 import spinal.lib.bus.simple.{PipelinedMemoryBus, PipelinedMemoryBusConfig}
 import spinal.lib.com.jtag.Jtag
 import spinal.lib.com.spi.ddr.SpiXdrMaster
 import spinal.lib.io.TriStateArray
 import vexriscv.plugin._
 import vexriscv.{VexRiscv, VexRiscvConfig, plugin}
-import scala.collection.mutable.ArrayBuffer
 
 // Fixed Harvard board configuration, derived from the V4.5.1 SoC.
 case class AreaSoC(config: MuraxConfig, pcWidth: Int) extends Component {
   import config._
-  require(!genXip && !withNativeJtag && onChipRamSize == 8192)
+  require(!genXip && !withNativeJtag && onChipRamSize == 8192 && gpioWidth == 1)
 
   val io = new Bundle {
     //Clocks / reset
@@ -49,18 +47,17 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int) extends Component {
   )
 
   val resetCtrl = new ClockingArea(resetCtrlClockDomain) {
-    val mainClkResetUnbuffered  = False
+    val mainClkResetUnbuffered = Bool()
 
-    //Implement an counter to keep the reset axiResetOrder high 64 cycles
-    // Also this counter will automatically do a reset when the system boot.
-    val systemClkResetCounter = Reg(UInt(6 bits)) init(0)
-    when(systemClkResetCounter =/= U(systemClkResetCounter.range -> true)){
-      systemClkResetCounter := systemClkResetCounter + 1
-      mainClkResetUnbuffered := True
-    }
-    when(BufferCC(io.asyncReset)){
-      systemClkResetCounter := 0
-    }
+    // The feedback shift register cycles through the 63 nonzero states from 1.
+    // Suppress the feedback at 0x20 so it enters zero and stays there.
+    // Reset is asserted for the same 63 advances as the binary counter.
+    val delay = Reg(Bits(6 bits)) init(1)
+    val active = delay(4 downto 0).orR
+    val feedback = (delay(5) ^ delay(4)) && active
+    delay := delay(4 downto 0) ## feedback
+    mainClkResetUnbuffered := delay.orR
+    when(BufferCC(io.asyncReset)) { delay := 1 }
 
     //Create all reset used later in the design
     val mainClkReset = RegNext(mainClkResetUnbuffered)
@@ -92,7 +89,6 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int) extends Component {
     val cpu = new VexRiscv(VexRiscvConfig(
       withMemoryStage = true, withWriteBackStage = false,
       plugins = cpuPlugins += new DebugPlugin(debugClockDomain, hardwareBreakpointCount)))
-    val busLoaderGuard = Some(io.loaderHold)
 
     // Connect interrupts and debug in their respective clock domains.
     val timerInterrupt = False
@@ -115,7 +111,6 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int) extends Component {
     dBus.rsp.error := False
 
     //****** MainBus slaves ********
-    val mainBusMapping = ArrayBuffer[(PipelinedMemoryBus,SizeMapping)]()
     val spRam = new MuraxDataSp4k
     val ramBus = PipelinedMemoryBus(pipelinedMemoryBusConfig)
     ramBus <> spRam.io.bus
@@ -149,7 +144,6 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int) extends Component {
     }
 
     val cpuRamBus = PipelinedMemoryBus(pipelinedMemoryBusConfig)
-    mainBusMapping += cpuRamBus -> (0x00002000L, 4 kB)
     // The board wrapper holds the SoC in reset while the loader owns RAM.
     ramBus.cmd.valid := Mux(io.loaderHold, io.loaderCyc && loaderAddressValid && loaderData, cpuRamBus.cmd.valid)
     ramBus.cmd.address := Mux(io.loaderHold, io.loaderAdr, cpuRamBus.cmd.address)
@@ -176,11 +170,7 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int) extends Component {
     bridgeCmd.address := (B(0, 24 bits) ## apbCmdBus.cmd.address(30 downto 28).asBits ##
       apbCmdBus.cmd.address(4 downto 2).asBits ## B(0, 2 bits)).asUInt
     apbCmdBus.rsp.valid := apbBridge.io.pipelinedMemoryBus.rsp.valid
-    apbCmdBus.rsp.data := apbBridge.io.pipelinedMemoryBus.rsp.data
-    mainBusMapping += apbCmdBus -> (0xC0000000l, 1024 MB)
-
     // Only device ID and register index participate in APB decoding.
-
     val gpioACtrl = Apb3Gpio(gpioWidth = gpioWidth, withReadSync = true)
     io.gpioA <> gpioACtrl.io.gpio
     val timer = new MuraxCompactTimer
@@ -200,13 +190,18 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int) extends Component {
     }
     connectPeripheral(gpioACtrl.io.apb, gpioSel)
     connectPeripheral(timer.io.apb, timerSel)
-    // Only a cycle-count read can have nonzero bits 31:16. The APB
-    // response flops can use one shared synchronous clear for all of them.
-    apb.PRDATA(31 downto 16) := Mux(timerSel && regIndex === 6,
-      timer.io.cycleCount(31 downto 16), B(0, 16 bits))
-    apb.PRDATA(15 downto 0) := Mux(gpioSel, gpioACtrl.io.apb.PRDATA(15 downto 0), B(0, 16 bits)) |
-      Mux(timerSel && regIndex === 6, timer.io.cycleCount(15 downto 0), B(0, 16 bits)) |
-      Mux(timerSel && regIndex === 5, timer.io.cycleCount(31 downto 16), B(0, 16 bits))
+    // The fixed-latency bridge still controls setup, access and response.
+    // Keep the GPIO sample and the two counter read enables across the edge.
+    // Read the live timer in the response cycle, one tick after APB access.
+    // A following command cannot change the source of this response.
+    apb.PRDATA := Mux(timerSel, timer.io.apb.PRDATA,
+      Mux(gpioSel, gpioACtrl.io.apb.PRDATA, B(0, 32 bits)))
+    val cycles = RegNext(timerSel && regIndex === 6)
+    val timerA = RegNext(timerSel && regIndex === 5)
+    val gpio = RegNext(gpioSel && gpioACtrl.io.apb.PRDATA(0))
+    apbCmdBus.rsp.data := Mux(cycles, timer.io.cycleCount, B(0, 32 bits)) |
+      Mux(timerA, timer.io.cycleCount(31 downto 16), B(0, 16 bits)).resize(32) |
+      gpio.asBits.resize(32)
     apb.PREADY := Mux(gpioSel, gpioACtrl.io.apb.PREADY, Mux(timerSel, timer.io.apb.PREADY, True))
     apb.PSLVERROR := (gpioSel && gpioACtrl.io.apb.PSLVERROR) ||
       (timerSel && timer.io.apb.PSLVERROR) || (apb.PSEL(0) && !(gpioSel || timerSel))
@@ -216,9 +211,17 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int) extends Component {
     maskedHits(0) := (address & U(0x80003000L, 32 bits)) === U(0x2000, 32 bits)
     maskedHits(1) := address(31) && address(30) && (address(29) || address(28))
 
-    val mainBusDecoder = new Area {
-      val logic = new HarvardMemoryDecoder(dataMaster, mainBusMapping.toSeq, Some(maskedHits), busLoaderGuard)
-    }
+    // The selected slave returns its read one clock after acceptance.
+    // The APB bridge holds the request until its access phase. Unmapped
+    // reads retain the same RAM output as the previous decoder.
+    cpuRamBus.cmd.payload := dataMaster.cmd.payload
+    apbCmdBus.cmd.payload := dataMaster.cmd.payload
+    val unmappedRead = RegNext(dataMaster.cmd.fire && !dataMaster.cmd.write && !maskedHits.orR) init(False)
+    dataMaster.cmd.ready := !io.loaderHold && (!maskedHits(1) || apbCmdBus.cmd.ready)
+    cpuRamBus.cmd.valid := dataMaster.cmd.valid && maskedHits(0) && !io.loaderHold
+    apbCmdBus.cmd.valid := dataMaster.cmd.valid && maskedHits(1) && !io.loaderHold
+    dataMaster.rsp.valid := cpuRamBus.rsp.valid || apbCmdBus.rsp.valid || unmappedRead
+    dataMaster.rsp.data := Mux(apbCmdBus.rsp.valid, apbCmdBus.rsp.data, cpuRamBus.rsp.data)
   }
 
   val cpuDebugPc = system.cpu.rework {

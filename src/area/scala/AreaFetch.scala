@@ -20,7 +20,7 @@ class AreaBranch(debugAlignment: Boolean, width: Int) extends BranchPlugin(
   // prediction is checked against the actual JALR operand in EX.
   lazy val rasTop = Reg(UInt(width bits)) init(0)
   lazy val rasValid = RegInit(False)
-  lazy val rasPred = RegInit(False)
+  lazy val returnPrediction = Bool()
   def isReturn(i: Bits): Bool = i(6 downto 0) === 0x67 &&
     i(11 downto 7) === 0 && (i(19 downto 15) === 1 || i(19 downto 15) === 5) &&
     i(31 downto 20) === 0
@@ -35,16 +35,21 @@ class AreaBranch(debugAlignment: Boolean, width: Int) extends BranchPlugin(
       val ctrl = input(BRANCH_CTRL)
       val exFire = execute.arbitration.isFiring
       val push = exFire && isCall(inst)
-      val pop = exFire && isReturn(inst)
+      // The saved return flag follows the same enable as the EX instruction.
+      val decRet = isReturn(decode.input(INSTRUCTION))
+      val exRet = RegNextWhen(decRet, !arbitration.isStuck)
+      val pop = exFire && exRet
+      returnPrediction := rasValid && decRet && !push && !pop
       when(push) {
         // JAL and JALR already compute PC+4 in the integer ALU.
-        rasTop := input(SRC_ADD_SUB).asUInt.resize(width)
+        rasTop := input(SRC_ADD_SUB)(width-1 downto 2).asUInt @@ U"00"
         rasValid := True
       } elsewhen(pop) { rasValid := False }
-      val predictReturn = rasValid && isReturn(decode.input(INSTRUCTION)) && !push && !pop
-      when(!execute.arbitration.isStuck) {
-        rasPred := predictReturn
-      }
+
+      // Keep the prediction with the EX instruction during an APB or
+      // data stall. A return waiting in Decode must not redirect the
+      // instruction currently held in EX.
+      val rasPred = RegNextWhen(returnPrediction, !arbitration.isStuck) init(False)
       val f = inst(14 downto 12)
       val equal = !input(SRC_ADD_SUB).orR
       val compare = Mux(!f(2) && !f(1), equal, input(SRC_LESS)) ^
@@ -55,9 +60,11 @@ class AreaBranch(debugAlignment: Boolean, width: Int) extends BranchPlugin(
         BranchCtrlEnum.JALR -> (inst(21) ^ input(RS1)(1)),
         BranchCtrlEnum.JAL -> inst(21), default -> inst(8)) else False
       insert(BRANCH_COND_RESULT) := taken
-      val rasCorrect = rasPred && isReturn(inst) &&
-        ((input(RS1).asUInt.resize(width) & U((1L << width) - 2, width bits)) === rasTop)
-      insert(BRANCH_DO) := Mux(rasPred && isReturn(inst), !rasCorrect,
+      val rasCorrect = (1 until width by 2).map { i =>
+        if (i+1 < width) Cells.lut(0x8421, input(RS1)(i), input(RS1)(i+1), rasTop(i), rasTop(i+1))
+        else input(RS1)(i) === rasTop(i)
+      }.reduce(_ && _)
+      insert(BRANCH_DO) := Mux(rasPred && exRet, !rasCorrect,
         AreaPrediction.taken(ctrl, inst) =/= taken) || misaligned
       jumpInterface.valid := arbitration.isValid && input(BRANCH_DO) && !hasHazardOnBranch
       jumpInterface.payload := input(BRANCH_CALC)
@@ -106,9 +113,7 @@ class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
       // temporary that can remain unknown at time zero in event simulation.
       decodePrediction.cmd.hadBranch.removeAssignments() :=
         AreaPrediction.taken(decode.input(BRANCH_CTRL), decode.input(INSTRUCTION)) ||
-          (branch.rasValid && branch.isReturn(decode.input(INSTRUCTION)) &&
-            !(execute.arbitration.isFiring && (branch.isCall(execute.input(INSTRUCTION)) ||
-              branch.isReturn(execute.input(INSTRUCTION)))))
+          branch.returnPrediction
       val predict = decode.arbitration.isFiring && decodePrediction.cmd.hadBranch
       predictionJumpInterface.valid.removeAssignments() := predict
       val jal = decode.input(BRANCH_CTRL) === BranchCtrlEnum.JAL
@@ -124,7 +129,7 @@ class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
         Mux(AreaPrediction.taken(ctrl, ex), B(4,32 bits),
           Mux(ctrl === BranchCtrlEnum.JAL, ei.j_sext, ei.b_sext)))
       val redirect = branch.jumpInterface.valid
-      val predictedReturn = predict && branch.isReturn(decode.input(INSTRUCTION))
+      val predictedReturn = predict && branch.returnPrediction
       val base = Mux(redirect, targetBase,
         Mux(predictedReturn, branch.rasTop.resize(32), decode.input(PC))).resize(width)
       val displacement = Mux(redirect, offset, delta).asUInt.resize(width)
