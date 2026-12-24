@@ -94,7 +94,7 @@ class AreaHazard(bus: DBusSimplePlugin) extends HazardSimplePlugin(bypassMemory 
       // including replay on EX stalls. Both ports share a single data word.
       val ex = execute.input(INSTRUCTION)
       val next = Mux(execute.arbitration.isStuck, ex, decode.input(INSTRUCTION))
-      val wbData = AreaAccumulator(forward, False, True, False)
+      val wbData = RegNext(forward)
       val wbHit = Reg(Bits(2 bits)).setName("wb_hit") init(0)
       def port(n: Int, lo: Int, key: Stageable[Bits], used: Bool): Bool = {
         wbHit(n) := memory.arbitration.isFiring && wr && Cells.sameTag(rd, next(lo, 5 bits))

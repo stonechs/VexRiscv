@@ -31,10 +31,12 @@ def main():
     old_timer = module(baseline, "Timer").replace("module Timer (", "module TimerBaseline (", 1)
     modules = [old, old_timer] + [module(candidate, n) for n in ("MuraxCompactTimer", "Timer", "InterruptCtrl")]
     extra = []
-    if "ALU54D" in candidate:
+    if "ALU54D" in candidate or "LUT4" in candidate:
         ide = Path(os.environ.get("GOWIN_IDE", Path(os.environ["LOCALAPPDATA"]) /
                    "Programs/GowinEdu/Gowin_V1.9.11.03_Education_x64/IDE"))
-        extra = ["-DSYNTHESIS", "-DAREA_DSP_REG", str(ide / "simlib/gw1n/prim_sim.v")]
+        extra = ["-DSYNTHESIS", str(ide / "simlib/gw1n/prim_sim.v")]
+        if "ALU54D" in candidate:
+            extra.append("-DAREA_DSP_REG")
     (output / "timer_compare.v").write_text("\n".join(modules) + "\n", encoding="utf8")
     default = Path(os.environ["LOCALAPPDATA"]) / "Programs/oss-cad-suite/oss-cad-suite"
     suite = Path(os.environ.get("OSS_CAD_SUITE", default))

@@ -25,25 +25,22 @@ class MuraxCompactTimer extends Component {
   io.apb.PSLVERROR := writeBus.PSLVERROR
   val busCtrl = Apb3SlaveFactory(writeBus)
   val limit = busCtrl.createReadAndWrite(UInt(16 bits), 0x00)
-  // Accumulation wraps in the low 16 bits. A write overrides reload
-  // even when the old counter reaches zero on that same edge.
-  val counter = UInt(16 bits)
+  val counter = Reg(UInt(16 bits))
   val overflow = counter === 0
-  val writeLimit = busCtrl.isWriting(0x00)
-  val step = Mux(writeLimit, io.apb.PWDATA(15 downto 0),
-    Mux(overflow, limit.asBits, B(0xffff, 16 bits)))
-  counter := AreaAccumulator(step, !(writeLimit || overflow), True, False).asUInt
-
+  when(busCtrl.isWriting(0x00)) {
+    counter := io.apb.PWDATA(15 downto 0).asUInt
+  } elsewhen(overflow) {
+    counter := limit
+  } otherwise {
+    counter := counter - 1
+  }
   val timer = Timer(16)
   timer.rework {
-    // Preserve Timer.driveFrom, including inhibitFull and clear priority.
-    // Pair equality leaves the carry chain free for integer arithmetic.
+    // Retain the grouped limit comparison with the ordinary FF counter.
     val equal = (0 until 16 by 2).map { i =>
       Cells.lut(0x8421, timer.io.value(i), timer.io.value(i+1),
         timer.io.limit(i), timer.io.limit(i+1))
     }.reduce(_ && _)
-    timer.io.value.removeAssignments() := AreaAccumulator(B(1, 16 bits), True,
-      timer.io.tick && !equal, timer.io.clear).asUInt
     timer.limitHit.removeAssignments() := equal
   }
   io.cycleCount := timer.io.value.asBits ## (~counter).asBits
