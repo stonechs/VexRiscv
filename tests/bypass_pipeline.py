@@ -3,8 +3,8 @@ import os, subprocess, sys
 root=Path(__file__).resolve().parents[1]
 here=Path(os.environ.get('BYPASS_SMOKE_DIR',root/'build/bypass_smoke')).resolve()
 here.mkdir(parents=True,exist_ok=True)
-rtl=Path(os.environ.get('BYPASS_SMOKE_RTL',root/'src/v4816/MuraxJtag.v')).resolve()
-baseline=Path(os.environ.get('BYPASS_SMOKE_BASELINE',root/'src/v4815/MuraxJtag.v')).resolve()
+rtl=Path(os.environ.get('BYPASS_SMOKE_RTL',root/'src/v4817/MuraxJtag.v')).resolve()
+baseline=Path(os.environ.get('BYPASS_SMOKE_BASELINE',root/'src/v4816/MuraxJtag.v')).resolve()
 prog=Path(os.environ['LOCALAPPDATA'])/'Programs'
 ide=Path(os.environ.get('GOWIN_IDE',prog/'GowinEdu/Gowin_V1.9.11.03_Education_x64/IDE'))
 suite=Path(os.environ.get('OSS_CAD_SUITE',prog/'oss-cad-suite/oss-cad-suite'))
