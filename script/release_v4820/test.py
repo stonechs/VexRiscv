@@ -47,6 +47,12 @@ def verify(d, version='V4.8.20', native_baseline=None):
     rtl_hash=sha(d/'MuraxJtag.v')
     if sha(d/'MuraxJtag.v_toplevel_system_instructionRam_ram.bin') != sha(root/'src/v4819/MuraxJtag.v_toplevel_system_instructionRam_ram.bin'):
         raise RuntimeError('Boot image differs from V4.8.19')
+    # Starting with V4.8.22, the synchronous register file also has a
+    # generated memory image. Resolve it beside the RTL, never from a stale run.
+    rf_image = d / 'MuraxJtag.v_toplevel_system_cpu_RegFilePlugin_regFile.bin'
+    uses_rf_image = rf_image.name in (d / 'MuraxJtag.v').read_text()
+    if uses_rf_image and rf_image.read_text().splitlines() != ['0' * 32] * 32:
+        raise RuntimeError('Expected a zero-initialized 32 x 32 register file')
     bench=d/'sim'
     bench.mkdir(exist_ok=True)
     (bench/'benchmark_ram_tb.v').write_text(read('tests/benchmarks/benchmark_ram_tb.v').replace("io_gpioA_read(32'd0)","io_gpioA_read(1'b0)"))
@@ -72,6 +78,8 @@ def verify(d, version='V4.8.20', native_baseline=None):
         image=(bench if direct else d/'firmware')/(case+'.bin')
         run([sys.executable,'-B','prepare.py',image,case],bench,case+'.prep.log')
         shutil.copy2(d/'MuraxJtag.v_toplevel_system_instructionRam_ram.bin',test)
+        if uses_rf_image:
+            shutil.copy2(rf_image, test)
         run([bench/'obj/Vbenchmark_ram_tb.exe']+(['+DIRECTED'] if direct else []),test,'sim.log',env)
         value=int(re.search('PASS benchmark cycles=([0-9]+)',(test/'sim.log').read_text())[1])
         if not direct and value!=expected[case]: raise ValueError((case,value,expected[case]))
@@ -111,6 +119,8 @@ def verify(d, version='V4.8.20', native_baseline=None):
     results['jtag']='PASS'
     if sha(d/'MuraxJtag.v')!=rtl_hash:
         raise RuntimeError('Generated RTL changed during regression')
+    if uses_rf_image:
+        results['register_file_sha256'] = sha(rf_image)
     results['rtl']=rtl_hash
     (d/'tests.json').write_text(json.dumps(results,indent=2))
     print(f'PASS {version} JTAG, benchmarks, bypass pipeline and trap return')

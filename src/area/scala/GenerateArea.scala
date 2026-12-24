@@ -22,7 +22,11 @@ object GenerateArea {
         case _: DBusSimplePlugin => bus
         case _: IBusSimplePlugin => new AreaFetch(width, branch, csr)
         case _: BranchPlugin => branch
-        case _: RegFilePlugin => new RegFilePlugin(vexriscv.plugin.SYNC, readInExecute = true)
+        // Initialize both synchronous RF copies in the FPGA image. x0
+        // stays zero across warm resets because writes to rd=0 are blocked
+        // by AreaPipeline and again at the physical RF write port.
+        case _: RegFilePlugin => new RegFilePlugin(vexriscv.plugin.SYNC,
+          zeroBoot = true, x0Init = false, readInExecute = true)
         case _: HazardSimplePlugin => new AreaHazard(bus)
         case _: IntAluPlugin => new AreaAlu(shift, mul, csr)
         case _: SrcPlugin => src
@@ -32,7 +36,7 @@ object GenerateArea {
       }
       plugins += mul
       plugins += new AreaPipeline(bus, csr, src, shift, mul)
-      val soc = AreaSoC(cfg)
+      val soc = AreaSoC(cfg, width)
       soc.setDefinitionName("MuraxJtag")
       soc
     }

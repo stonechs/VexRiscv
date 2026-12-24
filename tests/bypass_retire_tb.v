@@ -32,6 +32,17 @@ end
        .iBus_rsp_payload_error(1'b0),.dBus_cmd_ready(dready),
        .dBus_rsp_ready(resp),.dBus_rsp_data(data),.dBus_rsp_error(1'b0));
 
+`ifdef RF_ZERO_BOOT
+// This configuration has no reset-time write to x0. Check the initialized
+// word from the first clock, even while reset holds the pipeline idle.
+always @(posedge clk) begin
+    if (g.RegFilePlugin_regFile[0] !== 32'b0)
+        $fatal(1,"x0 is not zero at cycle %0d",clocks);
+    if (g.lastStageRegFileWrite_valid && g.lastStageRegFileWrite_payload_address == 0)
+        $fatal(1,"unexpected write to x0 at cycle %0d",clocks);
+end
+`endif
+
 always @(posedge clk) if (!rst) begin
     clocks<=clocks+1;
     if (g.execute_arbitration_isValid) begin

@@ -70,7 +70,6 @@ class AreaDBus extends DBusSimplePlugin() {
       val pick = load && (mem(13) || sign)
       for (i <- 16 until 32)
         forward(i) := Cells.select(ordinary(i), raw(i), pick, fill)
-      // RegFilePlugin supplies the boot write of zero to x0 separately.
       output(REGFILE_WRITE_DATA).removeAssignments() := forward
     }
   }
@@ -135,9 +134,11 @@ class AreaSrc extends SrcPlugin(executeInsertion = true) {
       val rs = s2 === Src2CtrlEnum.RS && !zero
       val pc = s2 === Src2CtrlEnum.PC && !zero
       val im = (s2 === Src2CtrlEnum.IMI || s2 === Src2CtrlEnum.IMS) && !zero
-      val low = s2.mux(Src2CtrlEnum.RS -> input(RS2)(4 downto 0),
-        Src2CtrlEnum.IMI -> inst(24 downto 20), Src2CtrlEnum.IMS -> inst(11 downto 7),
-        Src2CtrlEnum.PC -> input(PC)(4 downto 0).asBits)
+      // OP / OP-IMM share the five low bits with the shift decoder.
+      // Select the other two formats (S and PC) only when s2.msb is set.
+      val regOrImm = Mux(inst(5), input(RS2)(4 downto 0), inst(24 downto 20))
+      val storeOrPc = Mux(inst(2), input(PC)(4 downto 0).asBits, inst(11 downto 7))
+      val low = Mux(s2.asBits.msb, storeOrPc, regOrImm)
       b(4 downto 0) := Mux(zero, B"00000", low)
       b(10 downto 5) := Mux(rs, input(RS2)(10 downto 5), B(0,6 bits)) |
         Mux(pc, input(PC)(10 downto 5).asBits, B(0,6 bits)) |

@@ -14,7 +14,7 @@ import vexriscv.{VexRiscv, VexRiscvConfig, plugin}
 import scala.collection.mutable.ArrayBuffer
 
 // Fixed Harvard board configuration, derived from the V4.5.1 SoC.
-case class AreaSoC(config: MuraxConfig) extends Component {
+case class AreaSoC(config: MuraxConfig, pcWidth: Int) extends Component {
   import config._
   require(!genXip && !withNativeJtag && onChipRamSize == 8192)
 
@@ -122,7 +122,6 @@ case class AreaSoC(config: MuraxConfig) extends Component {
     // Instruction RAM has its own synchronous port. The loader writes both
     // memories while the CPU is held in reset. CPU stores affect only data RAM.
     val instructionRam = new MuraxInstructionDualPort(onChipRamSize, onChipRamHexFile, bigEndianDBus)
-    val instructionAddressValid = (iBus.cmd.pc & U(0x80002000L, 32 bits)) === 0
     val loaderAddressValid = io.loaderAdr < U(12288, 32 bits) && io.loaderAdr(1 downto 0) === 0
     val loaderData = io.loaderAdr >= U(8192, 32 bits)
     iBus.cmd.ready := !io.loaderHold
@@ -135,11 +134,19 @@ case class AreaSoC(config: MuraxConfig) extends Component {
     instructionRam.io.loaderData := io.loaderDat
     instructionRam.io.loaderWrite := io.loaderWe
     val instructionRspValid = RegNext(iBus.cmd.fire) init(False)
-    // Keep the address-valid bit in lockstep with the held synchronous RAM.
-    val instructionRspAddressValid = RegNextWhen(instructionAddressValid, fetchRamEnable) init(False)
     iBus.rsp.valid := instructionRspValid
-    iBus.rsp.inst := Mux(instructionRspAddressValid, instructionRam.io.cpuData, B(0, 32 bits))
-    iBus.rsp.error := !instructionRspAddressValid
+    // The fetch unit clips every redirect, including traps, to pcWidth.
+    // At most 13 bits address only the 8 KiB IRAM. Its output is ignored
+    // until the first accepted request and held across Decode stalls.
+    if (pcWidth <= 13) {
+      iBus.rsp.inst := instructionRam.io.cpuData
+      iBus.rsp.error := False
+    } else {
+      val inRange = (iBus.cmd.pc & U(0x80002000L, 32 bits)) === 0
+      val validAddress = RegNextWhen(inRange, fetchRamEnable) init(False)
+      iBus.rsp.inst := Mux(validAddress, instructionRam.io.cpuData, B(0, 32 bits))
+      iBus.rsp.error := !validAddress
+    }
 
     val cpuRamBus = PipelinedMemoryBus(pipelinedMemoryBusConfig)
     mainBusMapping += cpuRamBus -> (0x00002000L, 4 kB)

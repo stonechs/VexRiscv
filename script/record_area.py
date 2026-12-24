@@ -19,6 +19,10 @@ def read_run(version, folder):
     rtl = digest(folder / 'MuraxJtag.v')
     if rtl != tests['rtl']:
         raise ValueError(f'{version} RTL does not match regression')
+    if 'register_file_sha256' in tests:
+        image = folder / 'MuraxJtag.v_toplevel_system_cpu_RegFilePlugin_regFile.bin'
+        if digest(image) != tests['register_file_sha256']:
+            raise ValueError(f'{version} register file image does not match regression')
     source = root / 'src' / version.lower().replace('.', '')
     if source.is_dir() and digest(source / 'MuraxJtag.v') != rtl:
         raise ValueError(f'{version} RTL differs from release source')

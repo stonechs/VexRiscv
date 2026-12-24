@@ -1,10 +1,10 @@
 from pathlib import Path
-import os, subprocess, sys
+import os, shutil, subprocess, sys
 root=Path(__file__).resolve().parents[1]
 here=Path(os.environ.get('BYPASS_SMOKE_DIR',root/'build/bypass_smoke')).resolve()
 here.mkdir(parents=True,exist_ok=True)
 native='BYPASS_SMOKE_RTL' not in os.environ or os.environ.get('BYPASS_NATIVE')=='1'
-rtl=Path(os.environ.get('BYPASS_SMOKE_RTL',root/'build/v4821_soc/MuraxJtag.v')).resolve()
+rtl=Path(os.environ.get('BYPASS_SMOKE_RTL',root/'build/v4822_soc/MuraxJtag.v')).resolve()
 baseline=Path(os.environ.get('BYPASS_SMOKE_BASELINE',root/('src/v4819/MuraxJtag.v' if native else 'src/v4816/MuraxJtag.v'))).resolve()
 if not rtl.is_file():
     raise FileNotFoundError(f'{rtl} missing. Run ./build.ps1 -GenerateOnly first.')
@@ -97,6 +97,13 @@ timing=[]
 for variant,candidate in (('baseline',baseline),('candidate',rtl)):
     d=here/variant; d.mkdir(exist_ok=True)
     (d/'rom.hex').write_text((here/'rom.hex').read_text())
+    # A native RF with zeroBoot uses a separate SpinalHDL memory image.
+    rf_image = candidate.with_name('MuraxJtag.v_toplevel_system_cpu_RegFilePlugin_regFile.bin')
+    zero_boot = rf_image.name in candidate.read_text()
+    if zero_boot:
+        if rf_image.read_text().splitlines() != ['0' * 32] * 32:
+            raise RuntimeError(f'Invalid register file initialization in {rf_image}')
+        shutil.copy2(rf_image, d)
     if by_retire:
         design=candidate
         tb_path=root/'tests/bypass_retire_tb.v'
@@ -107,6 +114,8 @@ for variant,candidate in (('baseline',baseline),('candidate',rtl)):
         core=s[s.index('module VexRiscv '):s.index('module BufferCC_2 (')].replace('module VexRiscv ','module Candidate ').replace('parameter HELD_IRAM = 0','parameter HELD_IRAM = 1')
         (d/'check.v').write_text(core+tb)
     flags=['-DAREA_TRAP'] if trap else []
+    if zero_boot and by_retire:
+        flags+=['-DRF_ZERO_BOOT']
     if native:
         flags+=['-DCOMPARE_CYCLES']
         if variant=='candidate' or os.environ.get('BYPASS_NATIVE_BASELINE')=='1':
