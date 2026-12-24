@@ -205,7 +205,8 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int) extends Component {
     apb.PRDATA(31 downto 16) := Mux(timerSel && regIndex === 6,
       timer.io.cycleCount(31 downto 16), B(0, 16 bits))
     apb.PRDATA(15 downto 0) := Mux(gpioSel, gpioACtrl.io.apb.PRDATA(15 downto 0), B(0, 16 bits)) |
-      Mux(timerSel, timer.io.apb.PRDATA(15 downto 0), B(0, 16 bits))
+      Mux(timerSel && regIndex === 6, timer.io.cycleCount(15 downto 0), B(0, 16 bits)) |
+      Mux(timerSel && regIndex === 5, timer.io.cycleCount(31 downto 16), B(0, 16 bits))
     apb.PREADY := Mux(gpioSel, gpioACtrl.io.apb.PREADY, Mux(timerSel, timer.io.apb.PREADY, True))
     apb.PSLVERROR := (gpioSel && gpioACtrl.io.apb.PSLVERROR) ||
       (timerSel && timer.io.apb.PSLVERROR) || (apb.PSEL(0) && !(gpioSel || timerSel))

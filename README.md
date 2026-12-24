@@ -1,16 +1,16 @@
 # Murax Tang Nano 4K
 
-当前 area 版本为 **V4.8.27**。[版本报告](docs/official_v4827.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
+当前 area 版本为 **V4.8.28**。[版本报告](docs/official_v4828.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
 
 从 [GenerateArea.scala](src/area/scala/GenerateArea.scala) 生成完整 MuraxJtag。CPU 和定时器逻辑均在 [Scala 源码](src/area/scala) 中维护。板级 JTAG 位于 [src/v4824/rtl](src/v4824/rtl)。工具链要求见 [V4.8.22 构建说明](docs/official_v4822.md#构建与回归)。
 
 ```powershell
 ./build.ps1 -GenerateOnly
 ./build.ps1
-python -B script/release_v4827/test.py
+python -B script/release_v4828/test.py
 ```
 
-V4.8.27 恢复 WB 缓冲和定时器计数器的普通寄存器实现。保留两级旁路 LUT4、限值分组比较及 APB 读回优化。整机 751 CLS、1135 LUT、383 FF、66 ALU，DSP 恢复为 2 个。全局 Fmax 为 19.682 MHz，27 MHz 约束未满足。
+V4.8.28 合并定时器与 SoC 的 APB 读回选择。整机 750 CLS、1122 LUT、383 FF、66 ALU，使用 2 个 DSP。全局 Fmax 为 21.553 MHz，27 MHz 约束未满足。
 
 |RTL 仿真|周期数|分数|
 |---|---:|---:|
@@ -18,7 +18,7 @@ V4.8.27 恢复 WB 缓冲和定时器计数器的普通寄存器实现。保留�
 |Dhrystone 50000 次|19150015|1.4860 DMIPS/MHz|
 |Dhrystone 100 次|38215|短回归|
 
-使用 `./build.ps1 -V4826` 构建 [V4.8.26](docs/official_v4826.md)，使用 `-V4825` 构建 [V4.8.25](docs/official_v4825.md)，使用 `-V4824` 构建 [V4.8.24](docs/official_v4824.md)，使用 `-V4823` 构建 [V4.8.23](docs/official_v4823.md)。单独使用生成的 RTL 时，请同时保留指令 RAM 和寄存器堆的两份 `MuraxJtag.v_*.bin` 初始化文件。
+使用 `./build.ps1 -V4827` 构建 [V4.8.27](docs/official_v4827.md)，使用 `./build.ps1 -V4826` 构建 [V4.8.26](docs/official_v4826.md)，使用 `-V4825` 构建 [V4.8.25](docs/official_v4825.md)，使用 `-V4824` 构建 [V4.8.24](docs/official_v4824.md)，使用 `-V4823` 构建 [V4.8.23](docs/official_v4823.md)。单独使用生成的 RTL 时，请同时保留指令 RAM 和寄存器堆的两份 `MuraxJtag.v_*.bin` 初始化文件。
 
 V4.8.14 的低 CPU LUT 方案可用 `./build.ps1 -V4814Compact` 构建。V4.8.14 的默认构建使用整机 CLS 更少的配置。详见 [V4.8.14 报告](docs/official_v4814.md)。
 
@@ -35,7 +35,7 @@ V4.8.14 的低 CPU LUT 方案可用 `./build.ps1 -V4814Compact` 构建。V4.8.14
 |[V4.8](docs/official_v48.md)|27.238 MHz|1056|满足 27 MHz 全局约束，保留 USER1/USER2|
 |[V4.7](docs/official_v47.md)|27.134 MHz|1080|满足 27 MHz 全局约束，保留完整流水|
 
-当前版本 V4.8.25 为 20.871 MHz，27 MHz 时序未满足。下载位流前请按目标频率选择版本。
+当前版本 V4.8.28 为 21.553 MHz，27 MHz 时序未满足。下载位流前请按目标频率选择版本。
 
 [下载 V4.8.13 发布件](https://github.com/stonechs/VexRiscv/releases/tag/V4.8.13)
 
