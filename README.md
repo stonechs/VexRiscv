@@ -2,7 +2,7 @@
 
 当前 area 版本为 **V4.8.14**。[版本报告](docs/official_v4814.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
 
-运行 `./build.ps1` 或 `./build.ps1 -V4814` 构建。V4.8.14 在 EX 从指令恢复控制信号，并拆分取指加法器的低两位进位。CPU 712 LUT、181 FF、43 ALU，整机 1170 LUT、419 FF、87 ALU、780 CLS。全局 Fmax 24.562 MHz，未达到 27 MHz，未上板。V4.8.13 可用 `./build.ps1 -V4813` 重建。
+运行 `./build.ps1` 或 `./build.ps1 -V4814` 构建。V4.8.14 在 EX 从指令恢复控制信号，并拆分取指加法器的低两位进位。测试入口 `python -B script/release_v4814/test.py` 会运行旁路流水线冒烟测试。CPU 712 LUT、181 FF、43 ALU，整机 1170 LUT、419 FF、87 ALU、780 CLS。全局 Fmax 24.562 MHz，未达到 27 MHz，未上板。V4.8.13 可用 `./build.ps1 -V4813` 重建。
 
 |RTL 仿真|周期数|分数|
 |---|---:|---:|

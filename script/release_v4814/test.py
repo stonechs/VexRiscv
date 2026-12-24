@@ -79,10 +79,20 @@ def verify(d):
     run([suite/'bin/vvp.exe','sim/jtag.vvp'],d,'sim/jtag.log',env)
     if 'PASS USER1 CPU result RAM read after HOLD' not in (bench/'jtag.log').read_text():
         raise RuntimeError('JTAG readback failed')
+    smoke_dir=root/'build'/'v4814_soc'/'sim'/'bypass_pipeline'
+    smoke_env=env.copy()
+    smoke_env['BYPASS_SMOKE_DIR']=str(smoke_dir)
+    smoke_env['BYPASS_SMOKE_RTL']=str(d/'MuraxJtag.v')
+    smoke_env['BYPASS_SMOKE_BASELINE']=str(root/'src/v4814/MuraxJtag.v')
+    run([sys.executable,'-B',root/'tests/bypass_pipeline.py'],root,'build/v4814_soc/sim/bypass_pipeline_runner.log',smoke_env)
+    smoke_log=(smoke_dir/'candidate'/'run.log').read_text()
+    if 'PASS clocks=' not in smoke_log:
+        raise RuntimeError('Bypass pipeline smoke test failed')
+    results['bypass_pipeline']='PASS'
     results['jtag']='PASS'
     results['rtl']=sha(d/'MuraxJtag.v')
     (d/'tests.json').write_text(json.dumps(results,indent=2))
-    print('PASS V4.8.14 JTAG and benchmarks')
+    print('PASS V4.8.14 JTAG, benchmarks and bypass pipeline smoke test')
 
 if __name__=='__main__':
     verify(root/'build/v4814_soc')
