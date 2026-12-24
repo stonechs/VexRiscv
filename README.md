@@ -1,18 +1,20 @@
 # Murax Tang Nano 4K
 
-当前 area 版本为 **V4.8.18**。[版本报告](docs/official_v4818.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
+当前 area 版本为 **V4.8.19**。[版本报告](docs/official_v4819.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
 
-运行 `./build.ps1` 或 `./build.ps1 -V4818` 构建，运行 `python -B script/release_v4818/test.py` 做版本回归和旁路冒烟。相对 V4.8.16，CPU 减少 17 LUT，整机减少 16 LUT 和 3 CLS；FF 不变，ALU 增加 2。CPU 715 LUT、172 FF、40 ALU，整机 1173 LUT、410 FF、84 ALU、775 CLS。Fmax 22.474 MHz，27 MHz 时序未满足。
+运行 `./build.ps1` 或 `./build.ps1 -V4819` 构建，运行 `python -B script/release_v4819/test.py` 做版本回归和旁路冒烟。乘法和移位在 EX 完成，下一条指令可直接使用 MEM 的结果。相对 V4.8.18，CoreMark 少 8181 拍，Dhrystone 50000 次少 100000 拍。CPU 增加 45 LUT，整机增加 51 LUT、22 CLS，FF 和 ALU 不变。
+
+CPU 760 LUT、172 FF、40 ALU，整机 1224 LUT、410 FF、84 ALU、797 CLS。Fmax 22.637 MHz，未满足 27 MHz。面积优先可用 `./build.ps1 -V4818` 构建 775 CLS 的版本。
 
 |RTL 仿真|周期数|分数|
 |---|---:|---:|
-|CoreMark 单次|269323|3.7130 CoreMark/MHz|
-|Dhrystone 50000 次|19850016|1.4336 DMIPS/MHz|
-|Dhrystone 100 次|39616|短回归|
+|CoreMark 单次|261142|3.8293 CoreMark/MHz|
+|Dhrystone 50000 次|19750016|1.4409 DMIPS/MHz|
+|Dhrystone 100 次|39416|短回归|
 
 V4.8.14 的低 CPU LUT 方案可用 `./build.ps1 -V4814Compact` 构建。V4.8.14 的默认构建使用整机 CLS 更少的配置。详见 [V4.8.14 报告](docs/official_v4814.md)。
 
-历史 area 版本见 [V4.8.17](docs/official_v4817.md)、[V4.8.16](docs/official_v4816.md)、[V4.8.15](docs/official_v4815.md)、[V4.8.14](docs/official_v4814.md)、[V4.8.13](docs/official_v4813.md)、[V4.8.12](docs/official_v4812.md)、[V4.8.11](docs/official_v4811.md)、[V4.8.10](docs/official_v4810.md)、[V4.8.9](docs/official_v489.md)、[V4.8.8](docs/official_v488.md)、[V4.8.7](docs/official_v487.md)、[V4.8.6](docs/official_v486.md)、[V4.8.5](docs/official_v485.md)、[V4.8.4](docs/official_v484.md)、[V4.8.3](docs/official_v483.md) 和 [V4.8.2](docs/official_v482.md)。用对应版本开关构建，例如 `./build.ps1 -V486`。
+历史 area 版本见 [V4.8.18](docs/official_v4818.md)、[V4.8.17](docs/official_v4817.md)、[V4.8.16](docs/official_v4816.md)、[V4.8.15](docs/official_v4815.md)、[V4.8.14](docs/official_v4814.md)、[V4.8.13](docs/official_v4813.md)、[V4.8.12](docs/official_v4812.md)、[V4.8.11](docs/official_v4811.md)、[V4.8.10](docs/official_v4810.md)、[V4.8.9](docs/official_v489.md)、[V4.8.8](docs/official_v488.md)、[V4.8.7](docs/official_v487.md)、[V4.8.6](docs/official_v486.md)、[V4.8.5](docs/official_v485.md)、[V4.8.4](docs/official_v484.md)、[V4.8.3](docs/official_v483.md) 和 [V4.8.2](docs/official_v482.md)。用对应版本开关构建，例如 `./build.ps1 -V486`。
 
 历史版本 [V4.8.1](docs/official_v481.md) 和 [V4.8](docs/official_v48.md) 分别使用 ./build.ps1 -V481 和 ./build.ps1 -V48 构建。
 
@@ -25,7 +27,7 @@ V4.8.14 的低 CPU LUT 方案可用 `./build.ps1 -V4814Compact` 构建。V4.8.14
 |[V4.8](docs/official_v48.md)|27.238 MHz|1056|满足 27 MHz 全局约束，保留 USER1/USER2|
 |[V4.7](docs/official_v47.md)|27.134 MHz|1080|满足 27 MHz 全局约束，保留完整流水|
 
-资源优先的当前版本 V4.8.18 为 22.474 MHz，27 MHz 时序未满足。下载位流前请按目标频率选择版本。
+当前版本 V4.8.19 为 22.637 MHz，27 MHz 时序未满足。下载位流前请按目标频率选择版本。
 
 [下载 V4.8.13 发布件](https://github.com/stonechs/VexRiscv/releases/tag/V4.8.13)
 

@@ -84,14 +84,30 @@ b=(here/'hazards.bin').read_bytes()
 assert len(b)<=8192
 b=b.ljust(8192,b'\0')
 (here/'rom.hex').write_text(''.join(b[i:i+4][::-1].hex()+'\n' for i in range(0,8192,4)))
+# EX multiplication removes stalls. Compare architectural events in order
+# when baseline and candidate cannot share a single cycle-by-cycle bus.
+by_retire=os.environ.get('BYPASS_COMPARE_RETIRE')=='1'
+streams=[]
 for variant,candidate in (('baseline',baseline),('candidate',rtl)):
     d=here/variant; d.mkdir(exist_ok=True)
     (d/'rom.hex').write_text((here/'rom.hex').read_text())
-    s=candidate.read_text()
-    core=s[s.index('module VexRiscv '):s.index('module BufferCC_2 (')].replace('module VexRiscv ','module Candidate ').replace('parameter HELD_IRAM = 0','parameter HELD_IRAM = 1')
-    (d/'check.v').write_text(core+tb)
-    call([suite/'bin/iverilog.exe','-g2012','-s','check','-o','check.vvp',baseline,ide/'simlib/gw1n/prim_sim.v','check.v'],d,'compile.log')
+    if by_retire:
+        design=candidate
+        tb_path=root/'tests/bypass_retire_tb.v'
+    else:
+        design=baseline
+        tb_path=d/'check.v'
+        s=candidate.read_text()
+        core=s[s.index('module VexRiscv '):s.index('module BufferCC_2 (')].replace('module VexRiscv ','module Candidate ').replace('parameter HELD_IRAM = 0','parameter HELD_IRAM = 1')
+        (d/'check.v').write_text(core+tb)
+    call([suite/'bin/iverilog.exe','-g2012','-s','check','-o','check.vvp',design,ide/'simlib/gw1n/prim_sim.v',tb_path],d,'compile.log')
     call([suite/'bin/vvp.exe','check.vvp'],d,'run.log')
     log=(d/'run.log').read_text()
     assert 'PASS clocks=' in log
-    print(variant,log.splitlines()[0],flush=True)
+    print(variant,next(line for line in log.splitlines() if 'PASS clocks=' in line),flush=True)
+    if by_retire:
+        streams.append([line for line in log.splitlines() if line.startswith(('RET ','STORE '))])
+if by_retire:
+    if streams[0]!=streams[1] or not streams[0]:
+        raise RuntimeError('Retirement, register writeback or store stream changed')
+    print('PASS matching retirement and store events:',len(streams[0]))
