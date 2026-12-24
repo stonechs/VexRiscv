@@ -1,0 +1,40 @@
+package vexriscv.demo
+
+import spinal.core._
+import vexriscv._
+import vexriscv.plugin._
+
+object GenerateArea {
+  def main(args: Array[String]): Unit = {
+    val width = args(0).toInt
+    val debugAlignment = args(1).toBoolean
+    SpinalConfig(noRandBoot = true, headerWithRepoHash = false, targetDirectory = sys.env("VEX_OUT")).generateVerilog {
+      val cfg = MuraxConfig.default.copy(coreFrequency = 27 MHz, gpioWidth = 1,
+        pipelineDBus = false, onChipRamHexFile = sys.env("VEX_BOOT_HEX"))
+      val plugins = cfg.cpuPlugins
+      val bus = new AreaDBus
+      val csr = new AreaCsr
+      val branch = new AreaBranch(debugAlignment)
+      val src = new AreaSrc
+      val shift = new AreaShift
+      val mul = new AreaMul(shift)
+      for (i <- plugins.indices) plugins(i) = plugins(i) match {
+        case _: DBusSimplePlugin => bus
+        case _: IBusSimplePlugin => new AreaFetch(width, branch, csr)
+        case _: BranchPlugin => branch
+        case _: RegFilePlugin => new RegFilePlugin(vexriscv.plugin.SYNC, readInExecute = true)
+        case _: HazardSimplePlugin => new AreaHazard(bus)
+        case _: IntAluPlugin => new AreaAlu
+        case _: SrcPlugin => src
+        case _: LightShifterPlugin => shift
+        case _: CsrPlugin => csr
+        case other => other
+      }
+      plugins += mul
+      plugins += new AreaPipeline(bus, csr, src, shift, mul)
+      val soc = AreaSoC(cfg)
+      soc.setDefinitionName("MuraxJtag")
+      soc
+    }
+  }
+}

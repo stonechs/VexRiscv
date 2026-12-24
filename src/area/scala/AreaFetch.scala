@@ -1,0 +1,121 @@
+package vexriscv.demo
+
+import spinal.core._
+import vexriscv._
+import vexriscv.plugin._
+
+import spinal.lib._
+
+// The same prediction is reconstructed in EX, so no prediction FF crosses
+// Decode -> EX. Misaligned jumps are never predicted.
+object AreaPrediction {
+  def taken(ctrl: BranchCtrlEnum.C, inst: Bits): Bool =
+    (ctrl === BranchCtrlEnum.JAL && !inst(21)) ||
+    (ctrl === BranchCtrlEnum.B && inst(31) && !inst(8))
+}
+
+class AreaBranch(debugAlignment: Boolean) extends BranchPlugin(
+    earlyBranch = true, catchAddressMisaligned = false) {
+  override def buildDecodePrediction(pipeline: VexRiscv): Unit = {
+    import pipeline._
+    import pipeline.config._
+    execute plug new Area {
+      import execute._
+      val inst = input(INSTRUCTION)
+      val ctrl = input(BRANCH_CTRL)
+      val f = inst(14 downto 12)
+      val equal = !input(SRC_ADD_SUB).orR
+      val compare = Mux(!f(2) && !f(1), equal, input(SRC_LESS)) ^
+        (f(0) && (f(2) || !f(1)))
+      val taken = ctrl === BranchCtrlEnum.JAL || ctrl === BranchCtrlEnum.JALR ||
+        (ctrl === BranchCtrlEnum.B && compare)
+      val misaligned = if (debugAlignment) taken && ctrl.mux(
+        BranchCtrlEnum.JALR -> (inst(21) ^ input(RS1)(1)),
+        BranchCtrlEnum.JAL -> inst(21), default -> inst(8)) else False
+      insert(BRANCH_COND_RESULT) := taken
+      insert(BRANCH_DO) := (AreaPrediction.taken(ctrl, inst) =/= taken) || misaligned
+      jumpInterface.valid := arbitration.isValid && input(BRANCH_DO) && !hasHazardOnBranch
+      jumpInterface.payload := input(BRANCH_CALC)
+      arbitration.flushNext setWhen(jumpInterface.valid)
+      decodePrediction.rsp.wasWrong := jumpInterface.valid
+    }
+  }
+}
+
+// Dedicated synchronous IRAM: the RAM itself holds the response whenever
+// Decode cannot accept it. This interface is not a variable-latency bus.
+class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
+    extends IBusSimplePlugin(resetVector = 0, cmdForkOnSecondStage = false,
+      cmdForkPersistence = false, prediction = STATIC, injectorStage = false,
+      pendingMax = 2, relaxPredictorAddress = false) {
+  require(width >= 6 && width <= 32)
+  // Legacy debugger TCK is tied low on this board. Leave injection
+  // permanently unavailable, without elaborating its five-state controller.
+  // The physical USER1 loader and USER2 status port are independent.
+  override def getInjectionPort(): Stream[Bits] = {
+    val port = Stream(Bits(32 bits))
+    port.ready := False
+    port
+  }
+
+  override def build(pipeline: VexRiscv): Unit = {
+    import pipeline._
+    import pipeline.config._
+    pipeline plug new FetchArea(pipeline) {
+      val issue = iBusRsp.stages.head
+      val response = iBusRsp.stages.last.output
+      issue.halt setWhen(issue.input.valid && (!issue.output.ready || !iBus.cmd.ready))
+      iBus.cmd.valid := issue.input.valid && issue.output.ready
+      iBus.cmd.pc := issue.input.payload
+      response.ready := iBusRsp.output.ready
+      iBusRsp.output.valid := response.valid
+      iBusRsp.output.pc := response.payload
+      iBusRsp.output.rsp.inst := iBus.rsp.inst
+      iBusRsp.output.rsp.error := False
+      iBusRsp.output.isRvc := False
+
+      // Share one PC adder among sequential fetch, B/J prediction, EX
+      // corrections and JALR. A stalled Decode must never redirect twice.
+      val di = Riscv.IMM(decode.input(INSTRUCTION))
+      // Test bit 31 directly, without depending on a sign-extension
+      // temporary that can remain unknown at time zero in event simulation.
+      decodePrediction.cmd.hadBranch.removeAssignments() :=
+        AreaPrediction.taken(decode.input(BRANCH_CTRL), decode.input(INSTRUCTION))
+      val predict = decode.arbitration.isFiring && decodePrediction.cmd.hadBranch
+      predictionJumpInterface.valid.removeAssignments() := predict
+      val jal = decode.input(BRANCH_CTRL) === BranchCtrlEnum.JAL
+      val delta = Mux(predict && jal, di.j_sext, B(0,32 bits)) |
+        Mux(predict && !jal, di.b_sext, B(0,32 bits)) |
+        ((!predict && fetchPc.inc) ## B"00").resize(32)
+      val ex = execute.input(INSTRUCTION)
+      val ei = Riscv.IMM(ex)
+      val ctrl = execute.input(BRANCH_CTRL)
+      val indirect = ctrl === BranchCtrlEnum.JALR
+      val targetBase = Mux(indirect, execute.input(RS1).asUInt, execute.input(PC))
+      val offset = Mux(indirect, ei.i_sext,
+        Mux(AreaPrediction.taken(ctrl, ex), B(4,32 bits),
+          Mux(ctrl === BranchCtrlEnum.JAL, ei.j_sext, ei.b_sext)))
+      val redirect = branch.jumpInterface.valid
+      val base = Mux(redirect, targetBase, decode.input(PC)).resize(width)
+      val displacement = Mux(redirect, offset, delta).asUInt.resize(width)
+      // Clear alignment bits after adding: a JALR low-bit carry is significant.
+      val sum = UInt(width bits)
+      sum(1 downto 0) := 0
+      val c2 = (base(1 downto 0) +^ displacement(1 downto 0)).msb
+      val c5 = (2 until 5).foldLeft(c2) { (carry, i) =>
+        val prop = base(i) ^ displacement(i)
+        sum(i) := prop ^ carry
+        (base(i) && displacement(i)) || (prop && carry)
+      }
+      sum(width-1 downto 5) := base(width-1 downto 5) +
+        displacement(width-1 downto 5) + c5.asUInt.resize(width-5)
+      execute.insert(branch.BRANCH_CALC) := sum.resize(32)
+      predictionJumpInterface.payload.removeAssignments() := sum.resize(32)
+      val trap = csr.jumpInterface
+      // Apply the same width to mtvec/mepc. Otherwise a single trap input
+      // keeps the high bits of every downstream PC register alive.
+      val trapPc = trap.payload(width-1 downto 2) @@ U"00"
+      fetchPc.pc.removeAssignments() := Mux(trap.valid, trapPc, sum).resize(32)
+    }
+  }
+}

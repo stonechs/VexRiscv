@@ -3,8 +3,11 @@ import os, subprocess, sys
 root=Path(__file__).resolve().parents[1]
 here=Path(os.environ.get('BYPASS_SMOKE_DIR',root/'build/bypass_smoke')).resolve()
 here.mkdir(parents=True,exist_ok=True)
-rtl=Path(os.environ.get('BYPASS_SMOKE_RTL',root/'src/v4817/MuraxJtag.v')).resolve()
-baseline=Path(os.environ.get('BYPASS_SMOKE_BASELINE',root/'src/v4816/MuraxJtag.v')).resolve()
+native='BYPASS_SMOKE_RTL' not in os.environ or os.environ.get('BYPASS_NATIVE')=='1'
+rtl=Path(os.environ.get('BYPASS_SMOKE_RTL',root/'build/v4820_soc/MuraxJtag.v')).resolve()
+baseline=Path(os.environ.get('BYPASS_SMOKE_BASELINE',root/('src/v4819/MuraxJtag.v' if native else 'src/v4816/MuraxJtag.v'))).resolve()
+if not rtl.is_file():
+    raise FileNotFoundError(f'{rtl} missing. Run ./build.ps1 -GenerateOnly first.')
 prog=Path(os.environ['LOCALAPPDATA'])/'Programs'
 ide=Path(os.environ.get('GOWIN_IDE',prog/'GowinEdu/Gowin_V1.9.11.03_Education_x64/IDE'))
 suite=Path(os.environ.get('OSS_CAD_SUITE',prog/'oss-cad-suite/oss-cad-suite'))
@@ -77,8 +80,10 @@ asm+=['li t1,0x80000001','li t0,0x2000','sw t1,0(t0)','3: j 3b',
       'fail: li t1,0x40000001','li t0,0x2000','sw t1,0(t0)','4: j 4b']
 def call(cmd,cwd,log):
     run(cmd,cwd,log)
-(here/'hazards.S').write_text('\n'.join(asm)+'\n')
-call([gcc/'riscv-none-elf-gcc.exe','-march=rv32im','-mabi=ilp32','-mno-relax','-nostdlib','-Wl,--no-relax','-T',root/'script/release_v442/split4k.ld','hazards.S','-o','hazards.elf'],here,'build.log')
+trap=os.environ.get('BYPASS_TRAP')=='1'
+(here/'hazards.S').write_text((root/'tests/area_trap.S').read_text() if trap else '\n'.join(asm)+'\n')
+march='rv32im_zicsr' if trap else 'rv32im'
+call([gcc/'riscv-none-elf-gcc.exe','-march='+march,'-mabi=ilp32','-mno-relax','-nostdlib','-Wl,--no-relax','-T',root/'script/release_v442/split4k.ld','hazards.S','-o','hazards.elf'],here,'build.log')
 call([gcc/'riscv-none-elf-objcopy.exe','-O','binary','hazards.elf','hazards.bin'],here,'copy.log')
 b=(here/'hazards.bin').read_bytes()
 assert len(b)<=8192
@@ -86,8 +91,9 @@ b=b.ljust(8192,b'\0')
 (here/'rom.hex').write_text(''.join(b[i:i+4][::-1].hex()+'\n' for i in range(0,8192,4)))
 # EX multiplication removes stalls. Compare architectural events in order
 # when baseline and candidate cannot share a single cycle-by-cycle bus.
-by_retire=os.environ.get('BYPASS_COMPARE_RETIRE')=='1'
+by_retire=native or os.environ.get('BYPASS_COMPARE_RETIRE')=='1'
 streams=[]
+timing=[]
 for variant,candidate in (('baseline',baseline),('candidate',rtl)):
     d=here/variant; d.mkdir(exist_ok=True)
     (d/'rom.hex').write_text((here/'rom.hex').read_text())
@@ -100,14 +106,25 @@ for variant,candidate in (('baseline',baseline),('candidate',rtl)):
         s=candidate.read_text()
         core=s[s.index('module VexRiscv '):s.index('module BufferCC_2 (')].replace('module VexRiscv ','module Candidate ').replace('parameter HELD_IRAM = 0','parameter HELD_IRAM = 1')
         (d/'check.v').write_text(core+tb)
-    call([suite/'bin/iverilog.exe','-g2012','-s','check','-o','check.vvp',design,ide/'simlib/gw1n/prim_sim.v',tb_path],d,'compile.log')
+    flags=['-DAREA_TRAP'] if trap else []
+    if native:
+        flags+=['-DCOMPARE_CYCLES']
+        if variant=='candidate':
+            flags+=['-DNATIVE_AREA','-DSYNTHESIS']
+    call([suite/'bin/iverilog.exe','-g2012',*flags,'-s','check','-o','check.vvp',design,ide/'simlib/gw1n/prim_sim.v',tb_path],d,'compile.log')
     call([suite/'bin/vvp.exe','check.vvp'],d,'run.log')
     log=(d/'run.log').read_text()
     assert 'PASS clocks=' in log
     print(variant,next(line for line in log.splitlines() if 'PASS clocks=' in line),flush=True)
     if by_retire:
         streams.append([line for line in log.splitlines() if line.startswith(('RET ','STORE '))])
+    if native:
+        timing.append([line for line in log.splitlines() if line.startswith(('CYCLE ','PASS clocks=','WB hits '))])
 if by_retire:
     if streams[0]!=streams[1] or not streams[0]:
         raise RuntimeError('Retirement, register writeback or store stream changed')
     print('PASS matching retirement and store events:',len(streams[0]))
+if native:
+    if timing[0]!=timing[1] or len(timing[0])!=len(streams[0])+2:
+        raise RuntimeError('Event cycles, bus stalls or WB coverage changed')
+    print('PASS matching event cycles, bus stalls and WB coverage')

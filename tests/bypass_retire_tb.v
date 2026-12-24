@@ -15,8 +15,17 @@ initial begin
     #1 rst=0;
 end
 
-    VexRiscv #(.HELD_IRAM(1), .FETCH_PC_WIDTH(13)) g(.io_mainClk(clk),.resetCtrl_mainClkReset(rst),.resetCtrl_systemReset(rst),
-       .timerInterrupt(1'b0),.externalInterrupt(1'b0),.softwareInterrupt(1'b0),
+    VexRiscv
+`ifndef NATIVE_AREA
+    #(.HELD_IRAM(1), .FETCH_PC_WIDTH(13))
+`endif
+    g(.io_mainClk(clk),.resetCtrl_mainClkReset(rst),.resetCtrl_systemReset(rst),
+`ifdef AREA_TRAP
+       .timerInterrupt(1'b1),
+`else
+       .timerInterrupt(1'b0),
+`endif
+       .externalInterrupt(1'b0),.softwareInterrupt(1'b0),
        .debug_bus_cmd_valid(1'b0),.debug_bus_cmd_payload_wr(1'b0),
        .debug_bus_cmd_payload_address(8'd0),.debug_bus_cmd_payload_data(32'd0),
        .iBus_cmd_ready(iready),.iBus_rsp_valid(iv),.iBus_rsp_payload_inst(inst),
@@ -29,12 +38,23 @@ always @(posedge clk) if (!rst) begin
       if (g.wb_hit[0]) h1<=h1+1;
       if (g.wb_hit[1]) h2<=h2+1;
       if (&g.wb_hit) db<=db+1;
+`ifdef NATIVE_AREA
+      if ((g.wb_hit[0] && g.memHit0) || (g.wb_hit[1] && g.memHit1)) priorityhit<=priorityhit+1;
+`else
       if ((g.wb_hit[0] && g.when_HarvardSelectiveBypass_l208) || (g.wb_hit[1] && g.when_HarvardSelectiveBypass_l209)) priorityhit<=priorityhit+1;
+`endif
     end
     r<={r[30:0],r[31]^r[21]^r[1]^r[0]};
+`ifdef NATIVE_AREA
+    // The one-entry synchronous RAM response must match its accepted PC,
+    // including cycles when no command issues because Decode is blocked.
+    if (g.AreaFetch_iBusRsp_output_valid && inst !== rom[g.decode_PC[12:2]])
+        $fatal(1,"held fetch mismatch %d",clocks);
+`else
     if (g.IBusSimplePlugin_pending_value>1 || g.IBusSimplePlugin_rspJoin_rspBuffer_discardCounter!=0 ||
          g.IBusSimplePlugin_pending_value!={1'b0,g.IBusSimplePlugin_iBusRsp_stages_1_input_valid} ||
          (g.IBusSimplePlugin_rspJoin_rspBuffer_c_io_occupancy && iv)) $fatal(1,"fetch invariant %d",clocks);
+`endif
     if (clocks>20000) $fatal(1,"timeout");
     iv<=g.iBus_cmd_valid && iready;
     if (g.iBus_cmd_valid && iready) inst<=rom[g.iBus_cmd_payload_pc[12:2]];
@@ -43,6 +63,9 @@ always @(posedge clk) if (!rst) begin
     if (pending>1) waits<=waits+1;
     if (g.memory_arbitration_isFiring) begin
        commits<=commits+1;
+`ifdef COMPARE_CYCLES
+       $display("CYCLE %0d",clocks);
+`endif
        $display("RET %h %h %b %h %h",g.memory_PC,g.memory_INSTRUCTION,
                 g.lastStageRegFileWrite_valid,
                 g.lastStageRegFileWrite_valid ? g.lastStageRegFileWrite_payload_address : 5'd0,
@@ -55,6 +78,9 @@ always @(posedge clk) if (!rst) begin
           data<=ram[g.dBus_cmd_payload_address[11:2]];
        end
        if (dready && g.dBus_cmd_payload_wr) begin
+`ifdef COMPARE_CYCLES
+          $display("CYCLE %0d",clocks);
+`endif
           $display("STORE %h %h %h",g.dBus_cmd_payload_address,g.dBus_cmd_payload_mask,g.dBus_cmd_payload_data);
           ram[g.dBus_cmd_payload_address[11:2]]<=g.dBus_cmd_payload_data;
           if (g.dBus_cmd_payload_address==32'h2000) begin
