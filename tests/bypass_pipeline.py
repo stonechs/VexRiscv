@@ -3,8 +3,8 @@ import os, subprocess, sys
 root=Path(__file__).resolve().parents[1]
 here=Path(os.environ.get('BYPASS_SMOKE_DIR',root/'build/bypass_smoke')).resolve()
 here.mkdir(parents=True,exist_ok=True)
-rtl=Path(os.environ.get('BYPASS_SMOKE_RTL',root/'src/v4814/MuraxJtag.v')).resolve()
-baseline=Path(os.environ.get('BYPASS_SMOKE_BASELINE',root/'src/v4814/MuraxJtag.v')).resolve()
+rtl=Path(os.environ.get('BYPASS_SMOKE_RTL',root/'src/v4816/MuraxJtag.v')).resolve()
+baseline=Path(os.environ.get('BYPASS_SMOKE_BASELINE',root/'src/v4815/MuraxJtag.v')).resolve()
 prog=Path(os.environ['LOCALAPPDATA'])/'Programs'
 ide=Path(os.environ.get('GOWIN_IDE',prog/'GowinEdu/Gowin_V1.9.11.03_Education_x64/IDE'))
 suite=Path(os.environ.get('OSS_CAD_SUITE',prog/'oss-cad-suite/oss-cad-suite'))
@@ -55,6 +55,15 @@ asm+=['addi a2,zero,19','addi a4,zero,27','add a3,a2,a4']
 check('a3',46)
 asm+=['addi a2,zero,19','addi a4,zero,27','add a3,a4,a2']
 check('a3',46)
+# MEM holds the byte lane in the ALU result register while waiting for data.
+# Consume each signed/unsigned subword immediately, including the high half.
+pattern = bytes([0x81, 0x32, 0x7f, 0xa5])
+asm += ['li t0,0xa57f3281', 'sw t0,8(s0)']
+for op, size in [('lb',1), ('lbu',1), ('lh',2), ('lhu',2)]:
+    for offset in range(0,4,size):
+        value = int.from_bytes(pattern[offset:offset+size], 'little', signed=not op.endswith('u'))
+        asm += [f'{op} a2,{8+offset}(s0)', 'addi a3,a2,1']
+        check('a3', value+1)
 # Load-use store data, store address, branch, JALR target and x0.
 asm+=['lw a2,0(s0)','sw a2,4(s0)','lw a3,4(s0)']
 check('a3',0x12345678)
