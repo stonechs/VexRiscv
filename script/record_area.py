@@ -83,7 +83,7 @@ def write_ledger(path, runs, experiments=False):
         lines.append('|{version}|{coremark_cycles}|{coremark_per_mhz}|{dhrystone_100_cycles}|{dhrystone_50000_cycles}|{dmips_per_mhz}|{estimated_coremark_at_fmax}|{estimated_dmips_at_fmax}|'.format(**r))
     if not experiments:
         lines += ['', 'V4.6.2 来自交付版基线复测，长测取单独的仿真日志。其余各行均核对该版 RTL、tests.json 和三份仿真日志。CSV 保留 RTL SHA-256。', '',
-                  '新版本完成构建和回归后，在仓库根目录运行 `python -B script/record_area.py V4.8.14=build/v4814_soc`，将参数改成相应版本及目录。相同版本会更新原行。']
+                  '新版本完成构建和回归后，在仓库根目录运行 `python -B script/record_area.py V4.8.15=build/v4815_soc`，将参数改成相应版本及目录。相同版本会更新原行。']
     path.with_suffix('.md').write_text('\n'.join(lines) + '\n', encoding='utf-8', newline='\n')
 
 

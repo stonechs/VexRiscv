@@ -1,8 +1,8 @@
 # Murax Tang Nano 4K
 
-当前 area 版本为 **V4.8.14**。[版本报告](docs/official_v4814.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
+当前 area 版本为 **V4.8.15**。[版本报告](docs/official_v4815.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
 
-运行 `./build.ps1` 或 `./build.ps1 -V4814` 构建。V4.8.14 在 EX 从指令恢复控制信号，并拆分取指加法器的低两位进位。测试入口 `python -B script/release_v4814/test.py` 会运行旁路流水线冒烟测试。CPU 712 LUT、181 FF、43 ALU，整机 1170 LUT、419 FF、87 ALU、780 CLS。全局 Fmax 24.562 MHz，未达到 27 MHz，未上板。V4.8.13 可用 `./build.ps1 -V4813` 重建。
+运行 `./build.ps1` 或 `./build.ps1 -V4815` 构建。V4.8.14 在 EX 从指令恢复控制信号，并拆分取指加法器的低两位进位。测试入口 `python -B script/release_v4814/test.py` 会运行旁路流水线冒烟测试。CPU 714 LUT、179 FF、43 ALU，整机 1174 LUT、417 FF、87 ALU、798 CLS。全局 Fmax 23.991 MHz，未达到 27 MHz，未上板。V4.8.14 可用 `./build.ps1 -V4814` 重建。
 
 |RTL 仿真|周期数|分数|
 |---|---:|---:|
@@ -12,7 +12,7 @@
 
 V4.8.14 的低 CPU LUT 方案可用 `./build.ps1 -V4814Compact` 构建。默认构建使用整机 CLS 更少的配置。详见 [V4.8.14 报告](docs/official_v4814.md)。
 
-历史 area 版本见 [V4.8.13](docs/official_v4813.md)、[V4.8.12](docs/official_v4812.md)、[V4.8.11](docs/official_v4811.md)、[V4.8.10](docs/official_v4810.md)、[V4.8.9](docs/official_v489.md)、[V4.8.8](docs/official_v488.md)、[V4.8.7](docs/official_v487.md)、[V4.8.6](docs/official_v486.md)、[V4.8.5](docs/official_v485.md)、[V4.8.4](docs/official_v484.md)、[V4.8.3](docs/official_v483.md) 和 [V4.8.2](docs/official_v482.md)。用对应版本开关构建，例如 `./build.ps1 -V486`。
+历史 area 版本见 [V4.8.14](docs/official_v4814.md)、[V4.8.13](docs/official_v4813.md)、[V4.8.12](docs/official_v4812.md)、[V4.8.11](docs/official_v4811.md)、[V4.8.10](docs/official_v4810.md)、[V4.8.9](docs/official_v489.md)、[V4.8.8](docs/official_v488.md)、[V4.8.7](docs/official_v487.md)、[V4.8.6](docs/official_v486.md)、[V4.8.5](docs/official_v485.md)、[V4.8.4](docs/official_v484.md)、[V4.8.3](docs/official_v483.md) 和 [V4.8.2](docs/official_v482.md)。用对应版本开关构建，例如 `./build.ps1 -V486`。
 
 历史版本 [V4.8.1](docs/official_v481.md) 和 [V4.8](docs/official_v48.md) 分别使用 ./build.ps1 -V481 和 ./build.ps1 -V48 构建。
 
