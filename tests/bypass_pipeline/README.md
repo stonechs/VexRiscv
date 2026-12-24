@@ -1,12 +1,8 @@
 # 旁路流水线冒烟测试
 
-V4.8.22 完整版本回归先执行 `./build.ps1 -GenerateOnly`，再执行 `python -B script/release_v4822/test.py`。旁路和中断两项都对照 V4.8.21 的 SpinalHDL 输出。脚本核对基线 RTL 的 SHA-256，缺少匹配文件时从本地 V4.8.21 提交生成到新版构建目录的 reference 子目录。
+V4.8.23 完整版本回归先执行 ./build.ps1 -GenerateOnly，再执行 python -B script/release_v4823/test.py。旁路和中断测试对照 V4.8.22。RAS 会改变预测时机，因此核对退休、写回和存储事件的顺序与内容。另检查错误返回预测、x5、嵌套调用和非零 JALR 偏移。
 
-单独运行 `python -B tests/bypass_pipeline.py` 时，默认用 V4.8.19 定版 RTL 对照当前 V4.8.22。设置 `$env:BYPASS_TRAP='1'` 可单独运行定时器中断、MRET、JALR 边界测试。指定另一份原生 SpinalHDL 基线时，同时设置 `BYPASS_SMOKE_BASELINE` 和 `BYPASS_NATIVE_BASELINE=1`。
-
-V4.8.22 起，使用寄存器堆上电初始化的版本会核对 32 × 32 位全零镜像。仿真从首个时钟开始逐拍检查 x0 为零，同时检查写口没有向 x0 写入。
-
-两版分别在相同伪随机反压下运行，比较每次退休的周期、PC、指令、写回地址和数据，以及存储的周期、地址、掩码和数据。同时核对等待统计和旁路覆盖次数。旁路测试共 932 拍、665 次退休、5 次存储。中断测试共 200 拍、156 次退休、1 次存储。
+单独运行 python -B tests/bypass_pipeline.py 时，默认用 V4.8.19 对照当前生成的 V4.8.23。设置 BYPASS_TRAP=1 可运行定时器中断和 MRET 测试。需要对比不同预测策略时，设置 BYPASS_NATIVE=1、BYPASS_NATIVE_BASELINE=1、BYPASS_ALLOW_TIMING_CHANGE=1 并指定 BYPASS_SMOKE_BASELINE。
 
 ## 旧版逐拍测试
 

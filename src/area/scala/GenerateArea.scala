@@ -14,7 +14,7 @@ object GenerateArea {
       val plugins = cfg.cpuPlugins
       val bus = new AreaDBus
       val csr = new AreaCsr
-      val branch = new AreaBranch(debugAlignment)
+      val branch = new AreaBranch(debugAlignment, width)
       val src = new AreaSrc
       val shift = new AreaShift
       val mul = new AreaMul(shift)

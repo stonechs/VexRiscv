@@ -6,16 +6,26 @@ import vexriscv.plugin._
 
 import spinal.lib._
 
-// The same prediction is reconstructed in EX, so no prediction FF crosses
-// Decode -> EX. Misaligned jumps are never predicted.
+// Static B/J prediction is reconstructed in EX. The RAS separately
+// records whether a return was predicted.
 object AreaPrediction {
   def taken(ctrl: BranchCtrlEnum.C, inst: Bits): Bool =
     (ctrl === BranchCtrlEnum.JAL && !inst(21)) ||
     (ctrl === BranchCtrlEnum.B && inst(31) && !inst(8))
 }
 
-class AreaBranch(debugAlignment: Boolean) extends BranchPlugin(
+class AreaBranch(debugAlignment: Boolean, width: Int) extends BranchPlugin(
     earlyBranch = true, catchAddressMisaligned = false) {
+  // One entry, updated only by instructions that finish EX. A wrong
+  // prediction is checked against the actual JALR operand in EX.
+  lazy val rasTop = Reg(UInt(width bits)) init(0)
+  lazy val rasValid = RegInit(False)
+  lazy val rasPred = RegInit(False)
+  def isReturn(i: Bits): Bool = i(6 downto 0) === 0x67 &&
+    i(11 downto 7) === 0 && (i(19 downto 15) === 1 || i(19 downto 15) === 5) &&
+    i(31 downto 20) === 0
+  def isCall(i: Bits): Bool = (i(6 downto 0) === 0x6f || i(6 downto 0) === 0x67) &&
+    (i(11 downto 7) === 1 || i(11 downto 7) === 5)
   override def buildDecodePrediction(pipeline: VexRiscv): Unit = {
     import pipeline._
     import pipeline.config._
@@ -23,6 +33,18 @@ class AreaBranch(debugAlignment: Boolean) extends BranchPlugin(
       import execute._
       val inst = input(INSTRUCTION)
       val ctrl = input(BRANCH_CTRL)
+      val exFire = execute.arbitration.isFiring
+      val push = exFire && isCall(inst)
+      val pop = exFire && isReturn(inst)
+      when(push) {
+        // JAL and JALR already compute PC+4 in the integer ALU.
+        rasTop := input(SRC_ADD_SUB).asUInt.resize(width)
+        rasValid := True
+      } elsewhen(pop) { rasValid := False }
+      val predictReturn = rasValid && isReturn(decode.input(INSTRUCTION)) && !push && !pop
+      when(!execute.arbitration.isStuck) {
+        rasPred := predictReturn
+      }
       val f = inst(14 downto 12)
       val equal = !input(SRC_ADD_SUB).orR
       val compare = Mux(!f(2) && !f(1), equal, input(SRC_LESS)) ^
@@ -33,7 +55,10 @@ class AreaBranch(debugAlignment: Boolean) extends BranchPlugin(
         BranchCtrlEnum.JALR -> (inst(21) ^ input(RS1)(1)),
         BranchCtrlEnum.JAL -> inst(21), default -> inst(8)) else False
       insert(BRANCH_COND_RESULT) := taken
-      insert(BRANCH_DO) := (AreaPrediction.taken(ctrl, inst) =/= taken) || misaligned
+      val rasCorrect = rasPred && isReturn(inst) &&
+        ((input(RS1).asUInt.resize(width) & U((1L << width) - 2, width bits)) === rasTop)
+      insert(BRANCH_DO) := Mux(rasPred && isReturn(inst), !rasCorrect,
+        AreaPrediction.taken(ctrl, inst) =/= taken) || misaligned
       jumpInterface.valid := arbitration.isValid && input(BRANCH_DO) && !hasHazardOnBranch
       jumpInterface.payload := input(BRANCH_CALC)
       arbitration.flushNext setWhen(jumpInterface.valid)
@@ -80,12 +105,15 @@ class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
       // Test bit 31 directly, without depending on a sign-extension
       // temporary that can remain unknown at time zero in event simulation.
       decodePrediction.cmd.hadBranch.removeAssignments() :=
-        AreaPrediction.taken(decode.input(BRANCH_CTRL), decode.input(INSTRUCTION))
+        AreaPrediction.taken(decode.input(BRANCH_CTRL), decode.input(INSTRUCTION)) ||
+          (branch.rasValid && branch.isReturn(decode.input(INSTRUCTION)) &&
+            !(execute.arbitration.isFiring && (branch.isCall(execute.input(INSTRUCTION)) ||
+              branch.isReturn(execute.input(INSTRUCTION)))))
       val predict = decode.arbitration.isFiring && decodePrediction.cmd.hadBranch
       predictionJumpInterface.valid.removeAssignments() := predict
       val jal = decode.input(BRANCH_CTRL) === BranchCtrlEnum.JAL
       val delta = Mux(predict && jal, di.j_sext, B(0,32 bits)) |
-        Mux(predict && !jal, di.b_sext, B(0,32 bits)) |
+        Mux(predict && !jal && !branch.isReturn(decode.input(INSTRUCTION)), di.b_sext, B(0,32 bits)) |
         ((!predict && fetchPc.inc) ## B"00").resize(32)
       val ex = execute.input(INSTRUCTION)
       val ei = Riscv.IMM(ex)
@@ -96,7 +124,9 @@ class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
         Mux(AreaPrediction.taken(ctrl, ex), B(4,32 bits),
           Mux(ctrl === BranchCtrlEnum.JAL, ei.j_sext, ei.b_sext)))
       val redirect = branch.jumpInterface.valid
-      val base = Mux(redirect, targetBase, decode.input(PC)).resize(width)
+      val predictedReturn = predict && branch.isReturn(decode.input(INSTRUCTION))
+      val base = Mux(redirect, targetBase,
+        Mux(predictedReturn, branch.rasTop.resize(32), decode.input(PC))).resize(width)
       val displacement = Mux(redirect, offset, delta).asUInt.resize(width)
       // Clear alignment bits after adding: a JALR low-bit carry is significant.
       val sum = UInt(width bits)

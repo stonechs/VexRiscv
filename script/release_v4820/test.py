@@ -70,7 +70,8 @@ def verify(d, version='V4.8.20', native_baseline=None):
     run([suite/'bin/verilator_bin.exe','-DSYNTHESIS','--cc','--timing','--main','--exe','--Mdir','obj','--top-module','benchmark_ram_tb','-Wno-fatal',(d/'MuraxJtag.v').as_posix(),(ide/'simlib/gw1n/prim_sim.v').as_posix(),'benchmark_ram_tb.v'],bench,'verilate.log',env)
     run([msys/'usr/bin/make.exe','-C','obj','-f','Vbenchmark_ram_tb.mk','-j3','USER_CPPFLAGS=-std=gnu++17'],bench,'compile.log',env)
     results={}
-    expected={'coremark':261142,'dhrystone_100':39416,'dhrystone_50000':19750016}
+    expected=({'coremark':260113,'dhrystone_100':38215,'dhrystone_50000':19150015}
+              if version=='V4.8.23' else {'coremark':261142,'dhrystone_100':39416,'dhrystone_50000':19750016})
     for case in [*expected,'store_cmp','mulshift','exhaustive']:
         test=bench/case
         test.mkdir(exist_ok=True)
@@ -100,6 +101,9 @@ def verify(d, version='V4.8.20', native_baseline=None):
         raise RuntimeError('JTAG readback failed')
     smoke_dir=bench/'bypass_pipeline'
     smoke_env=env.copy()
+    if version == 'V4.8.23':
+        smoke_env['BYPASS_ALLOW_TIMING_CHANGE']='1'
+        smoke_env['BYPASS_RAS_DIRECTED']='1'
     smoke_env['BYPASS_NATIVE']='1'
     smoke_env['BYPASS_TRAP']='0'
     smoke_env['BYPASS_COMPARE_RETIRE']='1'

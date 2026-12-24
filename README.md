@@ -1,24 +1,24 @@
 # Murax Tang Nano 4K
 
-当前 area 版本为 **V4.8.22**。[版本报告](docs/official_v4822.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
+当前 area 版本为 **V4.8.23**。[版本报告](docs/official_v4823.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
 
-从 [GenerateArea.scala](src/area/scala/GenerateArea.scala) 生成完整 MuraxJtag。CPU 旁路、流水控制、共享乘移、取指和总线逻辑均在 [Scala 源码](src/area/scala) 中维护。构建直接使用 SpinalHDL 输出，无需手工修改 Verilog。准备 Java 17、sbt 1.6.0 和同级 `../upstream` 中的 VexRiscv 仓库，具体版本见[构建说明](docs/official_v4822.md#构建与回归)。
+从 [GenerateArea.scala](src/area/scala/GenerateArea.scala) 生成完整 MuraxJtag。CPU 旁路、流水控制、共享乘移、取指和总线逻辑均在 [Scala 源码](src/area/scala) 中维护。构建直接使用 SpinalHDL 输出，无需手工修改 Verilog。准备 Java 17、sbt 1.6.0 和同级 `../upstream` 中的 VexRiscv 仓库，具体版本见[构建说明](docs/official_v4823.md#构建与回归)。
 
 ```powershell
 ./build.ps1 -GenerateOnly
 ./build.ps1
-python -B script/release_v4822/test.py
+python -B script/release_v4823/test.py
 ```
 
-默认版本也可用 `./build.ps1 -V4822` 构建。V4.8.22 将寄存器堆初始化移到 FPGA 配置阶段，简化 13 位取指和 SRC2 低位选源。CPU 723 LUT、171 FF、40 ALU，整机 1176 LUT、408 FF、84 ALU、782 CLS。相对 [V4.8.21](docs/official_v4821.md)，CPU 减少 33 LUT、1 FF，整机减少 44 LUT、2 FF、20 CLS。全局 Fmax 从 21.532 提高到 22.477 MHz。使用 `./build.ps1 -V4821` 可复现上一版，`./build.ps1 -V4820` 可构建[原生生成器首版](docs/official_v4820.md)，`./build.ps1 -V4819` 可构建[迁移前版本](docs/official_v4819.md)，`./build.ps1 -V4818` 可构建 775 CLS 的版本。
+默认版本也可用 `./build.ps1 -V4823` 构建。单项 RAS 复用整数 ALU 的 PC+4 结果。CPU 781 LUT、186 FF、40 ALU，整机 1241 LUT、423 FF、84 ALU、812 CLS。相对 [V4.8.22](docs/official_v4822.md)，同频 CoreMark 吞吐提高 0.396%，Dhrystone 提高 3.133%。全局 Fmax 为 21.240 MHz。详见[整机资源分布](docs/official_v4823.md#整机资源分布)。使用 `./build.ps1 -V4822` 可复现上一版。
 
 单独使用生成的 RTL 时，请同时保留指令 RAM 和寄存器堆的两份 `MuraxJtag.v_*.bin` 初始化文件。
 
 |RTL 仿真|周期数|分数|
 |---|---:|---:|
-|CoreMark 单次|261142|3.8293 CoreMark/MHz|
-|Dhrystone 50000 次|19750016|1.4409 DMIPS/MHz|
-|Dhrystone 100 次|39416|短回归|
+|CoreMark 单次|260113|3.8445 CoreMark/MHz|
+|Dhrystone 50000 次|19150015|1.4860 DMIPS/MHz|
+|Dhrystone 100 次|38215|短回归|
 
 V4.8.14 的低 CPU LUT 方案可用 `./build.ps1 -V4814Compact` 构建。V4.8.14 的默认构建使用整机 CLS 更少的配置。详见 [V4.8.14 报告](docs/official_v4814.md)。
 
@@ -35,7 +35,7 @@ V4.8.14 的低 CPU LUT 方案可用 `./build.ps1 -V4814Compact` 构建。V4.8.14
 |[V4.8](docs/official_v48.md)|27.238 MHz|1056|满足 27 MHz 全局约束，保留 USER1/USER2|
 |[V4.7](docs/official_v47.md)|27.134 MHz|1080|满足 27 MHz 全局约束，保留完整流水|
 
-当前版本 V4.8.22 为 22.477 MHz，27 MHz 时序未满足。下载位流前请按目标频率选择版本。
+当前版本 V4.8.23 为 21.240 MHz，27 MHz 时序未满足。下载位流前请按目标频率选择版本。
 
 [下载 V4.8.13 发布件](https://github.com/stonechs/VexRiscv/releases/tag/V4.8.13)
 

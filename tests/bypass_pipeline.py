@@ -4,7 +4,7 @@ root=Path(__file__).resolve().parents[1]
 here=Path(os.environ.get('BYPASS_SMOKE_DIR',root/'build/bypass_smoke')).resolve()
 here.mkdir(parents=True,exist_ok=True)
 native='BYPASS_SMOKE_RTL' not in os.environ or os.environ.get('BYPASS_NATIVE')=='1'
-rtl=Path(os.environ.get('BYPASS_SMOKE_RTL',root/'build/v4822_soc/MuraxJtag.v')).resolve()
+rtl=Path(os.environ.get('BYPASS_SMOKE_RTL',root/'build/v4823_soc/MuraxJtag.v')).resolve()
 baseline=Path(os.environ.get('BYPASS_SMOKE_BASELINE',root/('src/v4819/MuraxJtag.v' if native else 'src/v4816/MuraxJtag.v'))).resolve()
 if not rtl.is_file():
     raise FileNotFoundError(f'{rtl} missing. Run ./build.ps1 -GenerateOnly first.')
@@ -76,6 +76,16 @@ asm+=['lw a2,4(s0)','beq a2,a1,1f','j fail','1:',
       'la a2,2f','jalr a3,0(a2)','j fail','2:','addi a4,a3,0',
       'addi zero,zero,123','add a3,zero,zero']
 check('a3',0)
+if os.environ.get('BYPASS_RAS_DIRECTED') == '1':
+    # Wrong target, alternate link register, nested calls and nonzero offset.
+    asm += ['jal ra,ras_wrong', 'j fail', 'ras_wrong:', 'la ra,ras_recovered',
+            'jalr zero,0(ra)', 'j fail', 'ras_recovered:',
+            'jal t0,ras_x5', 'j ras_nested_start', 'ras_x5:', 'jalr zero,0(t0)',
+            'ras_nested_start:', 'jal ra,ras_outer', 'j ras_done',
+            'ras_outer:', 'addi s2,ra,0', 'jal ra,ras_inner', 'addi ra,s2,0',
+            'jalr zero,0(ra)', 'ras_inner:', 'jalr zero,0(ra)',
+            'ras_done:', 'la a2,ras_offset', 'addi a2,a2,-4',
+            'jalr zero,4(a2)', 'j fail', 'ras_offset:']
 asm+=['li t1,0x80000001','li t0,0x2000','sw t1,0(t0)','3: j 3b',
       'fail: li t1,0x40000001','li t0,0x2000','sw t1,0(t0)','4: j 4b']
 def call(cmd,cwd,log):
@@ -134,6 +144,9 @@ if by_retire:
         raise RuntimeError('Retirement, register writeback or store stream changed')
     print('PASS matching retirement and store events:',len(streams[0]))
 if native:
-    if timing[0]!=timing[1] or len(timing[0])!=len(streams[0])+2:
+    if os.environ.get('BYPASS_ALLOW_TIMING_CHANGE') != '1' and (timing[0]!=timing[1] or len(timing[0])!=len(streams[0])+2):
         raise RuntimeError('Event cycles, bus stalls or WB coverage changed')
-    print('PASS matching event cycles, bus stalls and WB coverage')
+    if os.environ.get('BYPASS_ALLOW_TIMING_CHANGE') == '1':
+        print('PASS matching architectural events with changed prediction timing')
+    else:
+        print('PASS matching event cycles, bus stalls and WB coverage')
