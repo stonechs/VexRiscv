@@ -43,7 +43,7 @@ def directed():
             if -2048<=b<2048:
                 code+=[f'slti t2,t0,{b}',f'li t3,{int(a<b)}','bne t2,t3,fail',f'sltiu t2,t0,{b}',f'li t3,{int((a&0xffffffff)<(b&0xffffffff))}','bne t2,t3,fail']
     return '\n'.join(code+['li t1,0x80000001','j finish','fail: li t1,0x40000001','finish: li t0,0x2000','sw t1,0(t0)','1: j 1b',''])
-def verify(d):
+def verify(d, version='V4.8.20', native_baseline=None):
     rtl_hash=sha(d/'MuraxJtag.v')
     if sha(d/'MuraxJtag.v_toplevel_system_instructionRam_ram.bin') != sha(root/'src/v4819/MuraxJtag.v_toplevel_system_instructionRam_ram.bin'):
         raise RuntimeError('Boot image differs from V4.8.19')
@@ -90,15 +90,16 @@ def verify(d):
     run([suite/'bin/vvp.exe','sim/jtag.vvp'],d,'sim/jtag.log',env)
     if 'PASS USER1 CPU result RAM read after HOLD' not in (bench/'jtag.log').read_text():
         raise RuntimeError('JTAG readback failed')
-    smoke_dir=root/'build'/'v4820_soc'/'sim'/'bypass_pipeline'
+    smoke_dir=bench/'bypass_pipeline'
     smoke_env=env.copy()
     smoke_env['BYPASS_NATIVE']='1'
     smoke_env['BYPASS_TRAP']='0'
     smoke_env['BYPASS_COMPARE_RETIRE']='1'
     smoke_env['BYPASS_SMOKE_DIR']=str(smoke_dir)
     smoke_env['BYPASS_SMOKE_RTL']=str(d/'MuraxJtag.v')
-    smoke_env['BYPASS_SMOKE_BASELINE']=str(root/'src/v4819/MuraxJtag.v')
-    run([sys.executable,'-B',root/'tests/bypass_pipeline.py'],root,'build/v4820_soc/sim/bypass_pipeline_runner.log',smoke_env)
+    smoke_env['BYPASS_SMOKE_BASELINE']=str(native_baseline or root/'src/v4819/MuraxJtag.v')
+    smoke_env['BYPASS_NATIVE_BASELINE']='1' if native_baseline else '0'
+    run([sys.executable,'-B',root/'tests/bypass_pipeline.py'],root,bench/'bypass_pipeline_runner.log',smoke_env)
     smoke_log=(smoke_dir/'candidate'/'run.log').read_text()
     if 'PASS clocks=' not in smoke_log or not re.search(r'memPriority=[1-9]',smoke_log):
         raise RuntimeError('Bypass pipeline smoke test failed')
@@ -112,7 +113,7 @@ def verify(d):
         raise RuntimeError('Generated RTL changed during regression')
     results['rtl']=rtl_hash
     (d/'tests.json').write_text(json.dumps(results,indent=2))
-    print('PASS V4.8.20 JTAG, benchmarks, bypass pipeline and trap return')
+    print(f'PASS {version} JTAG, benchmarks, bypass pipeline and trap return')
 
 if __name__=='__main__':
     verify(root/'build/v4820_soc')

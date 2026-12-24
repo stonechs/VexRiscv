@@ -24,7 +24,7 @@ object GenerateArea {
         case _: BranchPlugin => branch
         case _: RegFilePlugin => new RegFilePlugin(vexriscv.plugin.SYNC, readInExecute = true)
         case _: HazardSimplePlugin => new AreaHazard(bus)
-        case _: IntAluPlugin => new AreaAlu
+        case _: IntAluPlugin => new AreaAlu(shift, mul, csr)
         case _: SrcPlugin => src
         case _: LightShifterPlugin => shift
         case _: CsrPlugin => csr

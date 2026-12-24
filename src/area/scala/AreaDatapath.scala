@@ -129,8 +129,7 @@ class AreaSrc extends SrcPlugin(executeInsertion = true) {
            Mux(s1 === Src1CtrlEnum.PC_INCREMENT, B(4,32 bits), B(0,32 bits)) |
            Mux(s1 === Src1CtrlEnum.IMU, imm.u, B(0,32 bits)) |
            Mux(s1 === Src1CtrlEnum.URS1, inst(19 downto 15).resize(32), B(0,32 bits))
-      // The shifter takes the unmasked low five bits. Upper immediate
-      // bits/sign extension and LUI zeroing share the same LUTs.
+      // Upper immediate bits/sign extension and LUI zeroing share LUTs.
       val b = insert(SRC2)
       val zero = input(SRC2_FORCE_ZERO)
       val rs = s2 === Src2CtrlEnum.RS && !zero
@@ -139,7 +138,6 @@ class AreaSrc extends SrcPlugin(executeInsertion = true) {
       val low = s2.mux(Src2CtrlEnum.RS -> input(RS2)(4 downto 0),
         Src2CtrlEnum.IMI -> inst(24 downto 20), Src2CtrlEnum.IMS -> inst(11 downto 7),
         Src2CtrlEnum.PC -> input(PC)(4 downto 0).asBits)
-      insert(AreaShift.AMOUNT) := low.asUInt
       b(4 downto 0) := Mux(zero, B"00000", low)
       b(10 downto 5) := Mux(rs, input(RS2)(10 downto 5), B(0,6 bits)) |
         Mux(pc, input(PC)(10 downto 5).asBits, B(0,6 bits)) |
@@ -167,7 +165,7 @@ class AreaSrc extends SrcPlugin(executeInsertion = true) {
   }
 }
 
-class AreaAlu extends IntAluPlugin {
+class AreaAlu(shift: AreaShift, mul: AreaMul, csr: AreaCsr) extends IntAluPlugin {
   override def build(pipeline: VexRiscv): Unit = {
     import pipeline._
     import pipeline.config._
@@ -175,26 +173,42 @@ class AreaAlu extends IntAluPlugin {
       import execute._
       val a = input(SRC1)
       val b = input(SRC2)
-      val logic = input(ALU_BITWISE_CTRL).mux(
-        AluBitwiseCtrlEnum.AND -> (a & b), AluBitwiseCtrlEnum.OR -> (a | b),
-        AluBitwiseCtrlEnum.XOR -> (a ^ b))
-      val bitOp = input(ALU_CTRL) === AluCtrlEnum.BITWISE
-      val slt = input(ALU_CTRL) === AluCtrlEnum.SLT_SLTU
-      insert(REGFILE_WRITE_DATA) := Mux(bitOp, logic, B(0,32 bits)) |
-        Mux(!bitOp && !slt, input(SRC_ADD_SUB), B(0,32 bits)) |
+      // Encode zero as the fourth logic function. This also suppresses
+      // ordinary results on DSP cycles before the shared final OR.
+      val dsp = input(mul.IS_MUL) || input(shift.SHIFT_CTRL) =/= shift.ShiftCtrlEnum.DISABLE
+      // Match the CSR plugin's override condition. Suppress all ALU data
+      // there so only the actual CSR read bits require additional logic.
+      val ordinary = !dsp && !(arbitration.isValid && input(csr.IS_CSR))
+      val bitOp = input(ALU_CTRL) === AluCtrlEnum.BITWISE && ordinary
+      val slt = input(ALU_CTRL) === AluCtrlEnum.SLT_SLTU && ordinary
+      val func = input(ALU_BITWISE_CTRL)
+      val useAnd = bitOp && func === AluBitwiseCtrlEnum.AND
+      val useOr = bitOp && func === AluBitwiseCtrlEnum.OR
+      val codeLo = bitOp && !useOr
+      val codeHi = useAnd || useOr
+      val logic = Bits(32 bits)
+      // INIT nibbles from 00 to 11: zero, XOR, OR, AND.
+      for (i <- 0 until 32)
+        logic(i) := Cells.lut(0x8e60, a(i), b(i), codeLo, codeHi)
+      // EX_RESULT is the only data registered by AreaPipeline. Carry
+      // the sum separately until the final LUT, after the CSR override.
+      insert(mul.USE_SUM) := ordinary && !bitOp && !slt
+      // Leave the plugin write port at zero unless CsrPlugin overrides
+      // it. This lets the mapper remove the mux on all zero CSR bits.
+      insert(REGFILE_WRITE_DATA) := B(0,32 bits)
+      insert(mul.LOGIC_OR_SLT) := logic |
         (slt && input(SRC_LESS)).asBits.resize(32)
     }
   }
 }
 
-object AreaShift {
-  object AMOUNT extends Stageable(UInt(5 bits))
-}
 class AreaShift extends LightShifterPlugin {
   override def build(pipeline: VexRiscv): Unit = () // shared DSP below
 }
 
 class AreaMul(shift: AreaShift) extends Plugin[VexRiscv] {
+  object USE_SUM extends Stageable(Bool)
+  object LOGIC_OR_SLT extends Stageable(Bits(32 bits))
   object IS_MUL extends Stageable(Bool)
   object EX_RESULT extends Stageable(Bits(32 bits))
   object READY extends Stageable(Bool)
@@ -214,7 +228,10 @@ class AreaMul(shift: AreaShift) extends Plugin[VexRiscv] {
       val ctrl = input(shift.SHIFT_CTRL)
       val active = ctrl =/= shift.ShiftCtrlEnum.DISABLE
       val left = ctrl === shift.ShiftCtrlEnum.SLL
-      val amount = input(AreaShift.AMOUNT)
+      // Only OP and OP-IMM can shift. Bit 5 selects forwarded rs2 or
+      // shamt without waiting for the store/PC operand selection.
+      val inst = input(INSTRUCTION)
+      val amount = Mux(inst(5), input(RS2)(4 downto 0), inst(24 downto 20)).asUInt
       val index = Mux(left, amount, U(0,5 bits) - amount)
       val row = B(1,8 bits) |<< index(4 downto 2)
       val col = B(1,4 bits) |<< index(1 downto 0)
@@ -226,12 +243,15 @@ class AreaMul(shift: AreaShift) extends Plugin[VexRiscv] {
       unit.io.rs1 := input(RS1)
       unit.io.factorOrRs2 := factor
       unit.io.op := op
-      unit.io.amount := amount
+      // Both +amount and -amount modulo 32 have index zero iff amount=0.
+      unit.io.zeroShift := row(0) && col(0)
       unit.io.mul := input(IS_MUL)
       unit.io.shift := active
       unit.io.left := left
       unit.io.arithmetic := ctrl === shift.ShiftCtrlEnum.SRA
-      unit.io.ordinary := output(REGFILE_WRITE_DATA)
+      unit.io.ordinary := output(REGFILE_WRITE_DATA) | input(LOGIC_OR_SLT)
+      unit.io.sum := input(SRC_ADD_SUB)
+      unit.io.useSum := input(USE_SUM)
       unit.io.ordinaryReady := input(BYPASSABLE_MEMORY_STAGE)
       insert(EX_RESULT) := unit.io.writeData
       insert(READY) := unit.io.readyInMem

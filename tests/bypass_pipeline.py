@@ -4,7 +4,7 @@ root=Path(__file__).resolve().parents[1]
 here=Path(os.environ.get('BYPASS_SMOKE_DIR',root/'build/bypass_smoke')).resolve()
 here.mkdir(parents=True,exist_ok=True)
 native='BYPASS_SMOKE_RTL' not in os.environ or os.environ.get('BYPASS_NATIVE')=='1'
-rtl=Path(os.environ.get('BYPASS_SMOKE_RTL',root/'build/v4820_soc/MuraxJtag.v')).resolve()
+rtl=Path(os.environ.get('BYPASS_SMOKE_RTL',root/'build/v4821_soc/MuraxJtag.v')).resolve()
 baseline=Path(os.environ.get('BYPASS_SMOKE_BASELINE',root/('src/v4819/MuraxJtag.v' if native else 'src/v4816/MuraxJtag.v'))).resolve()
 if not rtl.is_file():
     raise FileNotFoundError(f'{rtl} missing. Run ./build.ps1 -GenerateOnly first.')
@@ -109,7 +109,7 @@ for variant,candidate in (('baseline',baseline),('candidate',rtl)):
     flags=['-DAREA_TRAP'] if trap else []
     if native:
         flags+=['-DCOMPARE_CYCLES']
-        if variant=='candidate':
+        if variant=='candidate' or os.environ.get('BYPASS_NATIVE_BASELINE')=='1':
             flags+=['-DNATIVE_AREA','-DSYNTHESIS']
     call([suite/'bin/iverilog.exe','-g2012',*flags,'-s','check','-o','check.vvp',design,ide/'simlib/gw1n/prim_sim.v',tb_path],d,'compile.log')
     call([suite/'bin/vvp.exe','check.vvp'],d,'run.log')

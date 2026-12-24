@@ -1,16 +1,16 @@
 # Murax Tang Nano 4K
 
-当前 area 版本为 **V4.8.20**。[版本报告](docs/official_v4820.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
+当前 area 版本为 **V4.8.21**。[版本报告](docs/official_v4821.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
 
-从 [GenerateArea.scala](src/area/scala/GenerateArea.scala) 生成完整 MuraxJtag。CPU 旁路、流水控制、共享乘移、取指和总线逻辑均在 [Scala 源码](src/area/scala) 中维护。构建直接使用 SpinalHDL 输出，无需手工修改 Verilog。准备 Java 17、sbt 1.6.0 和同级 `../upstream` 中的 VexRiscv 仓库，具体版本见[构建说明](docs/official_v4820.md#构建与回归)。
+从 [GenerateArea.scala](src/area/scala/GenerateArea.scala) 生成完整 MuraxJtag。CPU 旁路、流水控制、共享乘移、取指和总线逻辑均在 [Scala 源码](src/area/scala) 中维护。构建直接使用 SpinalHDL 输出，无需手工修改 Verilog。准备 Java 17、sbt 1.6.0 和同级 `../upstream` 中的 VexRiscv 仓库，具体版本见[构建说明](docs/official_v4821.md#构建与回归)。
 
 ```powershell
 ./build.ps1 -GenerateOnly
 ./build.ps1
-python -B script/release_v4820/test.py
+python -B script/release_v4821/test.py
 ```
 
-默认版本也可用 `./build.ps1 -V4820` 构建。CPU 769 LUT、172 FF、40 ALU，整机 1229 LUT、410 FF、84 ALU、804 CLS。相对 [V4.8.19](docs/official_v4819.md)，CPU 增加 9 LUT，整机增加 5 LUT、7 CLS。计时窗口内的周期和退休指令数保持一致。全局 Fmax 为 20.611 MHz，低于目标 27 MHz。保留 `./build.ps1 -V4819` 复现迁移前版本，`./build.ps1 -V4818` 可构建 775 CLS 的版本。
+默认版本也可用 `./build.ps1 -V4821` 构建。EX 共享乘移单元简化了移位量选择和结果合并。CPU 756 LUT、172 FF、40 ALU，整机 1220 LUT、410 FF、84 ALU、802 CLS。相对 [V4.8.20](docs/official_v4820.md)，CPU 减少 13 LUT，整机减少 9 LUT、2 CLS。全局 Fmax 从 20.611 提高到 21.532 MHz。使用 `./build.ps1 -V4820` 可复现上一版，`./build.ps1 -V4819` 可构建[迁移前版本](docs/official_v4819.md)，`./build.ps1 -V4818` 可构建 775 CLS 的版本。
 
 |RTL 仿真|周期数|分数|
 |---|---:|---:|
@@ -33,7 +33,7 @@ V4.8.14 的低 CPU LUT 方案可用 `./build.ps1 -V4814Compact` 构建。V4.8.14
 |[V4.8](docs/official_v48.md)|27.238 MHz|1056|满足 27 MHz 全局约束，保留 USER1/USER2|
 |[V4.7](docs/official_v47.md)|27.134 MHz|1080|满足 27 MHz 全局约束，保留完整流水|
 
-当前版本 V4.8.20 为 20.611 MHz，27 MHz 时序未满足。下载位流前请按目标频率选择版本。
+当前版本 V4.8.21 为 21.532 MHz，27 MHz 时序未满足。下载位流前请按目标频率选择版本。
 
 [下载 V4.8.13 发布件](https://github.com/stonechs/VexRiscv/releases/tag/V4.8.13)
 

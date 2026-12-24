@@ -8,8 +8,10 @@ import spinal.core._
 class ExMulShift extends Component {
   val io = new Bundle {
     val rs1, factorOrRs2, ordinary = in Bits(32 bits)
+    val sum = in Bits(32 bits)
+    val useSum = in Bool()
     val op = in Bits(2 bits)
-    val amount = in UInt(5 bits)
+    val zeroShift = in Bool()
     val mul, shift, left, arithmetic, ordinaryReady = in Bool()
     val writeData = out Bits(32 bits)
     val readyInMem = out Bool()
@@ -22,9 +24,15 @@ class ExMulShift extends Component {
   val b = ((signedB && io.factorOrRs2.msb) ## io.factorOrRs2).asSInt
   val product = (a * b).asBits
   // Right shift by zero uses factor 1 and must return the low word.
-  val low = Mux(io.shift, io.left || io.amount === 0, io.op === B"00")
+  val low = Mux(io.shift, io.left || io.zeroShift, io.op === B"00")
   val dsp = io.mul || io.shift
-  val result = Mux(low, product(31 downto 0), product(63 downto 32))
-  io.writeData := Mux(dsp, result, io.ordinary)
+  // The ALU drives zero for MUL and shift. CSR decode excludes both.
+  // A single LUT per bit selects low/high and forces zero for non-DSP ops.
+  val result = Bits(32 bits)
+  for (i <- 0 until 32)
+    result(i) := Cells.lut(0xac00, product(i), product(i+32), low, dsp)
+  // (sum & useSum) | DSP | logic/SLT/CSR, one LUT4 per output bit.
+  for (i <- 0 until 32)
+    io.writeData(i) := Cells.lut(0xfff8, io.sum(i), io.useSum, result(i), io.ordinary(i))
   io.readyInMem := io.ordinaryReady || dsp
 }
