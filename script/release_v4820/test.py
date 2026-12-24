@@ -71,7 +71,7 @@ def verify(d, version='V4.8.20', native_baseline=None):
     run([msys/'usr/bin/make.exe','-C','obj','-f','Vbenchmark_ram_tb.mk','-j3','USER_CPPFLAGS=-std=gnu++17'],bench,'compile.log',env)
     results={}
     expected=({'coremark':260113,'dhrystone_100':38215,'dhrystone_50000':19150015}
-              if version=='V4.8.23' else {'coremark':261142,'dhrystone_100':39416,'dhrystone_50000':19750016})
+              if version in ('V4.8.23','V4.8.24') else {'coremark':261142,'dhrystone_100':39416,'dhrystone_50000':19750016})
     for case in [*expected,'store_cmp','mulshift','exhaustive']:
         test=bench/case
         test.mkdir(exist_ok=True)
@@ -93,15 +93,24 @@ def verify(d, version='V4.8.20', native_baseline=None):
         print(d.name,case,results[case],flush=True)
     top='jtag_user1_word_loader_sync_tb'
     run([suite/'bin/iverilog.exe','-g2012','-DSYNTHESIS','-s',top,'-P',top+'.RAM_RESULTS=1',
-         '-P',top+'.USER2_SCAN_WIDTH=32','-P',top+'.USER2_SYS_SYNC=1','-o','sim/jtag.vvp',
+         '-P',top+('.USER2_SCAN_WIDTH=8' if version == 'V4.8.24' else '.USER2_SCAN_WIDTH=32'),'-P',top+'.USER2_SYS_SYNC=1','-o','sim/jtag.vvp',
          'MuraxJtag.v',ide/'simlib/gw1n/prim_sim.v','rtl/jtag_user1_word_loader_ram.v',
-         'rtl/jtag_user1_word_loader_sync_ip.v',root/'tests/jtag/murax_jtag_sync_tb.v'],d,'sim/jtag_compile.log',env)
+         'rtl/jtag_user1_word_loader_sync_ip.v',root/('tests/jtag/murax_jtag_status8_tb.v' if version == 'V4.8.24' else 'tests/jtag/murax_jtag_sync_tb.v')],d,'sim/jtag_compile.log',env)
     run([suite/'bin/vvp.exe','sim/jtag.vvp'],d,'sim/jtag.log',env)
     if 'PASS USER1 CPU result RAM read after HOLD' not in (bench/'jtag.log').read_text():
         raise RuntimeError('JTAG readback failed')
+    if version == 'V4.8.24':
+        run([suite/'bin/iverilog.exe','-g2012','-DSYNTHESIS','-s',top,'-P',top+'.USER2_SCAN_WIDTH=8',
+             '-P',top+'.USER2_SYS_SYNC=1','-o','sim/status8.vvp','MuraxJtag.v',
+             ide/'simlib/gw1n/prim_sim.v','rtl/jtag_user1_word_loader_ram.v',
+             'rtl/jtag_user1_word_loader_sync_ip.v',root/'tests/jtag/murax_jtag_status8_tb.v'],
+            d,'sim/status8_compile.log',env)
+        run([suite/'bin/vvp.exe','sim/status8.vvp'],d,'sim/status8.log',env)
+        if 'PASS USER2 status and USER1 address boundaries' not in (bench/'status8.log').read_text():
+            raise RuntimeError('USER2 status or address boundary test failed')
     smoke_dir=bench/'bypass_pipeline'
     smoke_env=env.copy()
-    if version == 'V4.8.23':
+    if version in ('V4.8.23','V4.8.24'):
         smoke_env['BYPASS_ALLOW_TIMING_CHANGE']='1'
         smoke_env['BYPASS_RAS_DIRECTED']='1'
     smoke_env['BYPASS_NATIVE']='1'

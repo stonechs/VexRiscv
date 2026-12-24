@@ -24,7 +24,10 @@ def read_run(version, folder):
         if digest(image) != tests['register_file_sha256']:
             raise ValueError(f'{version} register file image does not match regression')
     source = root / 'src' / version.lower().replace('.', '')
-    if source.is_dir() and digest(source / 'MuraxJtag.v') != rtl:
+    # Newer releases may store only board RTL here and generate the CPU from Scala.
+    if source.is_dir() and not (source / 'MuraxJtag.v').is_file() and not (source / 'rtl').is_dir():
+        raise ValueError(f'{version} release source is incomplete')
+    if (source / 'MuraxJtag.v').is_file() and digest(source / 'MuraxJtag.v') != rtl:
         raise ValueError(f'{version} RTL differs from release source')
     impl = folder / 'impl'
     cpu = ET.parse(impl / 'gwsynthesis/MuraxV4_syn_rsc.xml').find(".//SubModule[@name='system_cpu']")
