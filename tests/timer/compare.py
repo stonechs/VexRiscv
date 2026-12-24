@@ -25,14 +25,23 @@ def main():
     candidate = args.candidate.read_text(encoding="utf8")
     old = module(baseline, "MuraxCompactTimer").replace(
         "module MuraxCompactTimer (", "module MuraxCompactTimerBaseline (", 1)
-    modules = [old] + [module(candidate, n) for n in ("MuraxCompactTimer", "Timer", "InterruptCtrl")]
+    # Keep the reference counter independent when the candidate replaces
+    # the stock Timer with a DSP accumulator. Both use the same IRQ logic.
+    old = re.sub(r"\bTimer\s+timer_", "TimerBaseline timer_", old)
+    old_timer = module(baseline, "Timer").replace("module Timer (", "module TimerBaseline (", 1)
+    modules = [old, old_timer] + [module(candidate, n) for n in ("MuraxCompactTimer", "Timer", "InterruptCtrl")]
+    extra = []
+    if "ALU54D" in candidate:
+        ide = Path(os.environ.get("GOWIN_IDE", Path(os.environ["LOCALAPPDATA"]) /
+                   "Programs/GowinEdu/Gowin_V1.9.11.03_Education_x64/IDE"))
+        extra = ["-DSYNTHESIS", "-DAREA_DSP_REG", str(ide / "simlib/gw1n/prim_sim.v")]
     (output / "timer_compare.v").write_text("\n".join(modules) + "\n", encoding="utf8")
     default = Path(os.environ["LOCALAPPDATA"]) / "Programs/oss-cad-suite/oss-cad-suite"
     suite = Path(os.environ.get("OSS_CAD_SUITE", default))
     env = os.environ.copy()
     env["PATH"] = os.pathsep.join([str(suite / "bin"), str(suite / "lib"), env["PATH"]])
     subprocess.run([suite / "bin/iverilog.exe", "-g2012", "-s", "timer_readonly_tb",
-                    "-o", "timer.vvp", "timer_compare.v",
+                    "-o", "timer.vvp", *extra, "timer_compare.v",
                     str(Path(__file__).with_name("timer_readonly_tb.v").resolve())],
                    cwd=output, env=env, check=True)
     subprocess.run([suite / "bin/vvp.exe", "timer.vvp"], cwd=output, env=env, check=True)

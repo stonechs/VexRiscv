@@ -1,16 +1,16 @@
 # Murax Tang Nano 4K
 
-当前 area 版本为 **V4.8.25**。[版本报告](docs/official_v4825.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
+当前 area 版本为 **V4.8.26**。[版本报告](docs/official_v4826.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
 
 从 [GenerateArea.scala](src/area/scala/GenerateArea.scala) 生成完整 MuraxJtag。CPU 和定时器逻辑均在 [Scala 源码](src/area/scala) 中维护。板级 JTAG 位于 [src/v4824/rtl](src/v4824/rtl)。工具链要求见 [V4.8.22 构建说明](docs/official_v4822.md#构建与回归)。
 
 ```powershell
 ./build.ps1 -GenerateOnly
 ./build.ps1
-python -B script/release_v4825/test.py
+python -B script/release_v4826/test.py
 ```
 
-V4.8.25 仅保留 Timer A 计数读口和 32 位周期计数视图。定时器减少 34 LUT，整机 1185 LUT、383 FF、84 ALU、781 CLS，全局 Fmax 为 20.871 MHz。27 MHz 约束未满足。
+V4.8.26 保留单项 RAS 和 V4.8.25 的定时器计数读口。整机占用 719 CLS、1102 LUT、319 FF、49 ALU。相对 V4.8.24，CLS 减少 10.24%，LUT 与 ALU 合计减少 10.98%。两级旁路选择使用 LUT4，定时器和 WB 缓冲使用 3 个 ALU54D。DSP 由 2 个增至 5 个，BSRAM 保持 8 个。全局 Fmax 为 21.821 MHz，27 MHz 约束未满足。
 
 |RTL 仿真|周期数|分数|
 |---|---:|---:|
@@ -18,7 +18,7 @@ V4.8.25 仅保留 Timer A 计数读口和 32 位周期计数视图。定时器�
 |Dhrystone 50000 次|19150015|1.4860 DMIPS/MHz|
 |Dhrystone 100 次|38215|短回归|
 
-使用 `./build.ps1 -V4824` 构建 [V4.8.24](docs/official_v4824.md)，使用 `-V4823` 构建 [V4.8.23](docs/official_v4823.md)。单独使用生成的 RTL 时，请同时保留指令 RAM 和寄存器堆的两份 `MuraxJtag.v_*.bin` 初始化文件。
+使用 `./build.ps1 -V4825` 构建 [V4.8.25](docs/official_v4825.md)，使用 `-V4824` 构建 [V4.8.24](docs/official_v4824.md)，使用 `-V4823` 构建 [V4.8.23](docs/official_v4823.md)。单独使用生成的 RTL 时，请同时保留指令 RAM 和寄存器堆的两份 `MuraxJtag.v_*.bin` 初始化文件。
 
 V4.8.14 的低 CPU LUT 方案可用 `./build.ps1 -V4814Compact` 构建。V4.8.14 的默认构建使用整机 CLS 更少的配置。详见 [V4.8.14 报告](docs/official_v4814.md)。
 

@@ -94,15 +94,23 @@ class AreaHazard(bus: DBusSimplePlugin) extends HazardSimplePlugin(bypassMemory 
       // including replay on EX stalls. Both ports share a single data word.
       val ex = execute.input(INSTRUCTION)
       val next = Mux(execute.arbitration.isStuck, ex, decode.input(INSTRUCTION))
-      val wbData = RegNext(forward)
+      val wbData = AreaAccumulator(forward, False, True, False)
       val wbHit = Reg(Bits(2 bits)).setName("wb_hit") init(0)
       def port(n: Int, lo: Int, key: Stageable[Bits], used: Bool): Bool = {
         wbHit(n) := memory.arbitration.isFiring && wr && Cells.sameTag(rd, next(lo, 5 bits))
         val hit = valid && Cells.sameTag(rd, ex(lo, 5 bits))
         // Newer MEM always wins. A pending load cannot fall back to stale WB.
-        when(wbHit(n)) { execute.input(key) := wbData }
+        // The RF plugin inserts the raw synchronous read at EX. Keep the
+        // two selects separate so the mapper cannot duplicate the MEM load
+        // formatter across both source ports. INIT 0xcaca selects I1 on I2.
+        val rf = execute.insert(key)
+        val value = Bits(32 bits)
         val forwardHit = (hit && ready).setName("memHit" + n)
-        when(forwardHit) { execute.input(key) := forward }
+        for (i <- 0 until 32) {
+          val older = Cells.lut(0xcaca, rf(i), wbData(i), wbHit(n), False)
+          value(i) := Cells.lut(0xcaca, older, forward(i), forwardHit, False)
+        }
+        execute.input(key).removeAssignments() := value
         hit && !ready && used
       }
       val block1 = port(0, 15, RS1, execute.input(RS1_USE))

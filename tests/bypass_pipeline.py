@@ -124,6 +124,8 @@ for variant,candidate in (('baseline',baseline),('candidate',rtl)):
         core=s[s.index('module VexRiscv '):s.index('module BufferCC_2 (')].replace('module VexRiscv ','module Candidate ').replace('parameter HELD_IRAM = 0','parameter HELD_IRAM = 1')
         (d/'check.v').write_text(core+tb)
     flags=['-DAREA_TRAP'] if trap else []
+    if 'ALU54D' in design.read_text():
+        flags+=['-DAREA_DSP_REG']
     if zero_boot and by_retire:
         flags+=['-DRF_ZERO_BOOT']
     if native:

@@ -1,5 +1,8 @@
 
 module check;
+`ifdef AREA_DSP_REG
+  GSR GSR(.GSRI(1'b1));
+`endif
 reg clk=0,rst=1,iv=0;
 reg [31:0] r=32'h592af901,inst=0,data=0;
 reg [31:0] rom[0:2047],ram[0:1023];

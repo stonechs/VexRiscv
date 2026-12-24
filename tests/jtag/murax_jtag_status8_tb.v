@@ -2,6 +2,9 @@
 `timescale 1ns/1ps
 `default_nettype none
 module jtag_user1_word_loader_sync_tb #(parameter USER2_SCAN_WIDTH = 80, parameter USER2_SYS_SYNC = 0, parameter V442_MAP = 0, parameter COMPACT_PC = 0, parameter RAM_RESULTS = 0);
+`ifdef AREA_DSP_REG
+  GSR GSR(.GSRI(1'b1));
+`endif
    reg sys_clk = 1'b0;
    reg tck = 1'b0;
    reg rst = 1'b1;

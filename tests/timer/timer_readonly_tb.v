@@ -1,5 +1,8 @@
 `timescale 1ns/1ps
 module timer_readonly_tb;
+`ifdef AREA_DSP_REG
+  GSR GSR(.GSRI(1'b1));
+`endif
   reg clk=0, rst=1, sel=0, en=0, wr=0;
   reg [4:0] addr=0;
   reg [31:0] data=0;
@@ -54,6 +57,13 @@ module timer_readonly_tb;
     writeReg(5'h04,1);
     repeat (3) @(negedge clk);
     if (newIrq) $fatal(1,"timer interrupt did not clear");
+    // Check a full prescaler period with the actual benchmark settings.
+    writeReg(5'h10,16'hffff);
+    writeReg(5'h00,16'hffff);
+    writeReg(5'h0c,32'h10002);
+    addr=5'h18;
+    repeat (65536) @(negedge clk);
+    if (newCount[31:16] !== 16'd1) $fatal(1,"missing carry into upper counter");
     for (i=0;i<5000;i=i+1) begin
       @(negedge clk);
       randomState={randomState[30:0],randomState[31]^randomState[21]^randomState[1]^randomState[0]};
