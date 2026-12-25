@@ -1,14 +1,18 @@
 # Murax Tang Nano 4K
 
-当前 area 版本为 **V4.8.40**。[交付件](dist/V4.8.40/README.md) · [版本报告](docs/official_v4840.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
+当前 area 版本为 **V4.8.41**。[交付件](dist/V4.8.41/README.md) · [版本报告](docs/official_v4841.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
 
 从 [GenerateArea.scala](src/area/scala/GenerateArea.scala) 生成完整 MuraxJtag。CPU 和定时器逻辑均在 [Scala 源码](src/area/scala) 中维护。板级 JTAG 位于 [src/v4835/rtl](src/v4835/rtl)。工具链要求见 [V4.8.22 构建说明](docs/official_v4822.md#构建与回归)。
 
 ```powershell
 ./build.ps1 -GenerateOnly
 ./build.ps1
-python -B script/release_v4840/test.py
+python -B script/release_v4841/test.py
 ```
+
+V4.8.41 复用整数加法器高位输入，将 RS1 高位清零并入旁路选择。CPU 为 607 LUT、137 FF、49 ALU。整机为 962 LUT、267 FF、56 ALU、604 CLS、8 BSRAM、2 DSP。全局 Fmax 为 24.925 MHz，未满足板级 27 MHz。[版本报告](docs/official_v4841.md) · [实验对比](docs/experiments_v4841.csv)
+
+使用 `./build.ps1 -V4840` 复建 [V4.8.40](docs/official_v4840.md)。
 
 V4.8.40 合并数据总线读响应，简化定时器读回。Murax 顶层互连由 129 降至 117 LUT。整机为 970 LUT、267 FF、56 ALU、605 CLS、8 BSRAM、2 DSP。全局 Fmax 为 24.093 MHz，仍未满足 27 MHz。详见[版本报告](docs/official_v4840.md)和[实验对比](docs/experiments_v4840.csv)。
 

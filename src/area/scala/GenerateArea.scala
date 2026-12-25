@@ -15,7 +15,7 @@ object GenerateArea {
       val bus = new AreaDBus
       val csr = new AreaCsr
       val branch = new AreaBranch(debugAlignment, width)
-      val src = new AreaSrc
+      val src = new AreaSrc(width)
       val shift = new AreaShift
       val mul = new AreaMul(shift)
       for (i <- plugins.indices) plugins(i) = plugins(i) match {
@@ -26,7 +26,7 @@ object GenerateArea {
         // stays zero across warm resets because writes to rd=0 are blocked
         // by AreaPipeline and again at the physical RF write port.
         case _: RegFilePlugin => new AreaRegFile
-        case _: HazardSimplePlugin => new AreaHazard(bus)
+        case _: HazardSimplePlugin => new AreaHazard(bus, src.upperStart)
         case _: IntAluPlugin => new AreaAlu(shift, mul, csr)
         case _: SrcPlugin => src
         case _: LightShifterPlugin => shift
