@@ -16,7 +16,7 @@ V4.8.31 使用 32 位递增定时器。写 0xE0000000 清零并自动启动，�
 
 |RTL 仿真|周期数|分数|
 |---|---:|---:|
-|CoreMark 单次|342367|2.9208 CoreMark/MHz|
+|CoreMark 单次（受控复测）|260113|3.8445 CoreMark/MHz|
 |Dhrystone 50000 次|19150015|1.4860 DMIPS/MHz|
 |Dhrystone 100 次|38215|短回归|
 
@@ -29,6 +29,8 @@ V4.8.14 的低 CPU LUT 方案可用 `./build.ps1 -V4814Compact` 构建。V4.8.14
 历史版本 [V4.8.1](docs/official_v481.md) 和 [V4.8](docs/official_v48.md) 分别使用 ./build.ps1 -V481 和 ./build.ps1 -V48 构建。
 
 历史主线为 **V4.7**。运行 `./build.ps1 -V47` 构建，运行 `python -B script/release_v47/test.py` 回归。使用仓库内的定版 Verilog 和固件。整机 1532 LUT、578 FF、196 ALU，Fmax 27.134 MHz。详见 [V4.7 报告](docs/official_v47.md)。
+
+CoreMark 使用 LLVM 23.1.5 一致性复测。旧版 LLVM 21 重编结果不可直接比较，详见 [CoreMark 一致性报告](docs/coremark_control.md)。
 
 ## 频率优先版本
 

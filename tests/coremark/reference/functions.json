@@ -1,0 +1,113 @@
+{
+  "llvm23_simple": {
+    "main": {
+      "base_size": 1976,
+      "new_size": 1956,
+      "same_bytes": false,
+      "base_address": "0x38",
+      "new_address": "0x38"
+    },
+    "core_bench_list": {
+      "base_size": 1684,
+      "new_size": 1684,
+      "same_bytes": true,
+      "base_address": "0x7f0",
+      "new_address": "0x7dc"
+    },
+    "core_bench_matrix": {
+      "base_size": 1304,
+      "new_size": 1304,
+      "same_bytes": true,
+      "base_address": "0xe84",
+      "new_address": "0xe70"
+    },
+    "core_bench_state": {
+      "base_size": 2312,
+      "new_size": 2312,
+      "same_bytes": true,
+      "base_address": "0x139c",
+      "new_address": "0x1388"
+    },
+    "core_state_transition": {
+      "base_size": 704,
+      "new_size": 704,
+      "same_bytes": true,
+      "base_address": "0x1ca4",
+      "new_address": "0x1c90"
+    }
+  },
+  "llvm23_single": {
+    "main": {
+      "base_size": 1976,
+      "new_size": 1952,
+      "same_bytes": false,
+      "base_address": "0x38",
+      "new_address": "0x38"
+    },
+    "core_bench_list": {
+      "base_size": 1684,
+      "new_size": 1684,
+      "same_bytes": true,
+      "base_address": "0x7f0",
+      "new_address": "0x7d8"
+    },
+    "core_bench_matrix": {
+      "base_size": 1304,
+      "new_size": 1304,
+      "same_bytes": true,
+      "base_address": "0xe84",
+      "new_address": "0xe6c"
+    },
+    "core_bench_state": {
+      "base_size": 2312,
+      "new_size": 2312,
+      "same_bytes": true,
+      "base_address": "0x139c",
+      "new_address": "0x1384"
+    },
+    "core_state_transition": {
+      "base_size": 704,
+      "new_size": 704,
+      "same_bytes": true,
+      "base_address": "0x1ca4",
+      "new_address": "0x1c8c"
+    }
+  },
+  "../timer4830/legacy_rebuild": {
+    "main": {
+      "base_size": 1976,
+      "new_size": 1768,
+      "same_bytes": false,
+      "base_address": "0x38",
+      "new_address": "0x38"
+    },
+    "core_bench_list": {
+      "base_size": 1684,
+      "new_size": 2404,
+      "same_bytes": false,
+      "base_address": "0x7f0",
+      "new_address": "0x720"
+    },
+    "core_bench_matrix": {
+      "base_size": 1304,
+      "new_size": 1108,
+      "same_bytes": false,
+      "base_address": "0xe84",
+      "new_address": "0x1084"
+    },
+    "core_bench_state": {
+      "base_size": 2312,
+      "new_size": 840,
+      "same_bytes": false,
+      "base_address": "0x139c",
+      "new_address": "0x14d8"
+    },
+    "core_state_transition": {
+      "base_size": 704,
+      "new_size": 532,
+      "same_bytes": false,
+      "base_address": "0x1ca4",
+      "new_address": "0x1820"
+    }
+  }
+}

@@ -52,6 +52,21 @@ def read_run(version, folder):
                 (version == 'V4.6.2' and case == 'dhrystone_50000' and case not in tests)):
             raise ValueError(f'{version} inconsistent {case} cycles')
         row[case + '_cycles'] = cycles
+    row['coremark_comparison'] = 'historical_unverified'
+    control = folder / 'coremark_control.json'
+    if control.is_file():
+        proof = json.loads(control.read_text(encoding='utf8'))
+        allowed = {
+            'V4.8.29': ('original', 'd22119e8f839bdd5a2f3053b1dca564ba1d7e67819a30f9820bb380513044939'),
+            'V4.8.30': ('simple', 'c4749f189a628969d7beebb5259a3d2bf810def8d538965d92309eab06b2d3d8'),
+            'V4.8.31': ('single', '0f1be84459c3a51739b5cb4f05d274b4c6a14e39c23453402beb3e2c479d1132'),
+        }
+        if version not in allowed or (proof['mode'], proof['image_sha256']) != allowed[version] or proof['rtl'] != rtl or (proof['cycles'], proof['retired']) != (260113, 250881):
+            raise ValueError(f'{version} invalid controlled CoreMark evidence')
+        row['coremark_cycles'] = proof['cycles']
+        row['coremark_comparison'] = proof['comparison_group']
+    elif version in ('V4.8.30', 'V4.8.31'):
+        row['coremark_comparison'] = 'llvm21_rebuild_unmatched'
     cm = 1_000_000 / row['coremark_cycles']
     dm = 50_000 * 1_000_000 / (1757 * row['dhrystone_50000_cycles'])
     row.update(coremark_per_mhz=f'{cm:.4f}', dmips_per_mhz=f'{dm:.4f}',
@@ -67,6 +82,8 @@ def write_ledger(path, runs, experiments=False):
             rows = {r['version']: r for r in csv.DictReader(f)}
     for name, folder in runs:
         rows[name] = read_run(name, folder)
+    for row in rows.values():
+        row.setdefault('coremark_comparison', 'historical_unverified')
     if not experiments:
         rows = dict(sorted(rows.items(), key=lambda p: tuple(map(int, p[0][1:].split('.')))))
     with path.open('w', encoding='utf-8-sig', newline='') as f:
@@ -89,6 +106,7 @@ def write_ledger(path, runs, experiments=False):
     for r in reversed(rows.values()):
         lines.append('|{version}|{coremark_cycles}|{coremark_per_mhz}|{dhrystone_100_cycles}|{dhrystone_50000_cycles}|{dmips_per_mhz}|{estimated_coremark_at_fmax}|{estimated_dmips_at_fmax}|'.format(**r))
     if not experiments:
+        lines += ['', 'CoreMark 跨版本比较须核对 CSV 的 coremark_comparison。V4.8.29–31 的受控复测见 [CoreMark 一致性报告](coremark_control.md)。未核对镜像的历史结果不可直接混用。']
         lines += ['', 'V4.6.2 来自交付版基线复测，长测取单独的仿真日志。其余各行均核对该版 RTL、tests.json 和三份仿真日志。CSV 保留 RTL SHA-256。', '',
                   '新版本完成构建和回归后，在仓库根目录运行 `python -B script/record_area.py V4.8.16=build/v4816_soc`，将参数改成相应版本及目录。相同版本会更新原行。']
     path.with_suffix('.md').write_text('\n'.join(lines) + '\n', encoding='utf-8', newline='\n')
