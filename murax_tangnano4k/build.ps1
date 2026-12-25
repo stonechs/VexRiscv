@@ -20,6 +20,43 @@ param(
     [switch]$V442,
     [switch]$V443,
     [switch]$V444,
+    [switch]$V4836,
+    [switch]$V4835,
+    [switch]$V4834,
+    [switch]$V4833,
+    [switch]$V4832,
+    [switch]$V4831,
+    [switch]$V4830,
+    [switch]$V4829,
+    [switch]$V4828,
+    [switch]$V4827,
+    [switch]$V4826,
+    [switch]$V4825,
+    [switch]$V4824,
+    [switch]$V4823,
+    [switch]$V4822,
+    [switch]$V4821,
+    [switch]$V4820,
+    [switch]$V4819,
+    [switch]$V4818,
+    [switch]$V4817,
+    [switch]$V4816,
+    [switch]$V4815,
+    [switch]$V4814Compact,
+    [switch]$V4814,
+    [switch]$V4813,
+    [switch]$V4812,
+    [switch]$V4811,
+    [switch]$V4810,
+    [switch]$V489,
+    [switch]$V488,
+    [switch]$V487,
+    [switch]$V486,
+    [switch]$V485,
+    [switch]$V484,
+    [switch]$V483,
+    [switch]$V482,
+    [switch]$V481,
     [switch]$V48,
     [switch]$V47,
     [switch]$V462,
@@ -34,7 +71,151 @@ param(
 $ErrorActionPreference = 'Stop'
 $versions = @($PSBoundParameters.Keys | Where-Object { ($_ -like 'V*' -or $_ -eq 'LegacyDemo') -and $PSBoundParameters[$_] })
 if ($versions.Count -gt 1) { throw 'Select one build version' }
-if ($V48 -or !$versions.Count) {
+if ($V4818) {
+    & "$PSScriptRoot/script/release_v4818/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V4817) {
+    & "$PSScriptRoot/script/release_v4817/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if (!$versions.Count -or $V4836) {
+    & "$PSScriptRoot/script/release_v4836/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V4835) {
+    & "$PSScriptRoot/script/release_v4835/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V4834) {
+    & "$PSScriptRoot/script/release_v4834/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V4833) {
+    & "$PSScriptRoot/script/release_v4833/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V4832) {
+    & "$PSScriptRoot/script/release_v4832/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V4831) {
+    & "$PSScriptRoot/script/release_v4831/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V4830) {
+    & "$PSScriptRoot/script/release_v4830/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V4829) {
+    & "$PSScriptRoot/script/release_v4829/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V4828) {
+    & "$PSScriptRoot/script/release_v4828/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V4827) {
+    & "$PSScriptRoot/script/release_v4827/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V4826) {
+    & "$PSScriptRoot/script/release_v4826/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V4825) {
+    & "$PSScriptRoot/script/release_v4825/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V4824) {
+    & "$PSScriptRoot/script/release_v4824/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V4823) {
+    & "$PSScriptRoot/script/release_v4823/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V4822) {
+    & "$PSScriptRoot/script/release_v4822/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V4821) {
+    & "$PSScriptRoot/script/release_v4821/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V4820) {
+    & "$PSScriptRoot/script/release_v4820/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V4819) {
+    & "$PSScriptRoot/script/release_v4819/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V4815) {
+    & "$PSScriptRoot/script/release_v4815/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V4814Compact) {
+    & "$PSScriptRoot/script/release_v4814/build.ps1" -Compact -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V4814) {
+    & "$PSScriptRoot/script/release_v4814/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V4813) {
+    & "$PSScriptRoot/script/release_v4813/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V4812) {
+    & "$PSScriptRoot/script/release_v4812/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V4811) {
+    & "$PSScriptRoot/script/release_v4811/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V4810) {
+    & "$PSScriptRoot/script/release_v4810/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V489) {
+    & "$PSScriptRoot/script/release_v489/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V488) {
+    & "$PSScriptRoot/script/release_v488/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V487) {
+    & "$PSScriptRoot/script/release_v487/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V486) {
+    & "$PSScriptRoot/script/release_v486/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V485) {
+    & "$PSScriptRoot/script/release_v485/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V484) {
+    & "$PSScriptRoot/script/release_v484/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V483) {
+    & "$PSScriptRoot/script/release_v483/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V482) {
+    & "$PSScriptRoot/script/release_v482/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V481) {
+    & "$PSScriptRoot/script/release_v481/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V48) {
     & "$PSScriptRoot/script/release_v48/build.ps1" -GenerateOnly:$GenerateOnly
     return
 }

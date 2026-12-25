@@ -7,13 +7,13 @@ param(
     [switch]$TimerCount,
     [switch]$RamResult,
     [ValidateSet('O2','O3','Os','Oz')][string]$Optimization = 'O3',
-    [string]$Llvm = 'C:/Users/maco/AppData/Local/Programs/LLVM/bin',
-    [string]$RiscvBin = 'C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin'
+    [string]$Llvm = 'D:/toolsBig/llvm/clang+llvm-21.1.8-x86_64-pc-windows-msvc/bin',
+    [string]$RiscvBin = 'D:/toolsBig/riscv/xpack-riscv-none-elf-gcc-15.2.0-1/bin'
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
-if (!$CoreMarkRoot) { $CoreMarkRoot = Join-Path $root 'third_party/coremark' }
-$port = Join-Path $root 'script/release_v442/coremark'
+if (!$CoreMarkRoot) { $CoreMarkRoot = Join-Path $root 'tests/benchmarks/sources/coremark/upstream' }
+$port = Join-Path $root 'tests/benchmarks/sources/coremark'
 $out = Join-Path $root $(if ($OriginalMain) { 'build/v442_coremark_clang' } else { 'build/v442_coremark_clang_compact' })
 if ($Optimization -ne 'Os') { $out = "${out}_$($Optimization.ToLowerInvariant())" }
 if ($GpRelax) { $out = "${out}_gp" }
@@ -23,7 +23,7 @@ New-Item -ItemType Directory -Force $out | Out-Null
 $linker = & "$root/script/resolve_ld_lld.ps1" -ProjectRoot $root
 $libgcc = (& "$RiscvBin/riscv-none-elf-gcc.exe" '-march=rv32i_zmmul' '-mabi=ilp32' '-print-libgcc-file-name').Trim()
 if ($LASTEXITCODE -or !(Test-Path -LiteralPath $libgcc)) { throw 'RISC-V libgcc not found' }
-$prepare = if ($OriginalMain) { "$port/prepare_main.py" } else { "$PSScriptRoot/prepare_main_compact.py" }
+$prepare = if ($OriginalMain) { "$port/prepare_main.py" } else { "$port/prepare_main_compact.py" }
 & python -B $prepare "$CoreMarkRoot/core_main.c" "$out/core_main.c"
 if ($LASTEXITCODE) { throw 'CoreMark preparation failed' }
 $start = if ($GpRelax) { "$PSScriptRoot/coremark_start_gp.S" } else { "$port/start.S" }
@@ -41,6 +41,8 @@ $flags = @('--target=riscv32-unknown-elf',"-$Optimization",'-flto','-std=gnu99',
     '-DITERATIONS=1','-DCPU_HZ=27000000u','-I',$port,'-I',$CoreMarkRoot,
     '-Wl,--relax,--gc-sections',$relax,"-Wl,-T,$linkScript")
 if ($NoUnroll) { $flags += '-fno-unroll-loops' }
+if ($env:VEX_SINGLE_TIMER -eq '1') { $flags += '-DBENCH_SINGLE_TIMER=1' }
+if ($env:VEX_SIMPLE_TIMER -eq '1') { $flags += '-DBENCH_SIMPLE_TIMER=1' }
 if ($TimerCount) { $flags += '-DBENCH_TIMER_COUNT=1' }
 if ($RamResult) { $flags += '-DBENCH_RAM_RESULT=1' }
 & "$Llvm/clang.exe" @flags $start "$out/core_main.c" `

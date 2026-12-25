@@ -2,20 +2,21 @@
 
 本 fork 基于 [SpinalHDL/VexRiscv](https://github.com/SpinalHDL/VexRiscv)，在 [murax_tangnano4k](murax_tangnano4k/) 维护高云 Tang Nano 4K 的 Murax SoC。上游通用源码和文档继续保留。
 
-## Murax Tang Nano 4K 最新版本 V4.8.13
+## Murax Tang Nano 4K V4.8.36
 
-[下载发布件](https://github.com/stonechs/VexRiscv/releases/tag/V4.8.13) · [源码和性能记录](https://github.com/stonechs/VexRiscv/tree/area)
+[下载交付包](https://github.com/stonechs/VexRiscv/releases/download/V4.8.36/MuraxV4.8.36.zip) · [发布说明](https://github.com/stonechs/VexRiscv/releases/tag/V4.8.36) · [版本报告](murax_tangnano4k/docs/official_v4836.md) · [历版性能与资源](murax_tangnano4k/docs/area_performance.md)
 
-|指标|V4.8.13|
+V4.8.36 并行计算预测地址与分支纠错地址，提前计算返回预测，并用 LUT 分组比较分支操作数。全局 Fmax 从 V4.8.35 的 21.628 MHz 提升至 **28.196 MHz**。板级时钟保持 27 MHz，布线后 Setup 和 Hold 均无违规。尚未上板验证。
+
+|指标|V4.8.36|
 |---|---:|
-|CPU LUT / FF / ALU|726 / 203 / 45|
-|整机 LUT / FF / ALU|1186 / 441 / 89|
-|CLS / BSRAM / DSP|790 / 8 / 2|
-|全局 Fmax|24.431 MHz|
-|CoreMark|269323 周期，3.7130 CoreMark/MHz|
-|Dhrystone 50000 次|19850016 周期，1.4336 DMIPS/MHz|
+|CPU 综合 LUT / FF / ALU|623 / 137 / 56|
+|整机布线 LUT / FF / ALU|1001 / 268 / 60|
+|CLS / BSRAM / DSP|633 / 8 / 2|
+|CoreMark 单次|260113 拍，3.8445 CoreMark/MHz|
+|Dhrystone 50000 次|19150015 拍，1.4860 DMIPS/MHz|
 
-资源优先版本，27 MHz 全局时序未满足，尚未上板。共享取指加法器并压缩流水控制，基准周期保持一致。
+基准来自 RTL 仿真。CoreMark 单次数据用于版本对比，未满足官方 10 秒运行要求。
 
 ## 频率优先版本 V4.8 与 V4.7
 
@@ -56,18 +57,16 @@ CoreMark 单轮 269323 拍，Dhrystone 100 次 39616 拍、50000 次 19850016 �
 - 使用布线选项 2，保留原有时钟和约束。
 - V4.7 的写数据共享、移位译码和有符号比较优化继续保留。
 
-## 构建
+## 构建 V4.8.36
 
-进入 [项目目录](murax_tangnano4k/) 后在 PowerShell 中运行
+完整克隆本仓库后，在 [项目目录](murax_tangnano4k/) 中用 PowerShell 运行以下命令。构建使用 Java 17、sbt 和 Gowin EDA。回归还需要 Verilator、Icarus 和 RISC-V GCC。工具路径见 [生成脚本](murax_tangnano4k/script/release_v4836/generate.ps1) 和 [构建说明](murax_tangnano4k/docs/official_v4822.md)。
 
 ~~~powershell
-./build.ps1 -V48
-python -B script/release_v48/test.py
+./build.ps1 -V4836
+python -B script/release_v4836/test.py
 ~~~
 
-构建需要 Gowin EDA，回归还需要 Verilator、Icarus 和 RISC-V GCC。使用定版 Verilog，Scala 生成器尚未同步。恢复旧 JTAG 调试注入时需恢复对应状态机。
-
-[详细报告](murax_tangnano4k/docs/official_v48.md) · [V4.8 发布说明](https://github.com/stonechs/VexRiscv/releases/tag/V4.8) · [项目构建与历史](murax_tangnano4k/README.md)
+[项目构建与历史](murax_tangnano4k/README.md) · [独立板级源码](https://github.com/stonechs/VexRiscv/tree/area) · [V4.8 详细报告](murax_tangnano4k/docs/official_v48.md)
 
 ---
 ## Index

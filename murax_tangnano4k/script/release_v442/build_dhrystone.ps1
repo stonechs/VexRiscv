@@ -21,7 +21,7 @@ if ($Optimized) {
 }
 if ($Iterations -lt 1 -or $Iterations -gt 50000) { throw 'Iterations must be 1..50000' }
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
-$bin = 'C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin'
+$bin = 'D:/toolsBig/riscv/xpack-riscv-none-elf-gcc-15.2.0-1/bin'
 $gcc = Join-Path $bin 'riscv-none-elf-gcc.exe'
 $objcopy = Join-Path $bin 'riscv-none-elf-objcopy.exe'
 $size = Join-Path $bin 'riscv-none-elf-size.exe'
@@ -54,8 +54,10 @@ $flags = @('-std=gnu89') + $optimization + @('-fno-builtin',
     '-mabi=ilp32', '-msmall-data-limit=0', $relaxCompile,
     '-nostdlib', '-nostartfiles', '-DTIME', "-DDHRY_ITERS=$Iterations",
     "-Wl,$relaxLink,-Map,$out/dhrystone.map", '-T', $linkScript)
-$start = if ($GpRelax) { "$PSScriptRoot/dhrystone/start_gp.S" } else { "$PSScriptRoot/dhrystone/start.S" }
+$start = if ($GpRelax) { "$root/tests/benchmarks/sources/dhrystone/start_gp.S" } else { "$root/tests/benchmarks/sources/dhrystone/start.S" }
 if ($Optimized -and !$ByteStrings) { $flags += '-DDHRY_WORD_STRINGS' }
+if ($env:VEX_SINGLE_TIMER -eq '1') { $flags += '-DBENCH_SINGLE_TIMER=1' }
+if ($env:VEX_SIMPLE_TIMER -eq '1') { $flags += '-DBENCH_SIMPLE_TIMER=1' }
 if ($TimerCount) { $flags += '-DBENCH_TIMER_COUNT=1' }
 if ($RamResult) {
     $flags += '-DBENCH_RAM_RESULT=1'
@@ -63,12 +65,12 @@ if ($RamResult) {
 if ($V24) {
     foreach ($unit in @('dhry_1', 'dhry_2', 'runtime_fixed')) {
         $extra = if ($unit -ne 'runtime_fixed') { @('-Dstrcpy=__builtin_strcpy', '-Dstrcmp=__builtin_strcmp') } else { @() }
-        & $gcc @flags @extra '-c' (Join-Path (Join-Path $PSScriptRoot 'dhrystone') "$unit.c") '-o' (Join-Path $out "$unit.o")
+        & $gcc @flags @extra '-c' (Join-Path (Join-Path $root 'tests/benchmarks/sources/dhrystone') "$unit.c") '-o' (Join-Path $out "$unit.o")
         if ($LASTEXITCODE -ne 0) { throw "Compilation failed: $unit" }
     }
     & $gcc @flags $start (Join-Path $out 'dhry_1.o') (Join-Path $out 'dhry_2.o') (Join-Path $out 'runtime_fixed.o') '-lgcc' '-o' $elf
 } else {
-    & $gcc @flags $start (Join-Path (Join-Path $PSScriptRoot 'dhrystone') 'dhry_1.c') (Join-Path (Join-Path $PSScriptRoot 'dhrystone') 'dhry_2.c') (Join-Path (Join-Path $PSScriptRoot 'dhrystone') 'runtime_fixed.c') '-lgcc' '-o' $elf
+    & $gcc @flags $start (Join-Path (Join-Path $root 'tests/benchmarks/sources/dhrystone') 'dhry_1.c') (Join-Path (Join-Path $root 'tests/benchmarks/sources/dhrystone') 'dhry_2.c') (Join-Path (Join-Path $root 'tests/benchmarks/sources/dhrystone') 'runtime_fixed.c') '-lgcc' '-o' $elf
 }
 if ($LASTEXITCODE -ne 0) { throw 'Compilation failed' }
 & $objcopy '-O' 'binary' $elf $binary

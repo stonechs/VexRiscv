@@ -1,8 +1,55 @@
 # Murax Tang Nano 4K
 
-当前主线为 **V4.8**。见 [V4.8 报告](docs/official_v48.md)。运行 `./build.ps1 -V48` 构建。
+当前 area 版本为 **V4.8.36**。[交付件](dist/V4.8.36/README.md) · [版本报告](docs/official_v4836.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
 
-历史主线为 **V4.7**。运行 `./build.ps1 -V47` 构建，运行 `python -B script/release_v47/test.py` 回归。使用仓库内的定版 Verilog 和固件。整机 1532 LUT、578 FF、196 ALU，Fmax 27.134 MHz，36 ns 定向约束仍有 4 个违规端点。详见 [V4.7 报告](docs/official_v47.md)。
+从 [GenerateArea.scala](src/area/scala/GenerateArea.scala) 生成完整 MuraxJtag。CPU 和定时器逻辑均在 [Scala 源码](src/area/scala) 中维护。板级 JTAG 位于 [src/v4835/rtl](src/v4835/rtl)。工具链要求见 [V4.8.22 构建说明](docs/official_v4822.md#构建与回归)。
+
+```powershell
+./build.ps1 -GenerateOnly
+./build.ps1
+python -B script/release_v4836/test.py
+```
+
+V4.8.36 并行计算预测 PC 和 EX 纠错地址，提前计算返回预测，分组判断分支操作数是否相等。全局 Fmax 从 21.628 提升至 **28.196 MHz**，超过 25 MHz 目标。板上 PLL 仍输出 27 MHz，布线后 Setup 和 Hold 均无违规。整机 1001 LUT、268 FF、60 ALU、633 CLS、8 BSRAM、2 DSP。沿用 V4.8.35 板级 RTL 和固件，时序约束见 [V4.8.36 SDC](src/v4836/rtl/murax_tangnano4k_jtag.sdc)。
+
+V4.8.35 合入 dir+raw 乘移控制优化。整机 991 LUT、268 FF、43 ALU、619 CLS，Fmax 21.628 MHz。
+
+V4.8.34 将 JTAG 六路输入改为一级系统时钟采样，保留 TCK 边沿历史。一级采样降低跨时钟域亚稳态隔离能力，需上板验证。整机为 993 LUT、268 FF、43 ALU、628 CLS，Fmax 为 21.939 MHz。
+
+V4.8.33 精简 JTAG 同步桥并保护等待 ACK 的写数据。定时器按 4 位分组，RAM 和定时器共用读回选择。写 0xE0000000 清零并自动启动，读 0xE0000018 获取计数。27 MHz 下约 159.07 秒回绕一次。计数值不可写。
+
+V4.8.33 整机使用 627 CLS、993 LUT、274 FF、43 ALU、8 BSRAM 和 2 DSP。全局 Fmax 为 22.867 MHz，27 MHz 约束未满足。
+
+|RTL 仿真|周期数|分数|
+|---|---:|---:|
+|CoreMark 单次（受控复测）|260113|3.8445 CoreMark/MHz|
+|Dhrystone 50000 次|19150015|1.4860 DMIPS/MHz|
+|Dhrystone 100 次|38215|短回归|
+
+使用 `./build.ps1 -V4835` 构建 [V4.8.35](docs/official_v4835.md)，使用 `-V4834` 构建 [V4.8.34](docs/official_v4834.md)，使用 `-V4833` 构建 [V4.8.33](docs/official_v4833.md)，使用 `-V4832` 构建 [V4.8.32](docs/official_v4832.md)，使用 `-V4831` 构建 [V4.8.31](docs/official_v4831.md)，使用 `-V4830` 构建 [V4.8.30](docs/official_v4830.md)，使用 `-V4829` 构建 [V4.8.29](docs/official_v4829.md)，使用 `-V4828` 构建 [V4.8.28](docs/official_v4828.md)，使用 `-V4827` 构建 [V4.8.27](docs/official_v4827.md)，使用 `./build.ps1 -V4826` 构建 [V4.8.26](docs/official_v4826.md)，使用 `-V4825` 构建 [V4.8.25](docs/official_v4825.md)，使用 `-V4824` 构建 [V4.8.24](docs/official_v4824.md)，使用 `-V4823` 构建 [V4.8.23](docs/official_v4823.md)。单独使用生成的 RTL 时，请同时保留指令 RAM 和寄存器堆的两份 `MuraxJtag.v_*.bin` 初始化文件。
+
+V4.8.14 的低 CPU LUT 方案可用 `./build.ps1 -V4814Compact` 构建。V4.8.14 的默认构建使用整机 CLS 更少的配置。详见 [V4.8.14 报告](docs/official_v4814.md)。
+
+历史 area 版本见 [V4.8.18](docs/official_v4818.md)、[V4.8.17](docs/official_v4817.md)、[V4.8.16](docs/official_v4816.md)、[V4.8.15](docs/official_v4815.md)、[V4.8.14](docs/official_v4814.md)、[V4.8.13](docs/official_v4813.md)、[V4.8.12](docs/official_v4812.md)、[V4.8.11](docs/official_v4811.md)、[V4.8.10](docs/official_v4810.md)、[V4.8.9](docs/official_v489.md)、[V4.8.8](docs/official_v488.md)、[V4.8.7](docs/official_v487.md)、[V4.8.6](docs/official_v486.md)、[V4.8.5](docs/official_v485.md)、[V4.8.4](docs/official_v484.md)、[V4.8.3](docs/official_v483.md) 和 [V4.8.2](docs/official_v482.md)。用对应版本开关构建，例如 `./build.ps1 -V486`。
+
+历史版本 [V4.8.1](docs/official_v481.md) 和 [V4.8](docs/official_v48.md) 分别使用 ./build.ps1 -V481 和 ./build.ps1 -V48 构建。
+
+历史主线为 **V4.7**。运行 `./build.ps1 -V47` 构建，运行 `python -B script/release_v47/test.py` 回归。使用仓库内的定版 Verilog 和固件。整机 1532 LUT、578 FF、196 ALU，Fmax 27.134 MHz。详见 [V4.7 报告](docs/official_v47.md)。
+
+CoreMark 使用 LLVM 23.1.5 一致性复测。旧版 LLVM 21 重编结果不可直接比较，详见 [CoreMark 一致性报告](docs/coremark_control.md)。
+
+Dhrystone 的原始镜像和定时器适配版也已核对，见 [Dhrystone 一致性复测](docs/dhrystone_control.md)。
+
+## 频率优先版本
+
+|版本|全局 Fmax|CLS|说明|
+|---|---:|---:|---|
+|[V4.8](docs/official_v48.md)|27.238 MHz|1056|满足 27 MHz 全局约束，保留 USER1/USER2|
+|[V4.7](docs/official_v47.md)|27.134 MHz|1080|满足 27 MHz 全局约束，保留完整流水|
+
+V4.8.36 的布线 Fmax 为 28.196 MHz，满足板级 27 MHz 时钟约束。
+
+[下载 V4.8.36 发布件](https://github.com/stonechs/VexRiscv/releases/tag/V4.8.36) · [V4.8.13 历史发布件](https://github.com/stonechs/VexRiscv/releases/tag/V4.8.13)
 
 ## 历史版本
 

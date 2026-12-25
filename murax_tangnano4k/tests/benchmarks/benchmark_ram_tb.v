@@ -1,5 +1,8 @@
 `timescale 1ns/1ps
 module benchmark_ram_tb;
+`ifdef AREA_DSP_REG
+  GSR GSR(.GSRI(1'b1));
+`endif
   reg clk=0, rst=1, hold=1, cyc=0, we=1, done=0;
   reg [31:0] adr=0, dat=0;
   wire [31:0] rdt;
