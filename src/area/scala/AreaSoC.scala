@@ -195,7 +195,9 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int) extends Component {
     // A following command cannot change the source of this response.
     apb.PRDATA := Mux(timerSel, timer.io.apb.PRDATA,
       Mux(gpioSel, gpioACtrl.io.apb.PRDATA, B(0, 32 bits)))
-    val cycles = RegNext(timerSel && regIndex === 6)
+    // This tag is consumed only on a valid APB response. Avoid decoding
+    // PSEL and the timer control register again in the counter read path.
+    val cycles = RegNext(deviceId === 6 && regIndex === 6)
     val gpio = RegNext(gpioSel && gpioACtrl.io.apb.PRDATA(0))
     apbCmdBus.rsp.data := Mux(cycles, timer.io.cycleCount, B(0, 32 bits)) |
       gpio.asBits.resize(32)
@@ -213,20 +215,22 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int) extends Component {
     // reads retain the same RAM output as the previous decoder.
     cpuRamBus.cmd.payload := dataMaster.cmd.payload
     apbCmdBus.cmd.payload := dataMaster.cmd.payload
-    val unmappedRead = RegNext(dataMaster.cmd.fire && !dataMaster.cmd.write && !maskedHits.orR) init(False)
+    // RAM, unmapped reads and the APB access phase all return one cycle
+    // after acceptance. A stalled APB setup or a loader transfer cannot fire.
+    val readPending = RegNext(dataMaster.cmd.fire && !dataMaster.cmd.write) init(False)
     dataMaster.cmd.ready := !io.loaderHold && (!maskedHits(1) || apbCmdBus.cmd.ready)
     cpuRamBus.cmd.valid := dataMaster.cmd.valid && maskedHits(0) && !io.loaderHold
     apbCmdBus.cmd.valid := dataMaster.cmd.valid && maskedHits(1) && !io.loaderHold
-    dataMaster.rsp.valid := cpuRamBus.rsp.valid || apbCmdBus.rsp.valid || unmappedRead
-    // Bits 31:1 have two possible nonzero sources. LUT4 0xf888 implements
-    // (ramRead & ramBit) | (tickRead & counterBit). Other APB reads return
+    dataMaster.rsp.valid := readPending
+    // Bits 31:1 have two possible nonzero sources. LUT4 0xf444 implements
+    // (!apbValid & ramBit) | (tickRead & counterBit). Other APB reads return
     // zero here. Bit 0 also carries the GPIO sample, so keep its full mux.
     val ramRead = !apbCmdBus.rsp.valid
     val tickRead = cycles && !ramRead
     val readWord = Bits(32 bits)
     readWord(0) := Mux(ramRead, cpuRamBus.rsp.data(0), apbCmdBus.rsp.data(0))
     for (i <- 1 until 32)
-      readWord(i) := Cells.lut(0xf888, ramRead, cpuRamBus.rsp.data(i), tickRead, timer.io.cycleCount(i))
+      readWord(i) := Cells.lut(0xf444, apbCmdBus.rsp.valid, cpuRamBus.rsp.data(i), tickRead, timer.io.cycleCount(i))
     dataMaster.rsp.data := readWord
   }
 
