@@ -172,7 +172,7 @@ module jtag_user1_word_loader_sync_tb #(parameter USER2_SCAN_WIDTH = 80, paramet
          capture_shift = 1'b0;
          @(posedge tck);
          $display("USER2_SERIAL status_tck=%02x sampled=%09x t=%0t",
-                  dut.status_sync_tck, captured, $time);
+                  dut.o_status, captured, $time);
          user2 = 1'b0;
          user1 = 1'b1;
       end
@@ -280,6 +280,24 @@ module jtag_user1_word_loader_sync_tb #(parameter USER2_SCAN_WIDTH = 80, paramet
       if (debug_sample[0] !== 1'b1) $fatal(1, "USER2 first bit expected overflow");
       if (USER2_SCAN_WIDTH > 8 && debug_sample[79:8] !== {40'h7a12345678, 32'h81234567})
          $fatal(1, "USER2 payload mismatch");
+`ifdef JTAG_ACK_DURING_DROP
+      // ACK may arrive after Capture and before the first falling edge.
+      // The rejected frame must stay dropped through Update.
+      expect_drop = 1'b1;
+      fork
+         begin
+            wait (dut.scan_phase == dut.SCAN_DROP);
+            ack_stall = 1'b0;
+         end
+         begin
+            scan_user1({1'b1, 8'h05, 24'd0}, sampled);
+         end
+      join
+      expect_drop = 1'b0;
+      if (!hold || wb_cyc || !status[0])
+         $fatal(1, "ACK during Capture accepted a rejected frame");
+      $display("PASS ACK during dropped USER1 frame");
+`endif
       ack_stall = 1'b0;
       wait_idle();
       scan_user1({1'b1, 8'h01, 24'h002040}, sampled);
