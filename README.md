@@ -47,9 +47,9 @@ Dhrystone 的原始镜像和定时器适配版也已核对，见 [Dhrystone 一�
 |[V4.8](docs/official_v48.md)|27.238 MHz|1056|满足 27 MHz 全局约束，保留 USER1/USER2|
 |[V4.7](docs/official_v47.md)|27.134 MHz|1080|满足 27 MHz 全局约束，保留完整流水|
 
-当前版本 V4.8.28 为 21.553 MHz，27 MHz 时序未满足。下载位流前请按目标频率选择版本。
+V4.8.36 的布线 Fmax 为 28.196 MHz，满足板级 27 MHz 时钟约束。
 
-[下载 V4.8.13 发布件](https://github.com/stonechs/VexRiscv/releases/tag/V4.8.13)
+[下载 V4.8.36 发布件](https://github.com/stonechs/VexRiscv/releases/tag/V4.8.36) · [V4.8.13 历史发布件](https://github.com/stonechs/VexRiscv/releases/tag/V4.8.13)
 
 ## 历史版本
 
