@@ -6,8 +6,7 @@ import vexriscv.plugin._
 
 import spinal.lib._
 
-// Static B/J prediction is reconstructed in EX. The RAS separately
-// records whether a return was predicted.
+// Static B/J prediction is reconstructed in EX.
 object AreaPrediction {
   def taken(ctrl: BranchCtrlEnum.C, inst: Bits): Bool =
     (ctrl === BranchCtrlEnum.JAL && !inst(21)) ||
@@ -16,16 +15,6 @@ object AreaPrediction {
 
 class AreaBranch(debugAlignment: Boolean, width: Int) extends BranchPlugin(
     earlyBranch = true, catchAddressMisaligned = false) {
-  // One entry, updated only by instructions that finish EX. A wrong
-  // prediction is checked against the actual JALR operand in EX.
-  lazy val rasTop = Reg(UInt(width bits)) init(0)
-  lazy val rasValid = RegInit(False)
-  lazy val returnPrediction = Bool()
-  def isReturn(i: Bits): Bool = i(6 downto 0) === 0x67 &&
-    i(11 downto 7) === 0 && (i(19 downto 15) === 1 || i(19 downto 15) === 5) &&
-    i(31 downto 20) === 0
-  def isCall(i: Bits): Bool = (i(6 downto 0) === 0x6f || i(6 downto 0) === 0x67) &&
-    (i(11 downto 7) === 1 || i(11 downto 7) === 5)
   override def buildDecodePrediction(pipeline: VexRiscv): Unit = {
     import pipeline._
     import pipeline.config._
@@ -33,27 +22,6 @@ class AreaBranch(debugAlignment: Boolean, width: Int) extends BranchPlugin(
       import execute._
       val inst = input(INSTRUCTION)
       val ctrl = input(BRANCH_CTRL)
-      val exFire = execute.arbitration.isFiring
-      val push = exFire && isCall(inst)
-      // The saved return flag follows the same enable as the EX instruction.
-      val decRet = isReturn(decode.input(INSTRUCTION))
-      val exRet = RegNextWhen(decRet, !arbitration.isStuck)
-      val pop = exFire && exRet
-      // Decode can only consume this prediction when EX can advance.
-      // Bypass the data bus ready path for combinational RAS eligibility.
-      // State changes above and below remain qualified by EX firing.
-      returnPrediction := rasValid && decRet &&
-        !(arbitration.isValid && (isCall(inst) || exRet))
-      when(push) {
-        // JAL and JALR already compute PC+4 in the integer ALU.
-        rasTop := input(SRC_ADD_SUB)(width-1 downto 2).asUInt @@ U"00"
-        rasValid := True
-      } elsewhen(pop) { rasValid := False }
-
-      // Keep the prediction with the EX instruction during an APB or
-      // data stall. A return waiting in Decode must not redirect the
-      // instruction currently held in EX.
-      val rasPred = RegNextWhen(returnPrediction, !arbitration.isStuck) init(False)
       val f = inst(14 downto 12)
       // BEQ/BNE use the same two forwarded registers as XOR. The ALU
       // selects XOR for these instructions and SLT is inactive. Compare
@@ -72,13 +40,7 @@ class AreaBranch(debugAlignment: Boolean, width: Int) extends BranchPlugin(
         BranchCtrlEnum.JALR -> (inst(21) ^ input(RS1)(1)),
         BranchCtrlEnum.JAL -> inst(21), default -> inst(8)) else False
       insert(BRANCH_COND_RESULT) := taken
-      val rasCorrect = (1 until width by 2).map { i =>
-        if (i+1 < width) Cells.lut(0x8421, input(RS1)(i), input(RS1)(i+1), rasTop(i), rasTop(i+1))
-        else input(RS1)(i) === rasTop(i)
-      }.reduce(_ && _)
-      // rasPred already includes decRet and advances on the same enable.
-      insert(BRANCH_DO) := Mux(rasPred, !rasCorrect,
-        AreaPrediction.taken(ctrl, inst) =/= taken) || misaligned
+      insert(BRANCH_DO) := (AreaPrediction.taken(ctrl, inst) =/= taken) || misaligned
       jumpInterface.valid := arbitration.isValid && input(BRANCH_DO) && !hasHazardOnBranch
       jumpInterface.payload := input(BRANCH_CALC)
       arbitration.flushNext setWhen(jumpInterface.valid)
@@ -128,8 +90,7 @@ class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
       // Test bit 31 directly, without depending on a sign-extension
       // temporary that can remain unknown at time zero in event simulation.
       decodePrediction.cmd.hadBranch.removeAssignments() :=
-        AreaPrediction.taken(decode.input(BRANCH_CTRL), decode.input(INSTRUCTION)) ||
-          branch.returnPrediction
+        AreaPrediction.taken(decode.input(BRANCH_CTRL), decode.input(INSTRUCTION))
       // A blocked Decode also blocks the synchronous instruction RAM.
       // Compute its candidate PC without waiting for EX bus acceptance.
       // Only a firing instruction redirects, with EX and traps taking priority.
@@ -143,9 +104,8 @@ class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
       // mask both predicted offsets and the sequential increment. Ignore
       // EX correction so the common adder returns the aligned trap PC.
       val bypassTrap = csr.jumpInterface.valid
-      val rasOrTrap = Mux(bypassTrap, csr.jumpInterface.payload(width-1 downto 2) @@ U"00", branch.rasTop)
       val delta = {
-        val on = predict && !branch.returnPrediction && !bypassTrap
+        val on = predict && !bypassTrap
         val x = Mux(jal, di.j_sext, di.b_sext)
         Mux(on, x, B(0,32 bits)) | ((!predict && fetchPc.inc && !bypassTrap) ## B"00").resize(32)
       }
@@ -178,13 +138,13 @@ class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
           (indirect && ex(20))
       }
       val redirect = branch.jumpInterface.valid && !bypassTrap
-      val useSavedPc = (predict && branch.returnPrediction) || bypassTrap
+      val useSavedPc = bypassTrap
       val predictedBase = {
         val p = UInt(width bits)
         for (i <- 0 until width) {
           if (i >= cut)
-            p(i) := Cells.lut(0xcaca, decode.input(PC)(i), rasOrTrap(i), useSavedPc, False)
-          else p(i) := Mux(useSavedPc, rasOrTrap(i), decode.input(PC)(i))
+            p(i) := Cells.lut(0xcaca, decode.input(PC)(i), csr.jumpInterface.payload(i), useSavedPc, False)
+          else p(i) := Mux(useSavedPc, csr.jumpInterface.payload(i), decode.input(PC)(i))
         }
         p
       }
