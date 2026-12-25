@@ -2,7 +2,12 @@
 #define MURAX_BENCHMARK_TIMER_H
 
 /* V4.6 timer-count builds reserve Timer A for benchmark timing. */
-#if defined(BENCH_SIMPLE_TIMER)
+#if defined(BENCH_SINGLE_TIMER)
+#define BENCHMARK_CYCLE_ADDR 0xE0000018u
+static inline void benchmark_timer_init(void) {
+    *(volatile unsigned int *)0xE0000000u = 0; /* clear and start */
+}
+#elif defined(BENCH_SIMPLE_TIMER)
 #define BENCHMARK_CYCLE_ADDR 0xE0000018u
 static inline void benchmark_timer_init(void) {
     volatile unsigned int * const timer = (volatile unsigned int *)0xE0000000u;

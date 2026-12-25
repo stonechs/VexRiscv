@@ -179,7 +179,7 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int) extends Component {
     val deviceId = apb.PADDR(7 downto 5)
     val regIndex = apb.PADDR(4 downto 2)
     val gpioSel = apb.PSEL(0) && deviceId === 7 && regIndex <= 2
-    val timerSel = apb.PSEL(0) && deviceId === 6 && (regIndex === 0 || regIndex === 1 || regIndex === 6)
+    val timerSel = apb.PSEL(0) && deviceId === 6 && (regIndex === 0 || regIndex === 6)
     def connectPeripheral(port: Apb3, selected: Bool): Unit = {
       port.PADDR := (apb.PADDR(4 downto 0) & U(0x1c, 5 bits)).resized
       port.PSEL(0) := selected

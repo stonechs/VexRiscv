@@ -41,6 +41,7 @@ $flags = @('--target=riscv32-unknown-elf',"-$Optimization",'-flto','-std=gnu99',
     '-DITERATIONS=1','-DCPU_HZ=27000000u','-I',$port,'-I',$CoreMarkRoot,
     '-Wl,--relax,--gc-sections',$relax,"-Wl,-T,$linkScript")
 if ($NoUnroll) { $flags += '-fno-unroll-loops' }
+if ($env:VEX_SINGLE_TIMER -eq '1') { $flags += '-DBENCH_SINGLE_TIMER=1' }
 if ($env:VEX_SIMPLE_TIMER -eq '1') { $flags += '-DBENCH_SIMPLE_TIMER=1' }
 if ($TimerCount) { $flags += '-DBENCH_TIMER_COUNT=1' }
 if ($RamResult) { $flags += '-DBENCH_RAM_RESULT=1' }
