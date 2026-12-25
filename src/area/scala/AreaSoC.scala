@@ -190,7 +190,7 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int) extends Component {
     connectPeripheral(gpioACtrl.io.apb, gpioSel)
     connectPeripheral(timer.io.apb, timerSel)
     // The fixed-latency bridge still controls setup, access and response.
-    // Keep the GPIO sample and the two counter read enables across the edge.
+    // Keep the GPIO sample and the counter read enable across the edge.
     // Read the live timer in the response cycle, one tick after APB access.
     // A following command cannot change the source of this response.
     apb.PRDATA := Mux(timerSel, timer.io.apb.PRDATA,
@@ -218,7 +218,16 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int) extends Component {
     cpuRamBus.cmd.valid := dataMaster.cmd.valid && maskedHits(0) && !io.loaderHold
     apbCmdBus.cmd.valid := dataMaster.cmd.valid && maskedHits(1) && !io.loaderHold
     dataMaster.rsp.valid := cpuRamBus.rsp.valid || apbCmdBus.rsp.valid || unmappedRead
-    dataMaster.rsp.data := Mux(apbCmdBus.rsp.valid, apbCmdBus.rsp.data, cpuRamBus.rsp.data)
+    // Bits 31:1 have two possible nonzero sources. LUT4 0xf888 implements
+    // (ramRead & ramBit) | (tickRead & counterBit). Other APB reads return
+    // zero here. Bit 0 also carries the GPIO sample, so keep its full mux.
+    val ramRead = !apbCmdBus.rsp.valid
+    val tickRead = cycles && !ramRead
+    val readWord = Bits(32 bits)
+    readWord(0) := Mux(ramRead, cpuRamBus.rsp.data(0), apbCmdBus.rsp.data(0))
+    for (i <- 1 until 32)
+      readWord(i) := Cells.lut(0xf888, ramRead, cpuRamBus.rsp.data(i), tickRead, timer.io.cycleCount(i))
+    dataMaster.rsp.data := readWord
   }
 
   val cpuDebugPc = system.cpu.rework {

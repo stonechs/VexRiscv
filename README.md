@@ -1,18 +1,18 @@
 # Murax Tang Nano 4K
 
-当前 area 版本为 **V4.8.31**。[版本报告](docs/official_v4831.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
+当前 area 版本为 **V4.8.32**。[版本报告](docs/official_v4832.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
 
 从 [GenerateArea.scala](src/area/scala/GenerateArea.scala) 生成完整 MuraxJtag。CPU 和定时器逻辑均在 [Scala 源码](src/area/scala) 中维护。板级 JTAG 位于 [src/v4824/rtl](src/v4824/rtl)。工具链要求见 [V4.8.22 构建说明](docs/official_v4822.md#构建与回归)。
 
 ```powershell
 ./build.ps1 -GenerateOnly
 ./build.ps1
-python -B script/release_v4831/test.py
+python -B script/release_v4832/test.py
 ```
 
-V4.8.31 使用 32 位递增定时器。写 0xE0000000 清零并自动启动，读 0xE0000018 获取计数。27 MHz 下约 159.07 秒回绕一次。计数值不可写。
+V4.8.32 将 32 位计数器按 4 位分组，并合并 RAM 和定时器的读回选择。写 0xE0000000 清零并自动启动，读 0xE0000018 获取计数。27 MHz 下约 159.07 秒回绕一次。计数值不可写。
 
-整机使用 637 CLS、1014 LUT、276 FF、43 ALU、8 BSRAM 和 2 DSP。全局 Fmax 为 20.442 MHz，27 MHz 约束未满足。
+整机使用 623 CLS、999 LUT、276 FF、43 ALU、8 BSRAM 和 2 DSP。全局 Fmax 为 22.925 MHz，27 MHz 约束未满足。
 
 |RTL 仿真|周期数|分数|
 |---|---:|---:|
@@ -20,7 +20,7 @@ V4.8.31 使用 32 位递增定时器。写 0xE0000000 清零并自动启动，�
 |Dhrystone 50000 次|19150015|1.4860 DMIPS/MHz|
 |Dhrystone 100 次|38215|短回归|
 
-使用 `./build.ps1 -V4830` 构建 [V4.8.30](docs/official_v4830.md)，使用 `-V4829` 构建 [V4.8.29](docs/official_v4829.md)，使用 `-V4828` 构建 [V4.8.28](docs/official_v4828.md)，使用 `-V4827` 构建 [V4.8.27](docs/official_v4827.md)，使用 `./build.ps1 -V4826` 构建 [V4.8.26](docs/official_v4826.md)，使用 `-V4825` 构建 [V4.8.25](docs/official_v4825.md)，使用 `-V4824` 构建 [V4.8.24](docs/official_v4824.md)，使用 `-V4823` 构建 [V4.8.23](docs/official_v4823.md)。单独使用生成的 RTL 时，请同时保留指令 RAM 和寄存器堆的两份 `MuraxJtag.v_*.bin` 初始化文件。
+使用 `./build.ps1 -V4831` 构建 [V4.8.31](docs/official_v4831.md)，使用 `-V4830` 构建 [V4.8.30](docs/official_v4830.md)，使用 `-V4829` 构建 [V4.8.29](docs/official_v4829.md)，使用 `-V4828` 构建 [V4.8.28](docs/official_v4828.md)，使用 `-V4827` 构建 [V4.8.27](docs/official_v4827.md)，使用 `./build.ps1 -V4826` 构建 [V4.8.26](docs/official_v4826.md)，使用 `-V4825` 构建 [V4.8.25](docs/official_v4825.md)，使用 `-V4824` 构建 [V4.8.24](docs/official_v4824.md)，使用 `-V4823` 构建 [V4.8.23](docs/official_v4823.md)。单独使用生成的 RTL 时，请同时保留指令 RAM 和寄存器堆的两份 `MuraxJtag.v_*.bin` 初始化文件。
 
 V4.8.14 的低 CPU LUT 方案可用 `./build.ps1 -V4814Compact` 构建。V4.8.14 的默认构建使用整机 CLS 更少的配置。详见 [V4.8.14 报告](docs/official_v4814.md)。
 
