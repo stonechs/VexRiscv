@@ -21,8 +21,15 @@ class AreaPipeline(bus: DBusSimplePlugin, src: AreaSrc,
     import pipeline.config._
     require(!config.withRvc && memory != null && writeBack == null)
     pipeline plug new Area {
-      val saved = RegNextWhen(decode.output(INSTRUCTION)(31 downto 2), !execute.arbitration.isStuck)
-      drive(execute, INSTRUCTION, saved ## B"11")
+      // Encode the supported major opcodes in four bits before the EX register.
+      val di = decode.output(INSTRUCTION)
+      val op = di(6) ## di(4) ## di(2) ## (di(5) ^ di(3))
+      val saved = RegNextWhen(di(31 downto 7) ## op, !execute.arbitration.isStuck)
+      val op4 = saved(3 downto 0)
+      val op3 = (op4(3) && !op4(0)) || (!op4(3) && !op4(2) && op4(1))
+      val op5 = op4(3) || (op4(2) && op4(0)) || (!op4(1) && op4(0))
+      val opcode = op4(3) ## op5 ## op4(2) ## op3 ## op4(1) ## B"11"
+      drive(execute, INSTRUCTION, saved(28 downto 4) ## opcode)
       val i = execute.input(INSTRUCTION)
       def matches(mask: Long, value: Long) = (i & B(mask,32 bits)) === B(value,32 bits)
       def ex[T <: Data](key: Stageable[T], value: Data): Unit = drive(execute,key,value.asBits)
@@ -49,14 +56,14 @@ class AreaPipeline(bus: DBusSimplePlugin, src: AreaSrc,
       ex(REGFILE_WRITE_VALID, i(6 downto 0) =/= B(0x73,7 bits) && i(11 downto 7).orR && ((i(6) && i(3)) || (i(12) && i(4)) ||
         (i(13) && i(4)) || matches(0x50,0x10) || i(3 downto 2) === B"01" || matches(0x28,0)))
 
-      val opcode = i(6 downto 0)
+      val majorOpcode = i(6 downto 0)
       // For OP the old mask already required bit 25 clear, which
       // excludes funct7=1. Multiply/shift readiness comes from AreaMul.
       val integer = {
-        val op = opcode === 0x13 || (opcode === 0x33 && !i(25))
-        (op && i(13 downto 12) =/= B"01") || opcode === 0x37 || opcode === 0x17
+        val op = majorOpcode === 0x13 || (majorOpcode === 0x33 && !i(25))
+        (op && i(13 downto 12) =/= B"01") || majorOpcode === 0x37 || majorOpcode === 0x17
       }
-      ex(BYPASSABLE_MEMORY_STAGE, integer || opcode === 3)
+      ex(BYPASSABLE_MEMORY_STAGE, integer || majorOpcode === 3)
 
       // One shared word for ALU/CSR/DSP. Bus operations reuse bits 1:0 for
       // the address lane, as their writeback comes from the load formatter.
