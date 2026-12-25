@@ -39,7 +39,11 @@ class AreaBranch(debugAlignment: Boolean, width: Int) extends BranchPlugin(
       val decRet = isReturn(decode.input(INSTRUCTION))
       val exRet = RegNextWhen(decRet, !arbitration.isStuck)
       val pop = exFire && exRet
-      returnPrediction := rasValid && decRet && !push && !pop
+      // Decode can only consume this prediction when EX can advance.
+      // Bypass the data bus ready path for combinational RAS eligibility.
+      // State changes above and below remain qualified by EX firing.
+      returnPrediction := rasValid && decRet &&
+        !(arbitration.isValid && (isCall(inst) || exRet))
       when(push) {
         // JAL and JALR already compute PC+4 in the integer ALU.
         rasTop := input(SRC_ADD_SUB)(width-1 downto 2).asUInt @@ U"00"
@@ -51,7 +55,10 @@ class AreaBranch(debugAlignment: Boolean, width: Int) extends BranchPlugin(
       // instruction currently held in EX.
       val rasPred = RegNextWhen(returnPrediction, !arbitration.isStuck) init(False)
       val f = inst(14 downto 12)
-      val equal = !input(SRC_ADD_SUB).orR
+      // Compare the forwarded operands in parallel with the ALU carry chain.
+      val equal = (0 until 32 by 2).map { i =>
+        Cells.lut(0x8421, input(RS1)(i), input(RS1)(i+1), input(RS2)(i), input(RS2)(i+1))
+      }.reduce(_ && _)
       val compare = Mux(!f(2) && !f(1), equal, input(SRC_LESS)) ^
         (f(0) && (f(2) || !f(1)))
       val taken = ctrl === BranchCtrlEnum.JAL || ctrl === BranchCtrlEnum.JALR ||
@@ -106,7 +113,7 @@ class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
       iBusRsp.output.rsp.error := False
       iBusRsp.output.isRvc := False
 
-      // Share one PC adder among sequential fetch, B/J prediction, EX
+      // Compute sequential fetch and B/J prediction in parallel with EX
       // corrections and JALR. A stalled Decode must never redirect twice.
       val di = Riscv.IMM(decode.input(INSTRUCTION))
       // Test bit 31 directly, without depending on a sign-extension
@@ -114,8 +121,12 @@ class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
       decodePrediction.cmd.hadBranch.removeAssignments() :=
         AreaPrediction.taken(decode.input(BRANCH_CTRL), decode.input(INSTRUCTION)) ||
           branch.returnPrediction
-      val predict = decode.arbitration.isFiring && decodePrediction.cmd.hadBranch
-      predictionJumpInterface.valid.removeAssignments() := predict
+      // A blocked Decode also blocks the synchronous instruction RAM.
+      // Compute its candidate PC without waiting for EX bus acceptance.
+      // Only a firing instruction redirects, with EX and traps taking priority.
+      val firePrediction = decode.arbitration.isFiring && decodePrediction.cmd.hadBranch
+      predictionJumpInterface.valid.removeAssignments() := firePrediction
+      val predict = decode.arbitration.isValid && decodePrediction.cmd.hadBranch
       val jal = decode.input(BRANCH_CTRL) === BranchCtrlEnum.JAL
       val delta = Mux(predict && jal, di.j_sext, B(0,32 bits)) |
         Mux(predict && !jal && !branch.isReturn(decode.input(INSTRUCTION)), di.b_sext, B(0,32 bits)) |
@@ -130,20 +141,13 @@ class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
           Mux(ctrl === BranchCtrlEnum.JAL, ei.j_sext, ei.b_sext)))
       val redirect = branch.jumpInterface.valid
       val predictedReturn = predict && branch.returnPrediction
-      val base = Mux(redirect, targetBase,
-        Mux(predictedReturn, branch.rasTop.resize(32), decode.input(PC))).resize(width)
-      val displacement = Mux(redirect, offset, delta).asUInt.resize(width)
-      // Clear alignment bits after adding: a JALR low-bit carry is significant.
-      val sum = UInt(width bits)
-      sum(1 downto 0) := 0
-      val c2 = (base(1 downto 0) +^ displacement(1 downto 0)).msb
-      val c5 = (2 until 5).foldLeft(c2) { (carry, i) =>
-        val prop = base(i) ^ displacement(i)
-        sum(i) := prop ^ carry
-        (base(i) && displacement(i)) || (prop && carry)
+      val predictedBase = Mux(predictedReturn, branch.rasTop.resize(32), decode.input(PC)).resize(width)
+      // Preserve carry from the low JALR bits before aligning the target.
+      val sum = {
+        val next = predictedBase + delta.asUInt.resize(width)
+        val corrected = targetBase.resize(width) + offset.asUInt.resize(width)
+        Mux(redirect, corrected(width-1 downto 2), next(width-1 downto 2)) @@ U"00"
       }
-      sum(width-1 downto 5) := base(width-1 downto 5) +
-        displacement(width-1 downto 5) + c5.asUInt.resize(width-5)
       execute.insert(branch.BRANCH_CALC) := sum.resize(32)
       predictionJumpInterface.payload.removeAssignments() := sum.resize(32)
       val trap = csr.jumpInterface
