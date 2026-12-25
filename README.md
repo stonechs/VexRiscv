@@ -2,21 +2,23 @@
 
 本 fork 基于 [SpinalHDL/VexRiscv](https://github.com/SpinalHDL/VexRiscv)，在 [murax_tangnano4k](murax_tangnano4k/) 维护高云 Tang Nano 4K 的 Murax SoC。上游通用源码和文档继续保留。
 
-## Murax Tang Nano 4K V4.8.36
+## Murax Tang Nano 4K V4.8.44
 
-[下载交付包](https://github.com/stonechs/VexRiscv/releases/download/V4.8.36/MuraxV4.8.36.zip) · [发布说明](https://github.com/stonechs/VexRiscv/releases/tag/V4.8.36) · [版本报告](murax_tangnano4k/docs/official_v4836.md) · [历版性能与资源](murax_tangnano4k/docs/area_performance.md)
+[下载交付包](https://github.com/stonechs/VexRiscv/releases/download/V4.8.44/MuraxV4.8.44.zip) · [发布说明](https://github.com/stonechs/VexRiscv/releases/tag/V4.8.44) · [版本报告](murax_tangnano4k/docs/official_v4844.md) · [历版性能与资源](murax_tangnano4k/docs/area_performance.md)
 
-V4.8.36 并行计算预测地址与分支纠错地址，提前计算返回预测，并用 LUT 分组比较分支操作数。全局 Fmax 从 V4.8.35 的 21.628 MHz 提升至 **28.196 MHz**。板级时钟保持 27 MHz，布线后 Setup 和 Hold 均无违规。尚未上板验证。
+V4.8.44 共享异常与 RAS 基址，优化 Load 扩展和 RS2 低位选择。全局 Fmax 为 **27.820 MHz**，板级时钟保持 27 MHz。34.5 ns RAM 定向约束仍有违规，尚未上板。
 
-|指标|V4.8.36|
+|指标|V4.8.44|
 |---|---:|
-|CPU 综合 LUT / FF / ALU|623 / 137 / 56|
-|整机布线 LUT / FF / ALU|1001 / 268 / 60|
-|CLS / BSRAM / DSP|633 / 8 / 2|
-|CoreMark 单次|260113 拍，3.8445 CoreMark/MHz|
-|Dhrystone 50000 次|19150015 拍，1.4860 DMIPS/MHz|
+|CPU 综合 LUT / FF / ALU|599 / 137 / 45|
+|整机布线 LUT / FF / ALU|963 / 267 / 50|
+|CLS / BSRAM / DSP|605 / 8 / 2|
+|CoreMark 单次|260113 拍，3.8445/MHz|
+|Dhrystone 100 次|38215 拍，1.4893 DMIPS/MHz|
 
-基准来自 RTL 仿真。CoreMark 单次数据用于版本对比，未满足官方 10 秒运行要求。
+## 构建 V4.8.44
+
+在 [项目目录](murax_tangnano4k/) 中运行 `./build.ps1 -V4844`。工具链和回归步骤见 [版本报告](murax_tangnano4k/docs/official_v4844.md)。
 
 ## 频率优先版本 V4.8 与 V4.7
 

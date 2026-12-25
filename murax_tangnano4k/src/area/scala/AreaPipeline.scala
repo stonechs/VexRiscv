@@ -72,9 +72,12 @@ class AreaPipeline(bus: DBusSimplePlugin, csr: AreaCsr, src: AreaSrc,
         (i(13) && i(4)) || matches(0x50,0x10) || i(3 downto 2) === B"01" || matches(0x28,0)))
 
       val opcode = i(6 downto 0)
-      val integer = (i(2) || i(5 downto 4) === B"01" || matches(0x02000060,0x20)) &&
-        (((opcode === 0x13 || (opcode === 0x33 && i(31 downto 25) =/= 1)) &&
-          i(13 downto 12) =/= B"01") || opcode === 0x37 || opcode === 0x17)
+      // For OP the old mask already required bit 25 clear, which
+      // excludes funct7=1. Multiply/shift readiness comes from AreaMul.
+      val integer = {
+        val op = opcode === 0x13 || (opcode === 0x33 && !i(25))
+        (op && i(13 downto 12) =/= B"01") || opcode === 0x37 || opcode === 0x17
+      }
       ex(BYPASSABLE_MEMORY_STAGE, integer || opcode === 3)
 
       // One shared word for ALU/CSR/DSP. Bus operations reuse bits 1:0 for

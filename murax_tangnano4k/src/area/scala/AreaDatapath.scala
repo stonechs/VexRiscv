@@ -6,7 +6,7 @@ import vexriscv.plugin._
 
 import vexriscv.plugin.IntAluPlugin._
 
-// These two cells are physical Gowin primitives. The rest of the CPU, including
+// These cells are physical Gowin primitives. The rest of the CPU, including
 // the shared signed multiplier, is elaborated as ordinary SpinalHDL logic.
 private class GowinLut(table: Int) extends BlackBox {
   setDefinitionName("LUT4")
@@ -20,7 +20,19 @@ private class AddSubBit extends BlackBox {
   val I0, I1, I3, CIN = in Bool()
   val SUM, COUT = out Bool()
 }
+private class WideMux extends BlackBox {
+  setDefinitionName("MUX2_LUT5")
+  val I0, I1, S0 = in Bool()
+  val O = out Bool()
+}
 private object Cells {
+  def wide(a: Bool, b: Bool, sel: Bool): Bool = {
+    val cell = new WideMux
+    cell.I0 := a
+    cell.I1 := b
+    cell.S0 := sel
+    cell.O
+  }
   def lut(table: Int, a: Bool, b: Bool, c: Bool, d: Bool): Bool = {
     val cell = new GowinLut(table)
     cell.I0 := a
@@ -68,7 +80,16 @@ class AreaDBus extends DBusSimplePlugin() {
       // Byte loads fill the next eight bits with the sign or zero.
       // Other loads select the upper byte of the addressed halfword.
       val ext = load && lb
-      val selectUpper = load && (!lb || sign)
+      // Compute the extension for bits 15:8 directly from the byte
+      // lanes. This path does not wait for the halfword sign selection.
+      val selectUpper = {
+        val signedByte = load && lb && !mem(14)
+        val lo = signedByte && !lane(1)
+        val hi = signedByte && lane(1)
+        val x = Cells.lut(0xca00, raw(7), raw(15), lane(0), lo)
+        val y = Cells.lut(0xca00, raw(23), raw(31), lane(0), hi)
+        x || y || (load && !lb)
+      }
       for (i <- 8 until 16)
         forward(i) := Cells.select(ordinary(i), upper(i - 8), selectUpper, ext)
       val fill = load && !mem(13)
@@ -80,7 +101,7 @@ class AreaDBus extends DBusSimplePlugin() {
   }
 }
 
-class AreaHazard(bus: DBusSimplePlugin) extends HazardSimplePlugin(bypassMemory = true) {
+class AreaHazard(bus: DBusSimplePlugin, upperStart: Int) extends HazardSimplePlugin(bypassMemory = true) {
   override def build(pipeline: VexRiscv): Unit = {
     import pipeline._
     import pipeline.config._
@@ -105,8 +126,15 @@ class AreaHazard(bus: DBusSimplePlugin) extends HazardSimplePlugin(bypassMemory 
         val rf = execute.insert(key)
         val value = Bits(32 bits)
         val forwardHit = (hit && ready).setName("memHit" + n)
+        // Above the PC, JALR and RAS matching never consume the RS1 bits.
+        // Only register operands need them. Gate these bits in the same
+        // LUT as the bypass mux, leaving all 32 bits intact for MUL/shift.
+        val pass = execute.input(SRC1_CTRL) === Src1CtrlEnum.RS
         for (i <- 0 until 32) {
-          value(i) := Cells.lut(0xcaca, rf(i), forward(i), forwardHit, False)
+          if (n == 0 && i >= upperStart)
+            value(i) := Cells.lut(0xca00, rf(i), forward(i), forwardHit, pass)
+          else
+            value(i) := Cells.lut(0xcaca, rf(i), forward(i), forwardHit, False)
         }
         execute.input(key).removeAssignments() := value
         hit && !ready && used
@@ -119,7 +147,11 @@ class AreaHazard(bus: DBusSimplePlugin) extends HazardSimplePlugin(bypassMemory 
   }
 }
 
-class AreaSrc extends SrcPlugin(executeInsertion = true) {
+class AreaSrc(pcWidth: Int) extends SrcPlugin(executeInsertion = true) {
+  // U-immediates start at bit 12. At and above this boundary the PC is
+  // always zero, so U-type instructions can use the PC slot on input B.
+  val upperStart = scala.math.max(12, pcWidth)
+
   override def build(pipeline: VexRiscv): Unit = {
     import pipeline._
     import pipeline.config._
@@ -130,28 +162,50 @@ class AreaSrc extends SrcPlugin(executeInsertion = true) {
       val s1 = input(SRC1_CTRL)
       val s2 = input(SRC2_CTRL)
       val a = insert(SRC1)
-      a := Mux(s1 === Src1CtrlEnum.RS, input(RS1), B(0,32 bits)) |
-           Mux(s1 === Src1CtrlEnum.PC_INCREMENT, B(4,32 bits), B(0,32 bits)) |
-           Mux(s1 === Src1CtrlEnum.IMU, imm.u, B(0,32 bits)) |
-           Mux(s1 === Src1CtrlEnum.URS1, inst(19 downto 15).resize(32), B(0,32 bits))
+      // Scope the temporary to the low slice so SpinalHDL can inline it.
+      locally {
+        val lower = Mux(s1 === Src1CtrlEnum.RS, input(RS1), B(0,32 bits)) |
+             Mux(s1 === Src1CtrlEnum.PC_INCREMENT, B(4,32 bits), B(0,32 bits)) |
+             Mux(s1 === Src1CtrlEnum.IMU, imm.u, B(0,32 bits)) |
+             Mux(s1 === Src1CtrlEnum.URS1, inst(19 downto 15).resize(32), B(0,32 bits))
+        // Split only the inputs, never the carry chain. In particular the
+        // low PC and U-immediate can still carry into the relocated bits.
+        a(upperStart-1 downto 0) := lower(upperStart-1 downto 0)
+      }
+      if (upperStart < 32) a(31 downto upperStart) := input(RS1)(31 downto upperStart)
+
       // Upper immediate bits/sign extension and LUI zeroing share LUTs.
       val b = insert(SRC2)
       val zero = input(SRC2_FORCE_ZERO)
       val rs = s2 === Src2CtrlEnum.RS && !zero
       val pc = s2 === Src2CtrlEnum.PC && !zero
       val im = (s2 === Src2CtrlEnum.IMI || s2 === Src2CtrlEnum.IMS) && !zero
-      // OP / OP-IMM share the five low bits with the shift decoder.
-      // Select the other two formats (S and PC) only when s2.msb is set.
-      val regOrImm = Mux(inst(5), input(RS2)(4 downto 0), inst(24 downto 20))
+      // Prepare PC / S-type / I-type data before forwarded RS2 arrives.
+      // One final LUT chooses RS2 and handles zeroing. The independent
+      // shift amount selector remains unchanged.
       val storeOrPc = Mux(inst(2), input(PC)(4 downto 0).asBits, inst(11 downto 7))
-      val low = Mux(s2.asBits.msb, storeOrPc, regOrImm)
-      b(4 downto 0) := Mux(zero, B"00000", low)
-      b(10 downto 5) := Mux(rs, input(RS2)(10 downto 5), B(0,6 bits)) |
-        Mux(pc, input(PC)(10 downto 5).asBits, B(0,6 bits)) |
-        Mux(im, inst(30 downto 25), B(0,6 bits))
+      locally {
+        val pickRs = !s2.asBits.msb && inst(5)
+        val alt = Mux(s2.asBits.msb, storeOrPc, inst(24 downto 20))
+        for (i <- 0 until 5)
+          b(i) := Cells.lut(0x00ca, alt(i), input(RS2)(i), pickRs, zero)
+      }
+      // I and S share bits 10:5. Combine them with the mutually exclusive
+      // PC source first, then OR in the forwarded register when selected.
+      for (i <- 5 to 10) {
+        val alt = Cells.lut(0xf888, pc, input(PC)(i), im, inst(i+20))
+        b(i) := alt || (rs && input(RS2)(i))
+      }
       val fill = !(rs || pc)
       val pick = rs || (im && inst(31))
-      for (i <- 11 until 32) b(i) := Cells.select(input(PC)(i), input(RS2)(i), pick, fill)
+      // For LUI/AUIPC the high pair is (0, imm.u) instead of (imm.u, 0).
+      // PC+4 and zimm still get zero in the upper bits of both operands
+      // where required. Register and sign-extended sources are unchanged.
+      val upperFill = !(rs || s1 === Src1CtrlEnum.IMU)
+      for (i <- 11 until 32) {
+        if (i < upperStart) b(i) := Cells.select(input(PC)(i), input(RS2)(i), pick, fill)
+        else b(i) := Cells.select(inst(i), input(RS2)(i), pick, upperFill)
+      }
 
       val sub = input(SRC_USE_SUB_LESS)
       val sum = Bits(32 bits)
@@ -191,7 +245,9 @@ class AreaAlu(shift: AreaShift, mul: AreaMul, csr: AreaCsr) extends IntAluPlugin
       val func = input(ALU_BITWISE_CTRL)
       val useAnd = bitOp && func === AluBitwiseCtrlEnum.AND
       val useOr = bitOp && func === AluBitwiseCtrlEnum.OR
-      val codeLo = bitOp && !useOr
+      // For BEQ/BNE, codeHi is zero and setting codeLo selects XOR.
+      // Other branches use SRC_LESS and never write a register.
+      val codeLo = (bitOp && !useOr) || input(BRANCH_CTRL) === BranchCtrlEnum.B
       val codeHi = useAnd || useOr
       val logic = Bits(32 bits)
       // INIT nibbles from 00 to 11: zero, XOR, OR, AND.

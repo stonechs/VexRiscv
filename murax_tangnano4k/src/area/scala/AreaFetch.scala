@@ -55,10 +55,15 @@ class AreaBranch(debugAlignment: Boolean, width: Int) extends BranchPlugin(
       // instruction currently held in EX.
       val rasPred = RegNextWhen(returnPrediction, !arbitration.isStuck) init(False)
       val f = inst(14 downto 12)
-      // Compare the forwarded operands in parallel with the ALU carry chain.
-      val equal = (0 until 32 by 2).map { i =>
-        Cells.lut(0x8421, input(RS1)(i), input(RS1)(i+1), input(RS2)(i), input(RS2)(i+1))
-      }.reduce(_ && _)
+      // BEQ/BNE use the same two forwarded registers as XOR. The ALU
+      // selects XOR for these instructions and SLT is inactive. Compare
+      // before CSR/DSP writeback, independently of the add/sub carry chain.
+      // The zero test is only consumed for funct3 000/001. Signed and
+      // unsigned comparisons still select SRC_LESS below. If a future
+      // decoder changes the branch operands or the logic function encoding,
+      // also check branch_alu_tb, which leaves those controls unforced.
+      // No branch writes the computed logic word to the register file.
+      val equal = !input(pipeline.service(classOf[AreaMul]).LOGIC_OR_SLT).orR
       val compare = Mux(!f(2) && !f(1), equal, input(SRC_LESS)) ^
         (f(0) && (f(2) || !f(1)))
       val taken = ctrl === BranchCtrlEnum.JAL || ctrl === BranchCtrlEnum.JALR ||
@@ -71,7 +76,8 @@ class AreaBranch(debugAlignment: Boolean, width: Int) extends BranchPlugin(
         if (i+1 < width) Cells.lut(0x8421, input(RS1)(i), input(RS1)(i+1), rasTop(i), rasTop(i+1))
         else input(RS1)(i) === rasTop(i)
       }.reduce(_ && _)
-      insert(BRANCH_DO) := Mux(rasPred && exRet, !rasCorrect,
+      // rasPred already includes decRet and advances on the same enable.
+      insert(BRANCH_DO) := Mux(rasPred, !rasCorrect,
         AreaPrediction.taken(ctrl, inst) =/= taken) || misaligned
       jumpInterface.valid := arbitration.isValid && input(BRANCH_DO) && !hasHazardOnBranch
       jumpInterface.payload := input(BRANCH_CALC)
@@ -115,6 +121,9 @@ class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
 
       // Compute sequential fetch and B/J prediction in parallel with EX
       // corrections and JALR. A stalled Decode must never redirect twice.
+      // Keep a separate low sum for each path, including JALR bits 1:0.
+      // On the 8 KiB board this leaves bits 12:3 for one shared adder.
+      val cut = scala.math.max(3, width - 10)
       val di = Riscv.IMM(decode.input(INSTRUCTION))
       // Test bit 31 directly, without depending on a sign-extension
       // temporary that can remain unknown at time zero in event simulation.
@@ -128,33 +137,83 @@ class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
       predictionJumpInterface.valid.removeAssignments() := firePrediction
       val predict = decode.arbitration.isValid && decodePrediction.cmd.hadBranch
       val jal = decode.input(BRANCH_CTRL) === BranchCtrlEnum.JAL
-      val delta = Mux(predict && jal, di.j_sext, B(0,32 bits)) |
-        Mux(predict && !jal && !branch.isReturn(decode.input(INSTRUCTION)), di.b_sext, B(0,32 bits)) |
-        ((!predict && fetchPc.inc) ## B"00").resize(32)
+      // A predicted non-JAL is either a backward conditional branch or a
+      // return. The latter already has its target in rasTop, so add zero.
+      // Share the RAS address input with the CSR redirect. On a trap,
+      // mask both predicted offsets and the sequential increment. Ignore
+      // EX correction so the common adder returns the aligned trap PC.
+      val bypassTrap = csr.jumpInterface.valid
+      val rasOrTrap = Mux(bypassTrap, csr.jumpInterface.payload(width-1 downto 2) @@ U"00", branch.rasTop)
+      val delta = {
+        val on = predict && !branch.returnPrediction && !bypassTrap
+        val x = Mux(jal, di.j_sext, di.b_sext)
+        Mux(on, x, B(0,32 bits)) | ((!predict && fetchPc.inc && !bypassTrap) ## B"00").resize(32)
+      }
       val ex = execute.input(INSTRUCTION)
       val ei = Riscv.IMM(ex)
       val ctrl = execute.input(BRANCH_CTRL)
       val indirect = ctrl === BranchCtrlEnum.JALR
-      val targetBase = Mux(indirect, execute.input(RS1).asUInt, execute.input(PC))
-      val offset = Mux(indirect, ei.i_sext,
-        Mux(AreaPrediction.taken(ctrl, ex), B(4,32 bits),
-          Mux(ctrl === BranchCtrlEnum.JAL, ei.j_sext, ei.b_sext)))
-      val redirect = branch.jumpInterface.valid
-      val predictedReturn = predict && branch.returnPrediction
-      val predictedBase = Mux(predictedReturn, branch.rasTop.resize(32), decode.input(PC)).resize(width)
-      // Preserve carry from the low JALR bits before aligning the target.
+      // Drive each dedicated high mux with two LUT4s. One chooses the EX
+      // base here, the other chooses the Decode PC or RAS top below.
+      val targetBase = {
+        val t = UInt(32 bits)
+        for (i <- 0 until 32) {
+          if (i >= cut && i < width)
+            t(i) := Cells.lut(0xcaca, execute.input(PC)(i), execute.input(RS1)(i), indirect, False)
+          else t(i) := Mux(indirect, execute.input(RS1)(i), execute.input(PC)(i))
+        }
+        t
+      }
+      // Wrong taken predictions resume at PC+4. Otherwise B, J and I
+      // share immediate bits 10:5, and J/I also share bits 4:1.
+      // Do not clear bit 0 of the JALR immediate before addition.
+      val offset = {
+        val keep = !AreaPrediction.taken(ctrl, ex)
+        val j = ctrl === BranchCtrlEnum.JAL
+        val jOrI = indirect || j
+        val x = Mux(indirect, ei.i_sext, Mux(j, ei.j_sext, ei.b_sext))
+        Mux(keep, x(31 downto 11), B(0,21 bits)) ##
+          Mux(keep, ex(30 downto 25), B(0,6 bits)) ##
+          Mux(keep, Mux(jOrI, ex(24 downto 21), ex(11 downto 8)), B"0010") ##
+          (indirect && ex(20))
+      }
+      val redirect = branch.jumpInterface.valid && !bypassTrap
+      val useSavedPc = (predict && branch.returnPrediction) || bypassTrap
+      val predictedBase = {
+        val p = UInt(width bits)
+        for (i <- 0 until width) {
+          if (i >= cut)
+            p(i) := Cells.lut(0xcaca, decode.input(PC)(i), rasOrTrap(i), useSavedPc, False)
+          else p(i) := Mux(useSavedPc, rasOrTrap(i), decode.input(PC)(i))
+        }
+        p
+      }
+      // Compute both low sums before the branch decision. With a 13-bit PC
+      // these are bits 2:0. Keep the carry from both JALR alignment bits.
       val sum = {
-        val next = predictedBase + delta.asUInt.resize(width)
-        val corrected = targetBase.resize(width) + offset.asUInt.resize(width)
-        Mux(redirect, corrected(width-1 downto 2), next(width-1 downto 2)) @@ U"00"
+        val loN = predictedBase(cut-1 downto 0) +^ delta(cut-1 downto 0).asUInt
+        val loC = targetBase(cut-1 downto 0) +^ offset(cut-1 downto 0).asUInt
+        val lo = UInt((cut+1) bits)
+        lo(1 downto 0) := U"00"
+        for (i <- 2 to cut)
+          lo(i) := Cells.lut(0xcaca, loN(i), loC(i), redirect, False)
+
+        // Select the operands and carry from the same path. Appending the
+        // carry and a constant one injects carry into the shared high adder:
+        // ((2*base + carry) + (2*diff + 1)) >> 1 = base + diff + carry.
+        val base = {
+          val v = UInt((width-cut) bits)
+          for (i <- cut until width)
+            v(i-cut) := Cells.wide(predictedBase(i), targetBase(i), redirect)
+          v
+        }
+        val diff = Mux(redirect, offset(width-1 downto cut), delta(width-1 downto cut)).asUInt
+        val hi = (base @@ lo(cut)) + (diff @@ True)
+        hi(width-cut downto 1) @@ lo(cut-1 downto 0)
       }
       execute.insert(branch.BRANCH_CALC) := sum.resize(32)
       predictionJumpInterface.payload.removeAssignments() := sum.resize(32)
-      val trap = csr.jumpInterface
-      // Apply the same width to mtvec/mepc. Otherwise a single trap input
-      // keeps the high bits of every downstream PC register alive.
-      val trapPc = trap.payload(width-1 downto 2) @@ U"00"
-      fetchPc.pc.removeAssignments() := Mux(trap.valid, trapPc, sum).resize(32)
+      fetchPc.pc.removeAssignments() := sum.resize(32)
     }
   }
 }
