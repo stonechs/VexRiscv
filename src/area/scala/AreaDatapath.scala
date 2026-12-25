@@ -20,7 +20,19 @@ private class AddSubBit extends BlackBox {
   val I0, I1, I3, CIN = in Bool()
   val SUM, COUT = out Bool()
 }
+private class WideMux extends BlackBox {
+  setDefinitionName("MUX2_LUT5")
+  val I0, I1, S0 = in Bool()
+  val O = out Bool()
+}
 private object Cells {
+  def wide(a: Bool, b: Bool, sel: Bool): Bool = {
+    val cell = new WideMux
+    cell.I0 := a
+    cell.I1 := b
+    cell.S0 := sel
+    cell.O
+  }
   def lut(table: Int, a: Bool, b: Bool, c: Bool, d: Bool): Bool = {
     val cell = new GowinLut(table)
     cell.I0 := a
@@ -68,7 +80,16 @@ class AreaDBus extends DBusSimplePlugin() {
       // Byte loads fill the next eight bits with the sign or zero.
       // Other loads select the upper byte of the addressed halfword.
       val ext = load && lb
-      val selectUpper = load && (!lb || sign)
+      // Compute the extension for bits 15:8 directly from the byte
+      // lanes. This path does not wait for the halfword sign selection.
+      val selectUpper = {
+        val signedByte = load && lb && !mem(14)
+        val lo = signedByte && !lane(1)
+        val hi = signedByte && lane(1)
+        val x = Cells.lut(0xca00, raw(7), raw(15), lane(0), lo)
+        val y = Cells.lut(0xca00, raw(23), raw(31), lane(0), hi)
+        x || y || (load && !lb)
+      }
       for (i <- 8 until 16)
         forward(i) := Cells.select(ordinary(i), upper(i - 8), selectUpper, ext)
       val fill = load && !mem(13)
@@ -159,9 +180,9 @@ class AreaSrc(pcWidth: Int) extends SrcPlugin(executeInsertion = true) {
       val rs = s2 === Src2CtrlEnum.RS && !zero
       val pc = s2 === Src2CtrlEnum.PC && !zero
       val im = (s2 === Src2CtrlEnum.IMI || s2 === Src2CtrlEnum.IMS) && !zero
-      // Decode the non-register source before late load data reaches EX.
-      // The final LUT selects RS2 or the prepared immediate/PC and also
-      // forces zero for instructions such as LUI. Shift amount is separate.
+      // Prepare PC / S-type / I-type data before forwarded RS2 arrives.
+      // One final LUT chooses RS2 and handles zeroing. The independent
+      // shift amount selector remains unchanged.
       val storeOrPc = Mux(inst(2), input(PC)(4 downto 0).asBits, inst(11 downto 7))
       locally {
         val pickRs = !s2.asBits.msb && inst(5)
