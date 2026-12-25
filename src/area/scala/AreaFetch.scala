@@ -55,15 +55,11 @@ class AreaBranch(debugAlignment: Boolean, width: Int) extends BranchPlugin(
       // instruction currently held in EX.
       val rasPred = RegNextWhen(returnPrediction, !arbitration.isStuck) init(False)
       val f = inst(14 downto 12)
-      // BEQ/BNE use the same two forwarded registers as XOR. The ALU
-      // selects XOR for these instructions and SLT is inactive. Compare
-      // before CSR/DSP writeback, independently of the add/sub carry chain.
-      // The zero test is only consumed for funct3 000/001. Signed and
-      // unsigned comparisons still select SRC_LESS below. If a future
-      // decoder changes the branch operands or the logic function encoding,
-      // also check branch_alu_tb, which leaves those controls unforced.
-      // No branch writes the computed logic word to the register file.
-      val equal = !input(pipeline.service(classOf[AreaMul]).LOGIC_OR_SLT).orR
+      // Compare forwarded registers in pairs without waiting for the ALU
+      // operand muxes or the carry chain. BLT and BGE still use SRC_LESS.
+      val equal = (0 until 32 by 2).map { i =>
+        Cells.lut(0x8421, input(RS1)(i), input(RS1)(i+1), input(RS2)(i), input(RS2)(i+1))
+      }.reduce(_ && _)
       val compare = Mux(!f(2) && !f(1), equal, input(SRC_LESS)) ^
         (f(0) && (f(2) || !f(1)))
       val taken = ctrl === BranchCtrlEnum.JAL || ctrl === BranchCtrlEnum.JALR ||
@@ -121,9 +117,6 @@ class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
 
       // Compute sequential fetch and B/J prediction in parallel with EX
       // corrections and JALR. A stalled Decode must never redirect twice.
-      // Keep a separate low sum for each path, including JALR bits 1:0.
-      // On the 8 KiB board this leaves bits 12:3 for one shared adder.
-      val cut = scala.math.max(3, width - 10)
       val di = Riscv.IMM(decode.input(INSTRUCTION))
       // Test bit 31 directly, without depending on a sign-extension
       // temporary that can remain unknown at time zero in event simulation.
@@ -148,17 +141,7 @@ class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
       val ei = Riscv.IMM(ex)
       val ctrl = execute.input(BRANCH_CTRL)
       val indirect = ctrl === BranchCtrlEnum.JALR
-      // Drive each dedicated high mux with two LUT4s. One chooses the EX
-      // base here, the other chooses the Decode PC or RAS top below.
-      val targetBase = {
-        val t = UInt(32 bits)
-        for (i <- 0 until 32) {
-          if (i >= cut && i < width)
-            t(i) := Cells.lut(0xcaca, execute.input(PC)(i), execute.input(RS1)(i), indirect, False)
-          else t(i) := Mux(indirect, execute.input(RS1)(i), execute.input(PC)(i))
-        }
-        t
-      }
+      val targetBase = Mux(indirect, execute.input(RS1).asUInt, execute.input(PC))
       // Wrong taken predictions resume at PC+4. Otherwise B, J and I
       // share immediate bits 10:5, and J/I also share bits 4:1.
       // Do not clear bit 0 of the JALR immediate before addition.
@@ -174,37 +157,18 @@ class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
       }
       val redirect = branch.jumpInterface.valid
       val predictedReturn = predict && branch.returnPrediction
-      val predictedBase = {
-        val p = UInt(width bits)
-        for (i <- 0 until width) {
-          if (i >= cut)
-            p(i) := Cells.lut(0xcaca, decode.input(PC)(i), branch.rasTop(i), predictedReturn, False)
-          else p(i) := Mux(predictedReturn, branch.rasTop(i), decode.input(PC)(i))
-        }
-        p
-      }
-      // Compute both low sums before the branch decision. With a 13-bit PC
-      // these are bits 2:0. Keep the carry from both JALR alignment bits.
+      val predictedBase = Mux(predictedReturn, branch.rasTop.resize(32), decode.input(PC)).resize(width)
+      // Resolve the carry chains before the load-dependent EX comparison.
+      // The late redirect only drives the final mux. Add both low bits of
+      // JALR before aligning the result, even with a narrow fetch PC.
       val sum = {
-        val loN = predictedBase(cut-1 downto 0) +^ delta(cut-1 downto 0).asUInt
-        val loC = targetBase(cut-1 downto 0) +^ offset(cut-1 downto 0).asUInt
-        val lo = UInt((cut+1) bits)
-        lo(1 downto 0) := U"00"
-        for (i <- 2 to cut)
-          lo(i) := Cells.lut(0xcaca, loN(i), loC(i), redirect, False)
-
-        // Select the operands and carry from the same path. Appending the
-        // carry and a constant one injects carry into the shared high adder:
-        // ((2*base + carry) + (2*diff + 1)) >> 1 = base + diff + carry.
-        val base = {
-          val v = UInt((width-cut) bits)
-          for (i <- cut until width)
-            v(i-cut) := Cells.wide(predictedBase(i), targetBase(i), redirect)
-          v
-        }
-        val diff = Mux(redirect, offset(width-1 downto cut), delta(width-1 downto cut)).asUInt
-        val hi = (base @@ lo(cut)) + (diff @@ True)
-        hi(width-cut downto 1) @@ lo(cut-1 downto 0)
+        val next = predictedBase + delta.asUInt.resize(width)
+        val corrected = targetBase.resize(width) + offset.asUInt.resize(width)
+        val selected = UInt(width bits)
+        selected(1 downto 0) := U"00"
+        for (i <- 2 until width)
+          selected(i) := Cells.lut(0xcaca, next(i), corrected(i), redirect, False)
+        selected
       }
       execute.insert(branch.BRANCH_CALC) := sum.resize(32)
       predictionJumpInterface.payload.removeAssignments() := sum.resize(32)

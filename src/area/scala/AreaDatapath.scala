@@ -20,19 +20,7 @@ private class AddSubBit extends BlackBox {
   val I0, I1, I3, CIN = in Bool()
   val SUM, COUT = out Bool()
 }
-private class WideMux extends BlackBox {
-  setDefinitionName("MUX2_LUT5")
-  val I0, I1, S0 = in Bool()
-  val O = out Bool()
-}
 private object Cells {
-  def wide(a: Bool, b: Bool, sel: Bool): Bool = {
-    val cell = new WideMux
-    cell.I0 := a
-    cell.I1 := b
-    cell.S0 := sel
-    cell.O
-  }
   def lut(table: Int, a: Bool, b: Bool, c: Bool, d: Bool): Bool = {
     val cell = new GowinLut(table)
     cell.I0 := a
@@ -171,12 +159,16 @@ class AreaSrc(pcWidth: Int) extends SrcPlugin(executeInsertion = true) {
       val rs = s2 === Src2CtrlEnum.RS && !zero
       val pc = s2 === Src2CtrlEnum.PC && !zero
       val im = (s2 === Src2CtrlEnum.IMI || s2 === Src2CtrlEnum.IMS) && !zero
-      // OP / OP-IMM share the five low bits with the shift decoder.
-      // Select the other two formats (S and PC) only when s2.msb is set.
-      val regOrImm = Mux(inst(5), input(RS2)(4 downto 0), inst(24 downto 20))
+      // Decode the non-register source before late load data reaches EX.
+      // The final LUT selects RS2 or the prepared immediate/PC and also
+      // forces zero for instructions such as LUI. Shift amount is separate.
       val storeOrPc = Mux(inst(2), input(PC)(4 downto 0).asBits, inst(11 downto 7))
-      val low = Mux(s2.asBits.msb, storeOrPc, regOrImm)
-      b(4 downto 0) := Mux(zero, B"00000", low)
+      locally {
+        val pickRs = !s2.asBits.msb && inst(5)
+        val alt = Mux(s2.asBits.msb, storeOrPc, inst(24 downto 20))
+        for (i <- 0 until 5)
+          b(i) := Cells.lut(0x00ca, alt(i), input(RS2)(i), pickRs, zero)
+      }
       // I and S share bits 10:5. Combine them with the mutually exclusive
       // PC source first, then OR in the forwarded register when selected.
       for (i <- 5 to 10) {
