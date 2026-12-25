@@ -150,17 +150,24 @@ class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
       val redirect = branch.jumpInterface.valid
       val predictedReturn = predict && branch.returnPrediction
       val predictedBase = Mux(predictedReturn, branch.rasTop.resize(32), decode.input(PC)).resize(width)
-      // Preserve carry from the low JALR bits before aligning the target.
+      // Compute both low sums before the branch decision. With a 13-bit PC
+      // these are bits 5:0. Keep the carry from both JALR alignment bits.
       val sum = {
-        val next = predictedBase + delta.asUInt.resize(width)
-        val corrected = targetBase.resize(width) + offset.asUInt.resize(width)
-        // Keep a single redirect decision shared by all PC bits. Inferring
-        // this mux lets Gowin duplicate the comparison in the address cone.
-        val selected = UInt(width bits)
-        selected(1 downto 0) := U"00"
-        for (i <- 2 until width)
-          selected(i) := Cells.lut(0xcaca, next(i), corrected(i), redirect, False)
-        selected
+        val cut = scala.math.max(3, width - 7)
+        val loN = predictedBase(cut-1 downto 0) +^ delta(cut-1 downto 0).asUInt
+        val loC = targetBase(cut-1 downto 0) +^ offset(cut-1 downto 0).asUInt
+        val lo = UInt((cut+1) bits)
+        lo(1 downto 0) := U"00"
+        for (i <- 2 to cut)
+          lo(i) := Cells.lut(0xcaca, loN(i), loC(i), redirect, False)
+
+        // Select the operands and carry from the same path. Appending the
+        // carry and a constant one injects carry into the shared high adder:
+        // ((2*base + carry) + (2*diff + 1)) >> 1 = base + diff + carry.
+        val base = Mux(redirect, targetBase(width-1 downto cut), predictedBase(width-1 downto cut))
+        val diff = Mux(redirect, offset(width-1 downto cut), delta(width-1 downto cut)).asUInt
+        val hi = (base @@ lo(cut)) + (diff @@ True)
+        hi(width-cut downto 1) @@ lo(cut-1 downto 0)
       }
       execute.insert(branch.BRANCH_CALC) := sum.resize(32)
       predictionJumpInterface.payload.removeAssignments() := sum.resize(32)

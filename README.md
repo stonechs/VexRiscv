@@ -1,23 +1,28 @@
 # Murax Tang Nano 4K
 
-当前 area 版本为 **V4.8.38**。[交付件](dist/V4.8.38/README.md) · [版本报告](docs/official_v4838.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
+当前 area 版本为 **V4.8.39**。[交付件](dist/V4.8.39/README.md) · [版本报告](docs/official_v4839.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
 
 从 [GenerateArea.scala](src/area/scala/GenerateArea.scala) 生成完整 MuraxJtag。CPU 和定时器逻辑均在 [Scala 源码](src/area/scala) 中维护。板级 JTAG 位于 [src/v4835/rtl](src/v4835/rtl)。工具链要求见 [V4.8.22 构建说明](docs/official_v4822.md#构建与回归)。
 
 ```powershell
 ./build.ps1 -GenerateOnly
 ./build.ps1
-python -B script/release_v4838/test.py
+python -B script/release_v4839/test.py
 ```
+
+V4.8.39 将取指预测与 EX 纠错的高 7 位加法器合并，低 6 位各自计算并保留进位。CPU 为 610 LUT、137 FF、49 ALU。整机为 975 LUT、268 FF、56 ALU、615 CLS、8 BSRAM、2 DSP。全局 Fmax 为 23.717 MHz，未满足 27 MHz 板级时钟。[版本报告](docs/official_v4839.md) · [共享方案对比](docs/experiments_v4839.csv)
+
+使用 `./build.ps1 -V4838` 复建 [V4.8.38](docs/official_v4838.md)。
 
 V4.8.38 简化一项 RAS 的返回预测和纠错判决。CPU 为 608 LUT、137 FF、56 ALU，整机为 977 LUT、268 FF、60 ALU、622 CLS、8 BSRAM、2 DSP。全局 Fmax 为 23.511 MHz，未满足 27 MHz 板级时钟。详见[版本报告](docs/official_v4838.md)。
 
-从本版起 Dhrystone 仅跑 100 次，本版为 38215 拍、1.4893 DMIPS/MHz。旧版 50000 次成绩仅保留作历史记录。使用 `./build.ps1 -V4837` 复建 [V4.8.37](docs/official_v4837.md)。
+从 V4.8.38 起 Dhrystone 仅跑 100 次。V4.8.38 和 V4.8.39 均为 38215 拍、1.4893 DMIPS/MHz。旧版 50000 次成绩仅保留作历史记录。使用 `./build.ps1 -V4837` 复建 [V4.8.37](docs/official_v4837.md)。
 
 V4.8.37 让 BEQ/BNE 复用整数 ALU 的异或结果，每个有效 PC 位用一个 LUT4 选择预测或纠错地址。CPU 为 620 LUT、137 FF、56 ALU。整机为 986 LUT、268 FF、60 ALU、632 CLS、8 BSRAM、2 DSP。全局 Fmax 为 27.256 MHz，板级时钟仍为 27 MHz。详见[版本报告](docs/official_v4837.md)。
 
 |版本|CoreMark 周期|CoreMark/MHz|27 MHz 总分估算|Fmax 总分估算|
 |---|---:|---:|---:|---:|
+|V4.8.39|260113|3.8445|—|91.18|
 |V4.8.38|260113|3.8445|—|90.39|
 |V4.8.37|260113|3.8445|103.80|104.79|
 |V4.8.36|260113|3.8445|103.80|108.40|
