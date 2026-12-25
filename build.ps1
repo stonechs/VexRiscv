@@ -20,6 +20,7 @@ param(
     [switch]$V442,
     [switch]$V443,
     [switch]$V444,
+    [switch]$V4834,
     [switch]$V4833,
     [switch]$V4832,
     [switch]$V4831,
@@ -76,7 +77,11 @@ if ($V4817) {
     & "$PSScriptRoot/script/release_v4817/build.ps1" -GenerateOnly:$GenerateOnly
     return
 }
-if (!$versions.Count -or $V4833) {
+if (!$versions.Count -or $V4834) {
+    & "$PSScriptRoot/script/release_v4834/build.ps1" -GenerateOnly:$GenerateOnly
+    return
+}
+if ($V4833) {
     & "$PSScriptRoot/script/release_v4833/build.ps1" -GenerateOnly:$GenerateOnly
     return
 }
