@@ -7,12 +7,6 @@ import vexriscv.plugin._
 import spinal.lib._
 
 // Static B/J prediction is reconstructed in EX.
-object AreaPrediction {
-  def taken(ctrl: BranchCtrlEnum.C, inst: Bits): Bool =
-    (ctrl === BranchCtrlEnum.JAL && !inst(21)) ||
-    (ctrl === BranchCtrlEnum.B && inst(31) && !inst(8))
-}
-
 class AreaBranch(debugAlignment: Boolean, width: Int) extends BranchPlugin(
     earlyBranch = true, catchAddressMisaligned = false) {
   override def buildDecodePrediction(pipeline: VexRiscv): Unit = {
@@ -40,7 +34,7 @@ class AreaBranch(debugAlignment: Boolean, width: Int) extends BranchPlugin(
         BranchCtrlEnum.JALR -> (inst(21) ^ input(RS1)(1)),
         BranchCtrlEnum.JAL -> inst(21), default -> inst(8)) else False
       insert(BRANCH_COND_RESULT) := taken
-      insert(BRANCH_DO) := (AreaPrediction.taken(ctrl, inst) =/= taken) || misaligned
+      insert(BRANCH_DO) := taken || misaligned
       jumpInterface.valid := arbitration.isValid && input(BRANCH_DO) && !hasHazardOnBranch
       jumpInterface.payload := input(BRANCH_CALC)
       arbitration.flushNext setWhen(jumpInterface.valid)
@@ -51,6 +45,7 @@ class AreaBranch(debugAlignment: Boolean, width: Int) extends BranchPlugin(
 
 // Dedicated synchronous IRAM: the RAM itself holds the response whenever
 // Decode cannot accept it. This interface is not a variable-latency bus.
+
 class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
     extends IBusSimplePlugin(resetVector = 0, cmdForkOnSecondStage = false,
       cmdForkPersistence = false, prediction = STATIC, injectorStage = false,
@@ -86,29 +81,10 @@ class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
       // Keep a separate low sum for each path, including JALR bits 1:0.
       // On the 8 KiB board this leaves bits 12:3 for one shared adder.
       val cut = scala.math.max(3, width - 10)
-      val di = Riscv.IMM(decode.input(INSTRUCTION))
-      // Test bit 31 directly, without depending on a sign-extension
-      // temporary that can remain unknown at time zero in event simulation.
-      decodePrediction.cmd.hadBranch.removeAssignments() :=
-        AreaPrediction.taken(decode.input(BRANCH_CTRL), decode.input(INSTRUCTION))
-      // A blocked Decode also blocks the synchronous instruction RAM.
-      // Compute its candidate PC without waiting for EX bus acceptance.
-      // Only a firing instruction redirects, with EX and traps taking priority.
-      val firePrediction = decode.arbitration.isFiring && decodePrediction.cmd.hadBranch
-      predictionJumpInterface.valid.removeAssignments() := firePrediction
-      val predict = decode.arbitration.isValid && decodePrediction.cmd.hadBranch
-      val jal = decode.input(BRANCH_CTRL) === BranchCtrlEnum.JAL
-      // A predicted non-JAL is either a backward conditional branch or a
-      // return. The latter already has its target in rasTop, so add zero.
-      // Share the RAS address input with the CSR redirect. On a trap,
-      // mask both predicted offsets and the sequential increment. Ignore
-      // EX correction so the common adder returns the aligned trap PC.
+      decodePrediction.cmd.hadBranch.removeAssignments() := False
+      predictionJumpInterface.valid.removeAssignments() := False
       val bypassTrap = csr.jumpInterface.valid
-      val delta = {
-        val on = predict && !bypassTrap
-        val x = Mux(jal, di.j_sext, di.b_sext)
-        Mux(on, x, B(0,32 bits)) | ((!predict && fetchPc.inc && !bypassTrap) ## B"00").resize(32)
-      }
+      val delta = ((!bypassTrap && fetchPc.inc) ## B"00").resize(32)
       val ex = execute.input(INSTRUCTION)
       val ei = Riscv.IMM(ex)
       val ctrl = execute.input(BRANCH_CTRL)
@@ -128,13 +104,11 @@ class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
       // share immediate bits 10:5, and J/I also share bits 4:1.
       // Do not clear bit 0 of the JALR immediate before addition.
       val offset = {
-        val keep = !AreaPrediction.taken(ctrl, ex)
         val j = ctrl === BranchCtrlEnum.JAL
         val jOrI = indirect || j
         val x = Mux(indirect, ei.i_sext, Mux(j, ei.j_sext, ei.b_sext))
-        Mux(keep, x(31 downto 11), B(0,21 bits)) ##
-          Mux(keep, ex(30 downto 25), B(0,6 bits)) ##
-          Mux(keep, Mux(jOrI, ex(24 downto 21), ex(11 downto 8)), B"0010") ##
+        x(31 downto 11) ## ex(30 downto 25) ##
+          Mux(jOrI, ex(24 downto 21), ex(11 downto 8)) ##
           (indirect && ex(20))
       }
       val redirect = branch.jumpInterface.valid && !bypassTrap

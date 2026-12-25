@@ -1,0 +1,96 @@
+{
+  "version": "V5.0.2",
+  "total": 15,
+  "passed": 15,
+  "failed": 0,
+  "skipped": 0,
+  "pass_rate": 1.0,
+  "coverage": null,
+  "results": [
+    {
+      "name": "branch_alu_tb",
+      "status": "PASS",
+      "seconds": 9.786
+    },
+    {
+      "name": "branch_compare_tb",
+      "status": "PASS",
+      "seconds": 25.723
+    },
+    {
+      "name": "fetch_offset_tb",
+      "status": "PASS",
+      "seconds": 13.327
+    },
+    {
+      "name": "redirect_tb",
+      "status": "PASS",
+      "seconds": 14.265
+    },
+    {
+      "name": "fetch_mux_tb",
+      "status": "PASS",
+      "seconds": 5.729
+    },
+    {
+      "name": "pc_carry_tb",
+      "status": "PASS",
+      "seconds": 10.099
+    },
+    {
+      "name": "upper_src_tb",
+      "status": "PASS",
+      "seconds": 16.251
+    },
+    {
+      "name": "load_forward_tb",
+      "status": "PASS",
+      "seconds": 4.09
+    },
+    {
+      "name": "mulshift_unit",
+      "status": "PASS",
+      "seconds": 4.038
+    },
+    {
+      "name": "timer_unit",
+      "status": "PASS",
+      "seconds": 1.71
+    },
+    {
+      "name": "single_sample_tb",
+      "status": "PASS",
+      "seconds": 0.502
+    },
+    {
+      "name": "read_response_tb",
+      "status": "PASS",
+      "seconds": 4.016
+    },
+    {
+      "name": "integrated_suite",
+      "status": "PASS",
+      "seconds": 117.297
+    },
+    {
+      "name": "apb_reads",
+      "status": "PASS"
+    },
+    {
+      "name": "jtag_ack",
+      "status": "PASS"
+    }
+  ],
+  "benchmark": {
+    "coremark_cycles": 282495,
+    "coremark_per_mhz": 3.5398856616931273,
+    "dhrystone_iterations": 100,
+    "dhrystone_cycles": 41315,
+    "dmips_per_mhz": 1.377591585560388
+  },
+  "notes": [
+    "Static git diff --check passed.",
+    "No code coverage collected.",
+    "Integration uses adapted test assertions for removed static prediction."
+  ]
+}
