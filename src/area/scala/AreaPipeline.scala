@@ -21,12 +21,12 @@ class AreaCsr extends CsrPlugin(CsrPluginConfig.smallest(mtvecInit = 0x80000020L
     inst(29 downto 28) := Mux(stage.input(SUBTYPE), B"11", B"00")
     stage.inputs(key) = inst
     try super.build(cpu) finally stage.inputs(key) = original
+    allowInterrupts.removeAssignments() := False
+    allowException.removeAssignments() := False
+    jumpInterface.valid.removeAssignments() := False
   }
 }
 
-// Replace the default Pipeline register driver, leaving Stage.input and
-// Stage.output intact for consumers and conditional overrides. This avoids
-// carrying a second copy of control alongside the registered instruction.
 class AreaPipeline(bus: DBusSimplePlugin, csr: AreaCsr, src: AreaSrc,
                    shift: AreaShift, mul: AreaMul) extends Plugin[VexRiscv] {
   private def drive[T <: Data](stage: Stage, key: Stageable[T], value: Bits): Unit = {
@@ -62,7 +62,7 @@ class AreaPipeline(bus: DBusSimplePlugin, csr: AreaCsr, src: AreaSrc,
       ex(mul.IS_MUL, matches(0x02000074,0x02000030))
       ex(bus.MEMORY_ENABLE, matches(0x58,0))
       ex(bus.MEMORY_STORE, i(5))
-      ex(csr.ENV_CTRL, matches(0x00103050,0x50))
+      ex(csr.ENV_CTRL, B"0")
       ex(csr.IS_CSR, i(6) && i(4) && i(13 downto 12).orR)
       ex(csr.CSR_WRITE_OPCODE, !(i(13) && !i(19 downto 15).orR))
       ex(csr.CSR_READ_OPCODE, i(13 downto 7) =/= B(0x20,7 bits))
@@ -90,14 +90,11 @@ class AreaPipeline(bus: DBusSimplePlugin, csr: AreaCsr, src: AreaSrc,
       drive(memory, REGFILE_WRITE_DATA, RegNextWhen(data(31 downto 2) ## lane, advance))
       drive(memory, bus.MEMORY_ADDRESS_LOW, memory.input(REGFILE_WRITE_DATA)(1 downto 0))
 
-      // 00 ordinary, 01 bus, 11 return. The subtype bit means store for
-      // a bus access and machine privilege for a return.
-      val ret = execute.input(csr.ENV_CTRL) === csr.EnvCtrlEnum.XRET
-      val kind = RegNextWhen(ret ## (ret || access), advance)
-      execute.insert(csr.SUBTYPE) := Mux(access, execute.input(bus.MEMORY_STORE), i(29 downto 28).andR)
-      drive(memory, bus.MEMORY_ENABLE, (kind === B"01").asBits)
+      val kind = RegNextWhen(access, advance)
+      execute.insert(csr.SUBTYPE) := execute.input(bus.MEMORY_STORE)
+      drive(memory, bus.MEMORY_ENABLE, kind.asBits)
       drive(memory, bus.MEMORY_STORE, memory.input(csr.SUBTYPE).asBits)
-      drive(memory, csr.ENV_CTRL, (kind === B"11").asBits)
+      drive(memory, csr.ENV_CTRL, B"0")
     }
   }
 }

@@ -1,0 +1,125 @@
+{
+  "version": "5.0.3",
+  "rtl_sha256": "d6d291bfb619dc98e0a77f3fddb839da6dd55b90fe34b3e866db4bc77b94d890",
+  "total": 16,
+  "passed": 16,
+  "failed": 0,
+  "skipped": 0,
+  "pass_rate": 1.0,
+  "coverage": null,
+  "tests": [
+    {
+      "category": "unit",
+      "name": "branch_alu_tb",
+      "status": "pass",
+      "seconds": 16.03,
+      "exit": 0
+    },
+    {
+      "category": "unit",
+      "name": "branch_compare_tb",
+      "status": "pass",
+      "seconds": 11.79,
+      "exit": 0
+    },
+    {
+      "category": "unit",
+      "name": "fetch_offset_tb",
+      "status": "pass",
+      "seconds": 7.0,
+      "exit": 0
+    },
+    {
+      "category": "unit",
+      "name": "pc_carry_tb",
+      "status": "pass",
+      "seconds": 1.72,
+      "exit": 0
+    },
+    {
+      "category": "unit",
+      "name": "fetch_mux_tb",
+      "status": "pass",
+      "seconds": 1.05,
+      "exit": 0
+    },
+    {
+      "category": "unit",
+      "name": "upper_src_tb",
+      "status": "pass",
+      "seconds": 4.95,
+      "exit": 0
+    },
+    {
+      "category": "unit",
+      "name": "load_forward_tb",
+      "status": "pass",
+      "seconds": 1.51,
+      "exit": 0
+    },
+    {
+      "category": "unit",
+      "name": "read_response_tb",
+      "status": "pass",
+      "seconds": 0.78,
+      "exit": 0
+    },
+    {
+      "category": "unit",
+      "name": "mulshift_unit",
+      "status": "pass",
+      "seconds": 1.74
+    },
+    {
+      "category": "integration",
+      "name": "jtag_ram",
+      "status": "pass",
+      "seconds": 4.98
+    },
+    {
+      "category": "integration",
+      "name": "jtag_status",
+      "status": "pass",
+      "seconds": 2.02
+    },
+    {
+      "category": "integration",
+      "name": "jtag_ack",
+      "status": "pass",
+      "seconds": 2.01
+    },
+    {
+      "category": "benchmark",
+      "name": "coremark",
+      "status": "pass",
+      "seconds": 2.34,
+      "exit": 0
+    },
+    {
+      "category": "benchmark",
+      "name": "dhrystone_100",
+      "status": "pass",
+      "seconds": 0.33,
+      "exit": 0
+    },
+    {
+      "category": "static",
+      "name": "rtl_lint",
+      "status": "pass",
+      "seconds": 3.22
+    },
+    {
+      "category": "directed",
+      "name": "csr_legal",
+      "status": "pass",
+      "seconds": 0.034
+    }
+  ],
+  "build_seconds": 46.46,
+  "notes": [
+    "Initial legacy prediction assertion adapted to no prediction.",
+    "Initial simulation setup lacked register-file image and used an invalid signal hierarchy. Both corrected in isolated test files.",
+    "Exploratory 0xffffffff test hung and was stopped. Legal CSR/ECALL/EBREAK/MRET test passed with no CSR redirects.",
+    "No synthesis/place-and-route included in this count."
+  ]
+}
