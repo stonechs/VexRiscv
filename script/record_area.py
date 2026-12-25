@@ -116,13 +116,13 @@ def write_ledger(path, runs, experiments=False):
         out.writerows(rows.values())
     title = 'V4.8.12 流水线实验' if experiments else '资源优化历版'
     lines = [f'# {title}性能与资源记录', '', f'[下载 CSV]({path.name}) · GW1NSR-4C · Gowin Education 1.9.11.03', '',
-             'CPU 取综合报告 system_cpu 子树，整机取布线报告。CLS 是整机占用，Fmax 取 sys_clk 全局报告。BSRAM 和 DSP 数量见 CSV。', '',
-             '|版本|CPU LUT / FF / ALU|整机 LUT / FF / ALU|CLS|Fmax MHz|',
-             '|---|---:|---:|---:|---:|']
+             'CPU 取综合报告 system_cpu 子树，整机取布线报告。CLS 是整机占用，Fmax 取 sys_clk 全局报告。BSRAM 和 DSP 数量见 CSV。总分列按各版 Fmax 折算，Dhrystone 单位为 DMIPS，计分次数见下表。', '',
+             '|版本|CPU LUT / FF / ALU|整机 LUT / FF / ALU|CLS|Fmax MHz|总分 CoreMark / DMIPS @ Fmax|',
+             '|---|---:|---:|---:|---:|---:|']
     for v, r in reversed(rows.items()):
         url = f'official_{v.lower().replace(".", "")}.md'
         label = f'[{v}]({url})' if not experiments and (path.parent / url).exists() else v
-        lines.append(('|' + label + '|{cpu_lut} / {cpu_ff} / {cpu_alu}|{soc_lut} / {soc_ff} / {soc_alu}|{soc_cls}|{fmax_mhz}|').format(**r))
+        lines.append(('|' + label + '|{cpu_lut} / {cpu_ff} / {cpu_alu}|{soc_lut} / {soc_ff} / {soc_alu}|{soc_cls}|{fmax_mhz}|{estimated_coremark_at_fmax} / {estimated_dmips_at_fmax}|').format(**r))
     lines += ['', '## RTL 仿真周期与分数', '',
               'CoreMark 为 2 KiB 单次迭代，分数按 1,000,000 ÷ 周期换算，供版本比较，未满足官方 10 秒运行要求。Dhrystone 2.1 从 V4.8.38 起只跑 100 次，早期保留 50,000 次分数。DMIPS/MHz = 计分次数 × 1,000,000 ÷ 对应周期 ÷ 1,757。短测与长测分数不可直接比较。27 MHz 总分按 27,000,000 ÷ 周期估算，全局 Fmax 低于 27 MHz 的版本留空。末两列用未舍入的每 MHz 分数乘 Fmax，属于理论估算，未在该频率上板实测。', '',
               '|版本|CoreMark 周期|CoreMark/MHz|估算 CoreMark @ 27 MHz|Dhrystone 100 次周期|Dhrystone 50000 次周期|计分次数|DMIPS/MHz|估算 CoreMark @ Fmax|估算 DMIPS @ Fmax|',
