@@ -32,6 +32,8 @@ V4.8.14 的低 CPU LUT 方案可用 `./build.ps1 -V4814Compact` 构建。V4.8.14
 
 CoreMark 使用 LLVM 23.1.5 一致性复测。旧版 LLVM 21 重编结果不可直接比较，详见 [CoreMark 一致性报告](docs/coremark_control.md)。
 
+Dhrystone 的原始镜像和定时器适配版也已核对，见 [Dhrystone 一致性复测](docs/dhrystone_control.md)。
+
 ## 频率优先版本
 
 |版本|全局 Fmax|CLS|说明|

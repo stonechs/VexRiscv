@@ -82,7 +82,7 @@ CoreMark 为 2 KiB 单次迭代，分数按 1,000,000 ÷ 周期换算，供版�
 |V4.7|269323|3.7130|39616|19850016|1.4336|100.75|38.90|
 |V4.6.2|269323|3.7130|39616|19850016|1.4336|92.54|35.73|
 
-CoreMark 跨版本比较须核对 CSV 的 coremark_comparison。V4.8.29–31 的受控复测见 [CoreMark 一致性报告](coremark_control.md)。未核对镜像的历史结果不可直接混用。
+CoreMark 跨版本比较须核对 CSV 的 coremark_comparison。V4.8.29–31 的受控复测见 [CoreMark 一致性报告](coremark_control.md)。未核对镜像的历史结果不可直接混用。Dhrystone 复测见 [一致性报告](dhrystone_control.md)。
 
 V4.6.2 来自交付版基线复测，长测取单独的仿真日志。其余各行均核对该版 RTL、tests.json 和三份仿真日志。CSV 保留 RTL SHA-256。
 

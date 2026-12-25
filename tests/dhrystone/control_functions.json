@@ -1,0 +1,174 @@
+{
+  "simple": {
+    "Func_1": {
+      "base_size": 32,
+      "candidate_size": 32,
+      "same_bytes": true,
+      "base_address": "0x63c",
+      "candidate_address": "0x628"
+    },
+    "Func_2": {
+      "base_size": 108,
+      "candidate_size": 108,
+      "same_bytes": true,
+      "base_address": "0x65c",
+      "candidate_address": "0x648"
+    },
+    "Func_3": {
+      "base_size": 12,
+      "candidate_size": 12,
+      "same_bytes": true,
+      "base_address": "0x6c8",
+      "candidate_address": "0x6b4"
+    },
+    "Proc_1": {
+      "base_size": 360,
+      "candidate_size": 360,
+      "same_bytes": true,
+      "base_address": "0xe4",
+      "candidate_address": "0xd0"
+    },
+    "Proc_2": {
+      "base_size": 44,
+      "candidate_size": 44,
+      "same_bytes": true,
+      "base_address": "0x90",
+      "candidate_address": "0x7c"
+    },
+    "Proc_3": {
+      "base_size": 40,
+      "candidate_size": 40,
+      "same_bytes": true,
+      "base_address": "0xbc",
+      "candidate_address": "0xa8"
+    },
+    "Proc_4": {
+      "base_size": 40,
+      "candidate_size": 40,
+      "same_bytes": true,
+      "base_address": "0x24c",
+      "candidate_address": "0x238"
+    },
+    "Proc_5": {
+      "base_size": 20,
+      "candidate_size": 20,
+      "same_bytes": true,
+      "base_address": "0x274",
+      "candidate_address": "0x260"
+    },
+    "Proc_6": {
+      "base_size": 168,
+      "candidate_size": 168,
+      "same_bytes": true,
+      "base_address": "0x6d4",
+      "candidate_address": "0x6c0"
+    },
+    "Proc_7": {
+      "base_size": 16,
+      "candidate_size": 16,
+      "same_bytes": true,
+      "base_address": "0x5d0",
+      "candidate_address": "0x5bc"
+    },
+    "Proc_8": {
+      "base_size": 92,
+      "candidate_size": 92,
+      "same_bytes": true,
+      "base_address": "0x5e0",
+      "candidate_address": "0x5cc"
+    },
+    "main": {
+      "base_size": 840,
+      "candidate_size": 840,
+      "same_bytes": false,
+      "base_address": "0x288",
+      "candidate_address": "0x274"
+    }
+  },
+  "single": {
+    "Func_1": {
+      "base_size": 32,
+      "candidate_size": 32,
+      "same_bytes": true,
+      "base_address": "0x63c",
+      "candidate_address": "0x620"
+    },
+    "Func_2": {
+      "base_size": 108,
+      "candidate_size": 108,
+      "same_bytes": true,
+      "base_address": "0x65c",
+      "candidate_address": "0x640"
+    },
+    "Func_3": {
+      "base_size": 12,
+      "candidate_size": 12,
+      "same_bytes": true,
+      "base_address": "0x6c8",
+      "candidate_address": "0x6ac"
+    },
+    "Proc_1": {
+      "base_size": 360,
+      "candidate_size": 360,
+      "same_bytes": true,
+      "base_address": "0xe4",
+      "candidate_address": "0xc8"
+    },
+    "Proc_2": {
+      "base_size": 44,
+      "candidate_size": 44,
+      "same_bytes": true,
+      "base_address": "0x90",
+      "candidate_address": "0x74"
+    },
+    "Proc_3": {
+      "base_size": 40,
+      "candidate_size": 40,
+      "same_bytes": true,
+      "base_address": "0xbc",
+      "candidate_address": "0xa0"
+    },
+    "Proc_4": {
+      "base_size": 40,
+      "candidate_size": 40,
+      "same_bytes": true,
+      "base_address": "0x24c",
+      "candidate_address": "0x230"
+    },
+    "Proc_5": {
+      "base_size": 20,
+      "candidate_size": 20,
+      "same_bytes": true,
+      "base_address": "0x274",
+      "candidate_address": "0x258"
+    },
+    "Proc_6": {
+      "base_size": 168,
+      "candidate_size": 168,
+      "same_bytes": true,
+      "base_address": "0x6d4",
+      "candidate_address": "0x6b8"
+    },
+    "Proc_7": {
+      "base_size": 16,
+      "candidate_size": 16,
+      "same_bytes": true,
+      "base_address": "0x5d0",
+      "candidate_address": "0x5b4"
+    },
+    "Proc_8": {
+      "base_size": 92,
+      "candidate_size": 92,
+      "same_bytes": true,
+      "base_address": "0x5e0",
+      "candidate_address": "0x5c4"
+    },
+    "main": {
+      "base_size": 840,
+      "candidate_size": 840,
+      "same_bytes": false,
+      "base_address": "0x288",
+      "candidate_address": "0x26c"
+    }
+  }
+}
