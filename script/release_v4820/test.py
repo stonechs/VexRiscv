@@ -43,7 +43,7 @@ def directed():
             if -2048<=b<2048:
                 code+=[f'slti t2,t0,{b}',f'li t3,{int(a<b)}','bne t2,t3,fail',f'sltiu t2,t0,{b}',f'li t3,{int((a&0xffffffff)<(b&0xffffffff))}','bne t2,t3,fail']
     return '\n'.join(code+['li t1,0x80000001','j finish','fail: li t1,0x40000001','finish: li t0,0x2000','sw t1,0(t0)','1: j 1b',''])
-def verify(d, version='V4.8.20', native_baseline=None):
+def verify(d, version='V4.8.20', native_baseline=None, short_dhrystone=False):
     rtl_hash=sha(d/'MuraxJtag.v')
     dsp_flags=['-DAREA_DSP_REG'] if version=='V4.8.26' else []
     if sha(d/'MuraxJtag.v_toplevel_system_instructionRam_ram.bin') != sha(root/'src/v4819/MuraxJtag.v_toplevel_system_instructionRam_ram.bin'):
@@ -59,7 +59,7 @@ def verify(d, version='V4.8.20', native_baseline=None):
     (bench/'benchmark_ram_tb.v').write_text(read('tests/benchmarks/benchmark_ram_tb.v').replace("io_gpioA_read(32'd0)","io_gpioA_read(1'b0)"))
     tb=bench/'benchmark_ram_tb.v'
     monitor=read('script/release_v4820/monitor.vh')
-    if version in ('V4.8.30','V4.8.31','V4.8.32','V4.8.33','V4.8.34','V4.8.35','V4.8.36','V4.8.37'):
+    if version in ('V4.8.30','V4.8.31','V4.8.32','V4.8.33','V4.8.34','V4.8.35','V4.8.36','V4.8.37','V4.8.38'):
         monitor = read('script/release_v4830/monitor.vh') + '\n' + read('script/release_v4830/apb_monitor.vh')
     if version == 'V4.8.29':
         monitor += '\n' + read('script/release_v4829/apb_monitor.vh')
@@ -76,9 +76,11 @@ def verify(d, version='V4.8.20', native_baseline=None):
     run([msys/'usr/bin/make.exe','-C','obj','-f','Vbenchmark_ram_tb.mk','-j3','USER_CPPFLAGS=-std=gnu++17'],bench,'compile.log',env)
     results={}
     expected=({'coremark':260113,'dhrystone_100':38215,'dhrystone_50000':19150015}
-              if version in ('V4.8.23','V4.8.24','V4.8.25','V4.8.26','V4.8.27','V4.8.28','V4.8.29','V4.8.30','V4.8.31','V4.8.32','V4.8.33','V4.8.34','V4.8.35','V4.8.36','V4.8.37') else {'coremark':261142,'dhrystone_100':39416,'dhrystone_50000':19750016})
+              if version in ('V4.8.23','V4.8.24','V4.8.25','V4.8.26','V4.8.27','V4.8.28','V4.8.29','V4.8.30','V4.8.31','V4.8.32','V4.8.33','V4.8.34','V4.8.35','V4.8.36','V4.8.37','V4.8.38') else {'coremark':261142,'dhrystone_100':39416,'dhrystone_50000':19750016})
     if version in ('V4.8.30','V4.8.31'):
         expected = {'coremark': 342367, 'dhrystone_100': 38215, 'dhrystone_50000': 19150015}
+    if short_dhrystone:
+        del expected['dhrystone_50000']
     for case in [*expected,'store_cmp','mulshift','exhaustive']:
         test=bench/case
         test.mkdir(exist_ok=True)
@@ -102,13 +104,13 @@ def verify(d, version='V4.8.20', native_baseline=None):
         print(d.name,case,results[case],flush=True)
     top='jtag_user1_word_loader_sync_tb'
     run([suite/'bin/iverilog.exe','-g2012','-DSYNTHESIS',*dsp_flags,'-s',top,'-P',top+'.RAM_RESULTS=1',
-         '-P',top+('.USER2_SCAN_WIDTH=8' if version in ('V4.8.24','V4.8.25','V4.8.26','V4.8.27','V4.8.28','V4.8.29','V4.8.30','V4.8.31','V4.8.32','V4.8.33','V4.8.34','V4.8.35','V4.8.36','V4.8.37') else '.USER2_SCAN_WIDTH=32'),'-P',top+'.USER2_SYS_SYNC=1','-o','sim/jtag.vvp',
+         '-P',top+('.USER2_SCAN_WIDTH=8' if version in ('V4.8.24','V4.8.25','V4.8.26','V4.8.27','V4.8.28','V4.8.29','V4.8.30','V4.8.31','V4.8.32','V4.8.33','V4.8.34','V4.8.35','V4.8.36','V4.8.37','V4.8.38') else '.USER2_SCAN_WIDTH=32'),'-P',top+'.USER2_SYS_SYNC=1','-o','sim/jtag.vvp',
          'MuraxJtag.v',ide/'simlib/gw1n/prim_sim.v','rtl/jtag_user1_word_loader_ram.v',
-         'rtl/jtag_user1_word_loader_sync_ip.v',root/('tests/jtag/murax_jtag_status8_tb.v' if version in ('V4.8.24','V4.8.25','V4.8.26','V4.8.27','V4.8.28','V4.8.29','V4.8.30','V4.8.31','V4.8.32','V4.8.33','V4.8.34','V4.8.35','V4.8.36','V4.8.37') else 'tests/jtag/murax_jtag_sync_tb.v')],d,'sim/jtag_compile.log',env)
+         'rtl/jtag_user1_word_loader_sync_ip.v',root/('tests/jtag/murax_jtag_status8_tb.v' if version in ('V4.8.24','V4.8.25','V4.8.26','V4.8.27','V4.8.28','V4.8.29','V4.8.30','V4.8.31','V4.8.32','V4.8.33','V4.8.34','V4.8.35','V4.8.36','V4.8.37','V4.8.38') else 'tests/jtag/murax_jtag_sync_tb.v')],d,'sim/jtag_compile.log',env)
     run([suite/'bin/vvp.exe','sim/jtag.vvp'],d,'sim/jtag.log',env)
     if 'PASS USER1 CPU result RAM read after HOLD' not in (bench/'jtag.log').read_text():
         raise RuntimeError('JTAG readback failed')
-    if version in ('V4.8.24','V4.8.25','V4.8.26','V4.8.27','V4.8.28','V4.8.29','V4.8.30','V4.8.31','V4.8.32','V4.8.33','V4.8.34','V4.8.35','V4.8.36','V4.8.37'):
+    if version in ('V4.8.24','V4.8.25','V4.8.26','V4.8.27','V4.8.28','V4.8.29','V4.8.30','V4.8.31','V4.8.32','V4.8.33','V4.8.34','V4.8.35','V4.8.36','V4.8.37','V4.8.38'):
         run([suite/'bin/iverilog.exe','-g2012','-DSYNTHESIS',*dsp_flags,'-s',top,'-P',top+'.USER2_SCAN_WIDTH=8',
              '-P',top+'.USER2_SYS_SYNC=1','-o','sim/status8.vvp','MuraxJtag.v',
              ide/'simlib/gw1n/prim_sim.v','rtl/jtag_user1_word_loader_ram.v',
@@ -119,8 +121,8 @@ def verify(d, version='V4.8.20', native_baseline=None):
             raise RuntimeError('USER2 status or address boundary test failed')
     smoke_dir=bench/'bypass_pipeline'
     smoke_env=env.copy()
-    if version in ('V4.8.23','V4.8.24','V4.8.25','V4.8.26','V4.8.27','V4.8.28','V4.8.29','V4.8.30','V4.8.31','V4.8.32','V4.8.33','V4.8.34','V4.8.35','V4.8.36','V4.8.37'):
-        smoke_env['BYPASS_ALLOW_TIMING_CHANGE']='0' if version in ('V4.8.26','V4.8.29','V4.8.30','V4.8.31','V4.8.32','V4.8.33','V4.8.34','V4.8.35','V4.8.36','V4.8.37') else '1'
+    if version in ('V4.8.23','V4.8.24','V4.8.25','V4.8.26','V4.8.27','V4.8.28','V4.8.29','V4.8.30','V4.8.31','V4.8.32','V4.8.33','V4.8.34','V4.8.35','V4.8.36','V4.8.37','V4.8.38'):
+        smoke_env['BYPASS_ALLOW_TIMING_CHANGE']='0' if version in ('V4.8.26','V4.8.29','V4.8.30','V4.8.31','V4.8.32','V4.8.33','V4.8.34','V4.8.35','V4.8.36','V4.8.37','V4.8.38') else '1'
         smoke_env['BYPASS_RAS_DIRECTED']='1'
     smoke_env['BYPASS_NATIVE']='1'
     smoke_env['BYPASS_TRAP']='0'

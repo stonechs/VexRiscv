@@ -76,7 +76,8 @@ class AreaBranch(debugAlignment: Boolean, width: Int) extends BranchPlugin(
         if (i+1 < width) Cells.lut(0x8421, input(RS1)(i), input(RS1)(i+1), rasTop(i), rasTop(i+1))
         else input(RS1)(i) === rasTop(i)
       }.reduce(_ && _)
-      insert(BRANCH_DO) := Mux(rasPred && exRet, !rasCorrect,
+      // rasPred already includes decRet and advances on the same enable.
+      insert(BRANCH_DO) := Mux(rasPred, !rasCorrect,
         AreaPrediction.taken(ctrl, inst) =/= taken) || misaligned
       jumpInterface.valid := arbitration.isValid && input(BRANCH_DO) && !hasHazardOnBranch
       jumpInterface.payload := input(BRANCH_CALC)
@@ -133,8 +134,10 @@ class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
       predictionJumpInterface.valid.removeAssignments() := firePrediction
       val predict = decode.arbitration.isValid && decodePrediction.cmd.hadBranch
       val jal = decode.input(BRANCH_CTRL) === BranchCtrlEnum.JAL
+      // A predicted non-JAL is either a backward conditional branch or a
+      // return. The latter already has its target in rasTop, so add zero.
       val delta = Mux(predict && jal, di.j_sext, B(0,32 bits)) |
-        Mux(predict && !jal && !branch.isReturn(decode.input(INSTRUCTION)), di.b_sext, B(0,32 bits)) |
+        Mux(predict && !jal && !branch.returnPrediction, di.b_sext, B(0,32 bits)) |
         ((!predict && fetchPc.inc) ## B"00").resize(32)
       val ex = execute.input(INSTRUCTION)
       val ei = Riscv.IMM(ex)
