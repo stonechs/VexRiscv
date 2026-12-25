@@ -12,19 +12,23 @@ class ExMulShift extends Component {
     val useSum = in Bool()
     val op = in Bits(2 bits)
     val zeroShift = in Bool()
+    val isProduct = in Bool()
     val mul, shift, left, arithmetic, ordinaryReady = in Bool()
     val writeData = out Bits(32 bits)
     val readyInMem = out Bool()
   }
   noIoPrefix()
   // The factor is always positive, even when its bit 31 is set.
-  val signedA = Mux(io.shift, io.arithmetic, io.op === B"01" || io.op === B"10")
-  val signedB = !io.shift && io.op === B"01"
+  // Valid multiply instructions set bit 25. MUL only uses the low word,
+  // so its sign extension does not affect the result. For shifts bit 30
+  // selects arithmetic right shift.
+  val signedA = io.arithmetic || (io.isProduct && io.op.xorR)
+  val signedB = io.isProduct && !io.op(1)
   val a = ((signedA && io.rs1.msb) ## io.rs1).asSInt
   val b = ((signedB && io.factorOrRs2.msb) ## io.factorOrRs2).asSInt
   val product = (a * b).asBits
   // Right shift by zero uses factor 1 and must return the low word.
-  val low = Mux(io.shift, io.left || io.zeroShift, io.op === B"00")
+  val low = !(io.op(1) || (io.op(0) && io.isProduct) || (!io.left && !io.zeroShift))
   val dsp = io.mul || io.shift
   // The ALU drives zero for MUL and shift. CSR decode excludes both.
   // A single LUT per bit selects low/high and forces zero for non-DSP ops.

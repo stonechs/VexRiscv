@@ -234,7 +234,7 @@ class AreaMul(shift: AreaShift) extends Plugin[VexRiscv] {
       val op = input(INSTRUCTION)(13 downto 12)
       val ctrl = input(shift.SHIFT_CTRL)
       val active = ctrl =/= shift.ShiftCtrlEnum.DISABLE
-      val left = ctrl === shift.ShiftCtrlEnum.SLL
+      val left = !input(INSTRUCTION)(14)
       // Only OP and OP-IMM can shift. Bit 5 selects forwarded rs2 or
       // shamt without waiting for the store/PC operand selection.
       val inst = input(INSTRUCTION)
@@ -250,12 +250,13 @@ class AreaMul(shift: AreaShift) extends Plugin[VexRiscv] {
       unit.io.rs1 := input(RS1)
       unit.io.factorOrRs2 := factor
       unit.io.op := op
+      unit.io.isProduct := inst(25)
       // Both +amount and -amount modulo 32 have index zero iff amount=0.
       unit.io.zeroShift := row(0) && col(0)
       unit.io.mul := input(IS_MUL)
       unit.io.shift := active
       unit.io.left := left
-      unit.io.arithmetic := ctrl === shift.ShiftCtrlEnum.SRA
+      unit.io.arithmetic := inst(30)
       unit.io.ordinary := output(REGFILE_WRITE_DATA) | input(LOGIC_OR_SLT)
       unit.io.sum := input(SRC_ADD_SUB)
       unit.io.useSum := input(USE_SUM)

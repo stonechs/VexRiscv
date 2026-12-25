@@ -1,14 +1,16 @@
 # Murax Tang Nano 4K
 
-当前 area 版本为 **V4.8.34**。[交付件](dist/V4.8.34/README.md) · [版本报告](docs/official_v4834.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
+当前 area 版本为 **V4.8.35**。[交付件](dist/V4.8.35/README.md) · [版本报告](docs/official_v4835.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
 
 从 [GenerateArea.scala](src/area/scala/GenerateArea.scala) 生成完整 MuraxJtag。CPU 和定时器逻辑均在 [Scala 源码](src/area/scala) 中维护。板级 JTAG 位于 [src/v4834/rtl](src/v4834/rtl)。工具链要求见 [V4.8.22 构建说明](docs/official_v4822.md#构建与回归)。
 
 ```powershell
 ./build.ps1 -GenerateOnly
 ./build.ps1
-python -B script/release_v4834/test.py
+python -B script/release_v4835/test.py
 ```
+
+V4.8.35 合入 dir+raw 乘移控制优化。整机 991 LUT、268 FF、43 ALU、619 CLS，Fmax 21.628 MHz。
 
 V4.8.34 将 JTAG 六路输入改为一级系统时钟采样，保留 TCK 边沿历史。一级采样降低跨时钟域亚稳态隔离能力，需上板验证。整机为 993 LUT、268 FF、43 ALU、628 CLS，Fmax 为 21.939 MHz。
 
