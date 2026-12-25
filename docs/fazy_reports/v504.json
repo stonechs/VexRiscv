@@ -1,0 +1,195 @@
+{
+
+  "rtl_sha256": "cadb6fec437becba022793c70849e1f1e2076e2312d6e571ead2eb3a0b989848",
+
+  "groups": {
+
+    "单元": [
+
+      [
+
+        "branch_alu_tb",
+
+        9.18
+
+      ],
+
+      [
+
+        "branch_compare_tb",
+
+        16.45
+
+      ],
+
+      [
+
+        "fetch_mux_tb",
+
+        1.01
+
+      ],
+
+      [
+
+        "pc_carry_tb",
+
+        1.49
+
+      ],
+
+      [
+
+        "upper_src_tb",
+
+        8.76
+
+      ],
+
+      [
+
+        "load_forward_tb",
+
+        4.02
+
+      ],
+
+      [
+
+        "fetch_offset_tb（适配无预测）",
+
+        14.12
+
+      ],
+
+      [
+
+        "redirect_nopred",
+
+        4.66
+
+      ],
+
+      [
+
+        "system_all",
+
+        1.45
+
+      ]
+
+    ],
+
+    "集成": [
+
+      [
+
+        "read_response_tb",
+
+        1.72
+
+      ],
+
+      [
+
+        "jtag",
+
+        16.13
+
+      ]
+
+    ],
+
+    "端到端": [
+
+      [
+
+        "coremark",
+
+        2.19
+
+      ],
+
+      [
+
+        "dhrystone_100",
+
+        0.31
+
+      ],
+
+      [
+
+        "system_defined",
+
+        0.03
+
+      ],
+
+      [
+
+        "store_cmp",
+
+        0.03
+
+      ],
+
+      [
+
+        "exhaustive",
+
+        0.04
+
+      ],
+
+      [
+
+        "mulshift",
+
+        0.06
+
+      ]
+
+    ],
+
+    "静态": [
+
+      [
+
+        "lint",
+
+        3.21
+
+      ],
+
+      [
+
+        "git_diff_check",
+
+        0.08
+
+      ]
+
+    ],
+
+    "构建": [
+
+      [
+
+        "Gowin synthesis/place/route/bitstream",
+
+        null
+
+      ]
+
+    ]
+
+  },
+
+  "coverage": null,
+
+  "coremark_cycles": 282495,
+
+  "dhrystone_100_cycles": 41315
+
+}

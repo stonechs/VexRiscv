@@ -226,7 +226,7 @@ class AreaSrc(pcWidth: Int) extends SrcPlugin(executeInsertion = true) {
   }
 }
 
-class AreaAlu(shift: AreaShift, mul: AreaMul, csr: AreaCsr) extends IntAluPlugin {
+class AreaAlu(shift: AreaShift, mul: AreaMul) extends IntAluPlugin {
   override def build(pipeline: VexRiscv): Unit = {
     import pipeline._
     import pipeline.config._
@@ -239,7 +239,7 @@ class AreaAlu(shift: AreaShift, mul: AreaMul, csr: AreaCsr) extends IntAluPlugin
       val dsp = input(mul.IS_MUL) || input(shift.SHIFT_CTRL) =/= shift.ShiftCtrlEnum.DISABLE
       // Match the CSR plugin's override condition. Suppress all ALU data
       // there so only the actual CSR read bits require additional logic.
-      val ordinary = !dsp && !(arbitration.isValid && input(csr.IS_CSR))
+      val ordinary = !dsp
       val bitOp = input(ALU_CTRL) === AluCtrlEnum.BITWISE && ordinary
       val slt = input(ALU_CTRL) === AluCtrlEnum.SLT_SLTU && ordinary
       val func = input(ALU_BITWISE_CTRL)
@@ -256,8 +256,7 @@ class AreaAlu(shift: AreaShift, mul: AreaMul, csr: AreaCsr) extends IntAluPlugin
       // EX_RESULT is the only data registered by AreaPipeline. Carry
       // the sum separately until the final LUT, after the CSR override.
       insert(mul.USE_SUM) := ordinary && !bitOp && !slt
-      // Leave the plugin write port at zero unless CsrPlugin overrides
-      // it. This lets the mapper remove the mux on all zero CSR bits.
+      // The shared result path supplies the integer writeback data.
       insert(REGFILE_WRITE_DATA) := B(0,32 bits)
       insert(mul.LOGIC_OR_SLT) := logic |
         (slt && input(SRC_LESS)).asBits.resize(32)

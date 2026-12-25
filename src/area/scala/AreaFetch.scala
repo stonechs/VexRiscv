@@ -6,7 +6,7 @@ import vexriscv.plugin._
 
 import spinal.lib._
 
-// Static B/J prediction is reconstructed in EX.
+
 class AreaBranch(debugAlignment: Boolean, width: Int) extends BranchPlugin(
     earlyBranch = true, catchAddressMisaligned = false) {
   override def buildDecodePrediction(pipeline: VexRiscv): Unit = {
@@ -45,8 +45,7 @@ class AreaBranch(debugAlignment: Boolean, width: Int) extends BranchPlugin(
 
 // Dedicated synchronous IRAM: the RAM itself holds the response whenever
 // Decode cannot accept it. This interface is not a variable-latency bus.
-
-class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
+class AreaFetch(width: Int, branch: AreaBranch)
     extends IBusSimplePlugin(resetVector = 0, cmdForkOnSecondStage = false,
       cmdForkPersistence = false, prediction = STATIC, injectorStage = false,
       pendingMax = 2, relaxPredictorAddress = false) {
@@ -83,8 +82,7 @@ class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
       val cut = scala.math.max(3, width - 10)
       decodePrediction.cmd.hadBranch.removeAssignments() := False
       predictionJumpInterface.valid.removeAssignments() := False
-      val bypassTrap = csr.jumpInterface.valid
-      val delta = ((!bypassTrap && fetchPc.inc) ## B"00").resize(32)
+      val delta = (fetchPc.inc ## B"00").resize(32)
       val ex = execute.input(INSTRUCTION)
       val ei = Riscv.IMM(ex)
       val ctrl = execute.input(BRANCH_CTRL)
@@ -100,8 +98,7 @@ class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
         }
         t
       }
-      // Wrong taken predictions resume at PC+4. Otherwise B, J and I
-      // share immediate bits 10:5, and J/I also share bits 4:1.
+      // B, J and I share immediate bits 10:5, and J/I also share bits 4:1.
       // Do not clear bit 0 of the JALR immediate before addition.
       val offset = {
         val j = ctrl === BranchCtrlEnum.JAL
@@ -111,17 +108,8 @@ class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
           Mux(jOrI, ex(24 downto 21), ex(11 downto 8)) ##
           (indirect && ex(20))
       }
-      val redirect = branch.jumpInterface.valid && !bypassTrap
-      val useSavedPc = bypassTrap
-      val predictedBase = {
-        val p = UInt(width bits)
-        for (i <- 0 until width) {
-          if (i >= cut)
-            p(i) := Cells.lut(0xcaca, decode.input(PC)(i), csr.jumpInterface.payload(i), useSavedPc, False)
-          else p(i) := Mux(useSavedPc, csr.jumpInterface.payload(i), decode.input(PC)(i))
-        }
-        p
-      }
+      val redirect = branch.jumpInterface.valid
+      val predictedBase = decode.input(PC)(width-1 downto 0)
       // Compute both low sums before the branch decision. With a 13-bit PC
       // these are bits 2:0. Keep the carry from both JALR alignment bits.
       val sum = {

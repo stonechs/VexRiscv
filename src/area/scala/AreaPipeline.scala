@@ -6,28 +6,10 @@ import vexriscv.plugin._
 
 import vexriscv.plugin.IntAluPlugin._
 
-// Only the return path consumes instruction bits 29:28 in MEM. Let the
-// machine-only CSR plugin see the saved return subtype instead. Keep the
-// original instruction intact for retirement, debug and the other plugins.
-class AreaCsr extends CsrPlugin(CsrPluginConfig.smallest(mtvecInit = 0x80000020L)
-    .copy(csrOhDecoder = false)) {
-  object SUBTYPE extends Stageable(Bool)
-  override def build(cpu: VexRiscv): Unit = {
-    val stage = cpu.memory
-    val key = cpu.config.INSTRUCTION.asInstanceOf[Stageable[Data]]
-    val original = stage.input(cpu.config.INSTRUCTION)
-    val inst = cloneOf(original)
-    inst := original
-    inst(29 downto 28) := Mux(stage.input(SUBTYPE), B"11", B"00")
-    stage.inputs(key) = inst
-    try super.build(cpu) finally stage.inputs(key) = original
-    allowInterrupts.removeAssignments() := False
-    allowException.removeAssignments() := False
-    jumpInterface.valid.removeAssignments() := False
-  }
-}
-
-class AreaPipeline(bus: DBusSimplePlugin, csr: AreaCsr, src: AreaSrc,
+// Replace the default Pipeline register driver, leaving Stage.input and
+// Stage.output intact for consumers and conditional overrides. This avoids
+// carrying a second copy of control alongside the registered instruction.
+class AreaPipeline(bus: DBusSimplePlugin, src: AreaSrc,
                    shift: AreaShift, mul: AreaMul) extends Plugin[VexRiscv] {
   private def drive[T <: Data](stage: Stage, key: Stageable[T], value: Bits): Unit = {
     stage.input(key)
@@ -62,13 +44,9 @@ class AreaPipeline(bus: DBusSimplePlugin, csr: AreaCsr, src: AreaSrc,
       ex(mul.IS_MUL, matches(0x02000074,0x02000030))
       ex(bus.MEMORY_ENABLE, matches(0x58,0))
       ex(bus.MEMORY_STORE, i(5))
-      ex(csr.ENV_CTRL, B"0")
-      ex(csr.IS_CSR, i(6) && i(4) && i(13 downto 12).orR)
-      ex(csr.CSR_WRITE_OPCODE, !(i(13) && !i(19 downto 15).orR))
-      ex(csr.CSR_READ_OPCODE, i(13 downto 7) =/= B(0x20,7 bits))
       ex(RS1_USE, matches(0x44,0) || matches(0x18,0) || matches(0x6004,0x2000) || matches(0x5004,0x1000))
       ex(RS2_USE, matches(0x34,0x20) || matches(0x64,0x20))
-      ex(REGFILE_WRITE_VALID, i(11 downto 7).orR && ((i(6) && i(3)) || (i(12) && i(4)) ||
+      ex(REGFILE_WRITE_VALID, i(6 downto 0) =/= B(0x73,7 bits) && i(11 downto 7).orR && ((i(6) && i(3)) || (i(12) && i(4)) ||
         (i(13) && i(4)) || matches(0x50,0x10) || i(3 downto 2) === B"01" || matches(0x28,0)))
 
       val opcode = i(6 downto 0)
@@ -90,11 +68,8 @@ class AreaPipeline(bus: DBusSimplePlugin, csr: AreaCsr, src: AreaSrc,
       drive(memory, REGFILE_WRITE_DATA, RegNextWhen(data(31 downto 2) ## lane, advance))
       drive(memory, bus.MEMORY_ADDRESS_LOW, memory.input(REGFILE_WRITE_DATA)(1 downto 0))
 
-      val kind = RegNextWhen(access, advance)
-      execute.insert(csr.SUBTYPE) := execute.input(bus.MEMORY_STORE)
-      drive(memory, bus.MEMORY_ENABLE, kind.asBits)
-      drive(memory, bus.MEMORY_STORE, memory.input(csr.SUBTYPE).asBits)
-      drive(memory, csr.ENV_CTRL, B"0")
+      drive(memory, bus.MEMORY_ENABLE, RegNextWhen(access, advance).asBits)
+      drive(memory, bus.MEMORY_STORE, RegNextWhen(execute.input(bus.MEMORY_STORE), advance).asBits)
     }
   }
 }

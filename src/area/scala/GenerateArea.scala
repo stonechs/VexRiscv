@@ -13,28 +13,27 @@ object GenerateArea {
         pipelineDBus = false, onChipRamHexFile = sys.env("VEX_BOOT_HEX"))
       val plugins = cfg.cpuPlugins
       val bus = new AreaDBus
-      val csr = new AreaCsr
+      plugins --= plugins.collect { case p: CsrPlugin => p }.toList
       val branch = new AreaBranch(debugAlignment, width)
       val src = new AreaSrc(width)
       val shift = new AreaShift
       val mul = new AreaMul(shift)
       for (i <- plugins.indices) plugins(i) = plugins(i) match {
         case _: DBusSimplePlugin => bus
-        case _: IBusSimplePlugin => new AreaFetch(width, branch, csr)
+        case _: IBusSimplePlugin => new AreaFetch(width, branch)
         case _: BranchPlugin => branch
         // Initialize both synchronous RF copies in the FPGA image. x0
         // stays zero across warm resets because writes to rd=0 are blocked
         // by AreaPipeline and again at the physical RF write port.
         case _: RegFilePlugin => new AreaRegFile
         case _: HazardSimplePlugin => new AreaHazard(bus, src.upperStart)
-        case _: IntAluPlugin => new AreaAlu(shift, mul, csr)
+        case _: IntAluPlugin => new AreaAlu(shift, mul)
         case _: SrcPlugin => src
         case _: LightShifterPlugin => shift
-        case _: CsrPlugin => csr
         case other => other
       }
       plugins += mul
-      plugins += new AreaPipeline(bus, csr, src, shift, mul)
+      plugins += new AreaPipeline(bus, src, shift, mul)
       val soc = AreaSoC(cfg, width)
       soc.setDefinitionName("MuraxJtag")
       soc
