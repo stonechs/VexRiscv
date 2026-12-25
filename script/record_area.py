@@ -25,7 +25,7 @@ def read_run(version, folder):
             raise ValueError(f'{version} register file image does not match regression')
     source = root / 'src' / version.lower().replace('.', '')
     # Newer releases may store only board RTL here and generate the CPU from Scala.
-    if source.is_dir() and not (source / 'MuraxJtag.v').is_file() and not (source / 'rtl').is_dir():
+    if source.is_dir() and not (source / 'MuraxJtag.v').is_file() and not (source / 'rtl').is_dir() and not (source / 'firmware').is_dir():
         raise ValueError(f'{version} release source is incomplete')
     if (source / 'MuraxJtag.v').is_file() and digest(source / 'MuraxJtag.v') != rtl:
         raise ValueError(f'{version} RTL differs from release source')

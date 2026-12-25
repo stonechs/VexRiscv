@@ -174,13 +174,12 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int) extends Component {
     val gpioACtrl = Apb3Gpio(gpioWidth = gpioWidth, withReadSync = true)
     io.gpioA <> gpioACtrl.io.gpio
     val timer = new MuraxCompactTimer
-    timerInterrupt setWhen(timer.io.interrupt)
     io.debugMailbox := 0
     val apb = apbBridge.io.apb
     val deviceId = apb.PADDR(7 downto 5)
     val regIndex = apb.PADDR(4 downto 2)
     val gpioSel = apb.PSEL(0) && deviceId === 7 && regIndex <= 2
-    val timerSel = apb.PSEL(0) && deviceId === 6 && regIndex <= 6
+    val timerSel = apb.PSEL(0) && deviceId === 6 && (regIndex === 0 || regIndex === 1 || regIndex === 6)
     def connectPeripheral(port: Apb3, selected: Bool): Unit = {
       port.PADDR := (apb.PADDR(4 downto 0) & U(0x1c, 5 bits)).resized
       port.PSEL(0) := selected
@@ -197,10 +196,8 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int) extends Component {
     apb.PRDATA := Mux(timerSel, timer.io.apb.PRDATA,
       Mux(gpioSel, gpioACtrl.io.apb.PRDATA, B(0, 32 bits)))
     val cycles = RegNext(timerSel && regIndex === 6)
-    val timerA = RegNext(timerSel && regIndex === 5)
     val gpio = RegNext(gpioSel && gpioACtrl.io.apb.PRDATA(0))
     apbCmdBus.rsp.data := Mux(cycles, timer.io.cycleCount, B(0, 32 bits)) |
-      Mux(timerA, timer.io.cycleCount(31 downto 16), B(0, 16 bits)).resize(32) |
       gpio.asBits.resize(32)
     apb.PREADY := Mux(gpioSel, gpioACtrl.io.apb.PREADY, Mux(timerSel, timer.io.apb.PREADY, True))
     apb.PSLVERROR := (gpioSel && gpioACtrl.io.apb.PSLVERROR) ||

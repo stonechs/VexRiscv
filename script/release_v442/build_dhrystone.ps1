@@ -21,7 +21,7 @@ if ($Optimized) {
 }
 if ($Iterations -lt 1 -or $Iterations -gt 50000) { throw 'Iterations must be 1..50000' }
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
-$bin = 'C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin'
+$bin = 'D:/toolsBig/riscv/xpack-riscv-none-elf-gcc-15.2.0-1/bin'
 $gcc = Join-Path $bin 'riscv-none-elf-gcc.exe'
 $objcopy = Join-Path $bin 'riscv-none-elf-objcopy.exe'
 $size = Join-Path $bin 'riscv-none-elf-size.exe'
@@ -56,6 +56,7 @@ $flags = @('-std=gnu89') + $optimization + @('-fno-builtin',
     "-Wl,$relaxLink,-Map,$out/dhrystone.map", '-T', $linkScript)
 $start = if ($GpRelax) { "$PSScriptRoot/dhrystone/start_gp.S" } else { "$PSScriptRoot/dhrystone/start.S" }
 if ($Optimized -and !$ByteStrings) { $flags += '-DDHRY_WORD_STRINGS' }
+if ($env:VEX_SIMPLE_TIMER -eq '1') { $flags += '-DBENCH_SIMPLE_TIMER=1' }
 if ($TimerCount) { $flags += '-DBENCH_TIMER_COUNT=1' }
 if ($RamResult) {
     $flags += '-DBENCH_RAM_RESULT=1'

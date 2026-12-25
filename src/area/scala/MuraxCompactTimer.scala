@@ -3,59 +3,29 @@ package vexriscv.demo
 import spinal.core._
 import spinal.lib._
 import spinal.lib.bus.amba3.apb._
-import spinal.lib.misc.{InterruptCtrl, Timer}
 
-// The benchmark sees the upper timer and the inverted downcounter as a
-// single cycle counter. Reload directly from PWDATA on the write edge.
+// Commands are triggered by an APB write access. PWDATA is ignored.
+// Reset clears and stops the counter. Start resumes counting from its value.
 class MuraxCompactTimer extends Component {
   val io = new Bundle {
     val apb = slave(Apb3(addressWidth = 5, dataWidth = 32))
-    val interrupt = out Bool()
     val cycleCount = out Bits(32 bits)
   }
-  // Only Timer A count is readable, as its 16-bit value or the 32-bit
-  // cycle-count view. Timer and IRQ writes retain their original semantics.
-  val writeBus = Apb3(addressWidth = 5, dataWidth = 32)
-  writeBus.PADDR := io.apb.PADDR
-  writeBus.PSEL := io.apb.PSEL
-  writeBus.PENABLE := io.apb.PENABLE
-  writeBus.PWRITE := io.apb.PWRITE
-  writeBus.PWDATA := io.apb.PWDATA
-  io.apb.PREADY := writeBus.PREADY
-  io.apb.PSLVERROR := writeBus.PSLVERROR
-  val busCtrl = Apb3SlaveFactory(writeBus)
-  val limit = busCtrl.createReadAndWrite(UInt(16 bits), 0x00)
-  val counter = Reg(UInt(16 bits))
-  val overflow = counter === 0
-  when(busCtrl.isWriting(0x00)) {
-    counter := io.apb.PWDATA(15 downto 0).asUInt
-  } elsewhen(overflow) {
-    counter := limit
+  val access = io.apb.PSEL(0) && io.apb.PENABLE
+  val command = access && io.apb.PWRITE
+  val start = command && io.apb.PADDR === U(0x00, 5 bits)
+  val clear = command && io.apb.PADDR === U(0x04, 5 bits)
+  val running = RegInit(False)
+  val counter = Reg(UInt(32 bits)) init(0)
+  when(clear) {
+    counter := 0
+    running := False
   } otherwise {
-    counter := counter - 1
+    when(start) { running := True }
+    when(running) { counter := counter + 1 }
   }
-  val timer = Timer(16)
-  timer.rework {
-    // Retain the grouped limit comparison with the ordinary FF counter.
-    val equal = (0 until 16 by 2).map { i =>
-      Cells.lut(0x8421, timer.io.value(i), timer.io.value(i+1),
-        timer.io.limit(i), timer.io.limit(i+1))
-    }.reduce(_ && _)
-    timer.limitHit.removeAssignments() := equal
-  }
-  io.cycleCount := timer.io.value.asBits ## (~counter).asBits
-  val readCycles = io.apb.PADDR === U(0x18, 5 bits)
-  val readTimerA = io.apb.PADDR === U(0x14, 5 bits)
-  val readHigh = Mux(readCycles, timer.io.value.asBits, B(0, 16 bits))
-  val readLow = Mux(readCycles, (~counter).asBits, B(0, 16 bits)) |
-                Mux(readTimerA, timer.io.value.asBits, B(0, 16 bits))
-  io.apb.PRDATA := readHigh ## readLow
-  val timerBridge = timer.driveFrom(busCtrl, 0x0C)(
-    ticks = List(True, overflow),
-    clears = List(timer.io.full)
-  )
-  val irq = InterruptCtrl(1)
-  val irqBridge = irq.driveFrom(busCtrl, 0x04)
-  irq.io.inputs(0) := timer.io.full
-  io.interrupt := irq.io.pendings.orR
+  io.cycleCount := counter.asBits
+  io.apb.PRDATA := Mux(io.apb.PADDR === U(0x18, 5 bits), counter.asBits, B(0, 32 bits))
+  io.apb.PREADY := True
+  io.apb.PSLVERROR := False
 }

@@ -7,8 +7,8 @@ param(
     [switch]$TimerCount,
     [switch]$RamResult,
     [ValidateSet('O2','O3','Os','Oz')][string]$Optimization = 'O3',
-    [string]$Llvm = 'C:/Users/maco/AppData/Local/Programs/LLVM/bin',
-    [string]$RiscvBin = 'C:/Users/maco/AppData/Roaming/xPacks/riscv-none-elf-gcc/xpack-riscv-none-elf-gcc-15.2.0-1/bin'
+    [string]$Llvm = 'D:/toolsBig/llvm/clang+llvm-21.1.8-x86_64-pc-windows-msvc/bin',
+    [string]$RiscvBin = 'D:/toolsBig/riscv/xpack-riscv-none-elf-gcc-15.2.0-1/bin'
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
@@ -41,6 +41,7 @@ $flags = @('--target=riscv32-unknown-elf',"-$Optimization",'-flto','-std=gnu99',
     '-DITERATIONS=1','-DCPU_HZ=27000000u','-I',$port,'-I',$CoreMarkRoot,
     '-Wl,--relax,--gc-sections',$relax,"-Wl,-T,$linkScript")
 if ($NoUnroll) { $flags += '-fno-unroll-loops' }
+if ($env:VEX_SIMPLE_TIMER -eq '1') { $flags += '-DBENCH_SIMPLE_TIMER=1' }
 if ($TimerCount) { $flags += '-DBENCH_TIMER_COUNT=1' }
 if ($RamResult) { $flags += '-DBENCH_RAM_RESULT=1' }
 & "$Llvm/clang.exe" @flags $start "$out/core_main.c" `
