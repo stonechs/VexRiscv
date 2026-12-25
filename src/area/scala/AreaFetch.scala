@@ -55,10 +55,15 @@ class AreaBranch(debugAlignment: Boolean, width: Int) extends BranchPlugin(
       // instruction currently held in EX.
       val rasPred = RegNextWhen(returnPrediction, !arbitration.isStuck) init(False)
       val f = inst(14 downto 12)
-      // Compare the forwarded operands in parallel with the ALU carry chain.
-      val equal = (0 until 32 by 2).map { i =>
-        Cells.lut(0x8421, input(RS1)(i), input(RS1)(i+1), input(RS2)(i), input(RS2)(i+1))
-      }.reduce(_ && _)
+      // BEQ/BNE use the same two forwarded registers as XOR. The ALU
+      // selects XOR for these instructions and SLT is inactive. Compare
+      // before CSR/DSP writeback, independently of the add/sub carry chain.
+      // The zero test is only consumed for funct3 000/001. Signed and
+      // unsigned comparisons still select SRC_LESS below. If a future
+      // decoder changes the branch operands or the logic function encoding,
+      // also check branch_alu_tb, which leaves those controls unforced.
+      // No branch writes the computed logic word to the register file.
+      val equal = !input(pipeline.service(classOf[AreaMul]).LOGIC_OR_SLT).orR
       val compare = Mux(!f(2) && !f(1), equal, input(SRC_LESS)) ^
         (f(0) && (f(2) || !f(1)))
       val taken = ctrl === BranchCtrlEnum.JAL || ctrl === BranchCtrlEnum.JALR ||
@@ -146,7 +151,13 @@ class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
       val sum = {
         val next = predictedBase + delta.asUInt.resize(width)
         val corrected = targetBase.resize(width) + offset.asUInt.resize(width)
-        Mux(redirect, corrected(width-1 downto 2), next(width-1 downto 2)) @@ U"00"
+        // Keep a single redirect decision shared by all PC bits. Inferring
+        // this mux lets Gowin duplicate the comparison in the address cone.
+        val selected = UInt(width bits)
+        selected(1 downto 0) := U"00"
+        for (i <- 2 until width)
+          selected(i) := Cells.lut(0xcaca, next(i), corrected(i), redirect, False)
+        selected
       }
       execute.insert(branch.BRANCH_CALC) := sum.resize(32)
       predictionJumpInterface.payload.removeAssignments() := sum.resize(32)

@@ -65,6 +65,7 @@ def read_run(version, folder):
             'V4.8.34': ('single', '0f1be84459c3a51739b5cb4f05d274b4c6a14e39c23453402beb3e2c479d1132'),
             'V4.8.35': ('single', '0f1be84459c3a51739b5cb4f05d274b4c6a14e39c23453402beb3e2c479d1132'),
             'V4.8.36': ('single', '0f1be84459c3a51739b5cb4f05d274b4c6a14e39c23453402beb3e2c479d1132'),
+            'V4.8.37': ('single', '0f1be84459c3a51739b5cb4f05d274b4c6a14e39c23453402beb3e2c479d1132'),
         }
         if version not in allowed or (proof['mode'], proof['image_sha256']) != allowed[version] or proof['rtl'] != rtl or (proof['cycles'], proof['retired']) != (260113, 250881):
             raise ValueError(f'{version} invalid controlled CoreMark evidence')
@@ -89,6 +90,10 @@ def write_ledger(path, runs, experiments=False):
         rows[name] = read_run(name, folder)
     for row in rows.values():
         row.setdefault('coremark_comparison', 'historical_unverified')
+        # Only show a board-clock estimate if the global Fmax supports it.
+        row['estimated_coremark_at_27mhz'] = (
+            f"{27_000_000 / int(row['coremark_cycles']):.2f}"
+            if float(row['fmax_mhz']) >= 27 else '')
     if not experiments:
         rows = dict(sorted(rows.items(), key=lambda p: tuple(map(int, p[0][1:].split('.')))))
     with path.open('w', encoding='utf-8-sig', newline='') as f:
@@ -105,11 +110,11 @@ def write_ledger(path, runs, experiments=False):
         label = f'[{v}]({url})' if not experiments and (path.parent / url).exists() else v
         lines.append(('|' + label + '|{cpu_lut} / {cpu_ff} / {cpu_alu}|{soc_lut} / {soc_ff} / {soc_alu}|{soc_cls}|{fmax_mhz}|').format(**r))
     lines += ['', '## RTL 仿真周期与分数', '',
-              'CoreMark 为 2 KiB 单次迭代，分数按 1,000,000 ÷ 周期换算，供版本比较，未满足官方 10 秒运行要求。Dhrystone 2.1 以 50,000 次计分，DMIPS/MHz = 50,000 × 1,000,000 ÷ 周期 ÷ 1,757。100 次只作短回归。末两列用未舍入的每 MHz 分数乘 Fmax，属于理论估算，未在该频率上板实测。', '',
-              '|版本|CoreMark 周期|CoreMark/MHz|Dhrystone 100 次周期|Dhrystone 50000 次周期|DMIPS/MHz|估算 CoreMark @ Fmax|估算 DMIPS @ Fmax|',
-              '|---|---:|---:|---:|---:|---:|---:|---:|']
+              'CoreMark 为 2 KiB 单次迭代，分数按 1,000,000 ÷ 周期换算，供版本比较，未满足官方 10 秒运行要求。Dhrystone 2.1 以 50,000 次计分，DMIPS/MHz = 50,000 × 1,000,000 ÷ 周期 ÷ 1,757。100 次只作短回归。27 MHz 总分按 27,000,000 ÷ 周期估算，全局 Fmax 低于 27 MHz 的版本留空。末两列用未舍入的每 MHz 分数乘 Fmax，属于理论估算，未在该频率上板实测。', '',
+              '|版本|CoreMark 周期|CoreMark/MHz|估算 CoreMark @ 27 MHz|Dhrystone 100 次周期|Dhrystone 50000 次周期|DMIPS/MHz|估算 CoreMark @ Fmax|估算 DMIPS @ Fmax|',
+              '|---|---:|---:|---:|---:|---:|---:|---:|---:|']
     for r in reversed(rows.values()):
-        lines.append('|{version}|{coremark_cycles}|{coremark_per_mhz}|{dhrystone_100_cycles}|{dhrystone_50000_cycles}|{dmips_per_mhz}|{estimated_coremark_at_fmax}|{estimated_dmips_at_fmax}|'.format(**r))
+        lines.append('|{version}|{coremark_cycles}|{coremark_per_mhz}|{estimated_coremark_at_27mhz}|{dhrystone_100_cycles}|{dhrystone_50000_cycles}|{dmips_per_mhz}|{estimated_coremark_at_fmax}|{estimated_dmips_at_fmax}|'.format(**r))
     if not experiments:
         lines += ['', 'CoreMark 跨版本比较须核对 CSV 的 coremark_comparison。V4.8.29–31 的受控复测见 [CoreMark 一致性报告](coremark_control.md)。未核对镜像的历史结果不可直接混用。Dhrystone 复测见 [一致性报告](dhrystone_control.md)。']
         lines += ['', 'V4.6.2 来自交付版基线复测，长测取单独的仿真日志。其余各行均核对该版 RTL、tests.json 和三份仿真日志。CSV 保留 RTL SHA-256。', '',

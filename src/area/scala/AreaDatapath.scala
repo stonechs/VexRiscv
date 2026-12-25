@@ -191,7 +191,9 @@ class AreaAlu(shift: AreaShift, mul: AreaMul, csr: AreaCsr) extends IntAluPlugin
       val func = input(ALU_BITWISE_CTRL)
       val useAnd = bitOp && func === AluBitwiseCtrlEnum.AND
       val useOr = bitOp && func === AluBitwiseCtrlEnum.OR
-      val codeLo = bitOp && !useOr
+      // For BEQ/BNE, codeHi is zero and setting codeLo selects XOR.
+      // Other branches use SRC_LESS and never write a register.
+      val codeLo = (bitOp && !useOr) || input(BRANCH_CTRL) === BranchCtrlEnum.B
       val codeHi = useAnd || useOr
       val logic = Bits(32 bits)
       // INIT nibbles from 00 to 11: zero, XOR, OR, AND.

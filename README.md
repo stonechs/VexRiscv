@@ -1,14 +1,23 @@
 # Murax Tang Nano 4K
 
-当前 area 版本为 **V4.8.36**。[交付件](dist/V4.8.36/README.md) · [版本报告](docs/official_v4836.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
+当前 area 版本为 **V4.8.37**。[交付件](dist/V4.8.37/README.md) · [版本报告](docs/official_v4837.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
 
 从 [GenerateArea.scala](src/area/scala/GenerateArea.scala) 生成完整 MuraxJtag。CPU 和定时器逻辑均在 [Scala 源码](src/area/scala) 中维护。板级 JTAG 位于 [src/v4835/rtl](src/v4835/rtl)。工具链要求见 [V4.8.22 构建说明](docs/official_v4822.md#构建与回归)。
 
 ```powershell
 ./build.ps1 -GenerateOnly
 ./build.ps1
-python -B script/release_v4836/test.py
+python -B script/release_v4837/test.py
 ```
+
+V4.8.37 让 BEQ/BNE 复用整数 ALU 的异或结果，每个有效 PC 位用一个 LUT4 选择预测或纠错地址。CPU 为 620 LUT、137 FF、56 ALU。整机为 986 LUT、268 FF、60 ALU、632 CLS、8 BSRAM、2 DSP。全局 Fmax 为 27.256 MHz，板级时钟仍为 27 MHz。详见[版本报告](docs/official_v4837.md)。
+
+|版本|CoreMark 周期|CoreMark/MHz|27 MHz 总分估算|Fmax 总分估算|
+|---|---:|---:|---:|---:|
+|V4.8.37|260113|3.8445|103.80|104.79|
+|V4.8.36|260113|3.8445|103.80|108.40|
+
+总分由相同固件的单次 RTL 仿真周期折算，供版本对比。使用 `./build.ps1 -V4836` 复建 [V4.8.36](docs/official_v4836.md)。
 
 V4.8.36 并行计算预测 PC 和 EX 纠错地址，提前计算返回预测，分组判断分支操作数是否相等。全局 Fmax 从 21.628 提升至 **28.196 MHz**，超过 25 MHz 目标。板上 PLL 仍输出 27 MHz，布线后 Setup 和 Hold 均无违规。整机 1001 LUT、268 FF、60 ALU、633 CLS、8 BSRAM、2 DSP。沿用 V4.8.35 板级 RTL 和固件，时序约束见 [V4.8.36 SDC](src/v4836/rtl/murax_tangnano4k_jtag.sdc)。
 
