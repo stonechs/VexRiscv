@@ -1,14 +1,18 @@
 # Murax Tang Nano 4K
 
-当前 area 版本为 **V4.8.41**。[交付件](dist/V4.8.41/README.md) · [版本报告](docs/official_v4841.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
+当前 area 版本为 **V4.8.42**。[交付件](dist/V4.8.42/README.md) · [版本报告](docs/official_v4842.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
 
 从 [GenerateArea.scala](src/area/scala/GenerateArea.scala) 生成完整 MuraxJtag。CPU 和定时器逻辑均在 [Scala 源码](src/area/scala) 中维护。板级 JTAG 位于 [src/v4835/rtl](src/v4835/rtl)。工具链要求见 [V4.8.22 构建说明](docs/official_v4822.md#构建与回归)。
 
 ```powershell
 ./build.ps1 -GenerateOnly
 ./build.ps1
-python -B script/release_v4841/test.py
+python -B script/release_v4842/test.py
 ```
+
+V4.8.42 合并取指偏移译码，预测与纠错共享高 10 位 PC 加法器。CPU 为 580 LUT、137 FF、45 ALU。整机为 947 LUT、267 FF、50 ALU、605 CLS、8 BSRAM、2 DSP。全局 Fmax 为 25.088 MHz，未满足板级 27 MHz。CoreMark 为 3.8445/MHz，按 Fmax 折算 96.45 分。Dhrystone 100 次为 1.4893 DMIPS/MHz。[版本报告](docs/official_v4842.md) · [实验对比](docs/experiments_v4842.csv)
+
+使用 `./build.ps1 -V4841` 复建 [V4.8.41](docs/official_v4841.md)。
 
 V4.8.41 复用整数加法器高位输入，将 RS1 高位清零并入旁路选择。CPU 为 607 LUT、137 FF、49 ALU。整机为 962 LUT、267 FF、56 ALU、604 CLS、8 BSRAM、2 DSP。全局 Fmax 为 24.925 MHz，未满足板级 27 MHz。[版本报告](docs/official_v4841.md) · [实验对比](docs/experiments_v4841.csv)
 

@@ -121,6 +121,9 @@ class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
 
       // Compute sequential fetch and B/J prediction in parallel with EX
       // corrections and JALR. A stalled Decode must never redirect twice.
+      // Keep a separate low sum for each path, including JALR bits 1:0.
+      // On the 8 KiB board this leaves bits 12:3 for one shared adder.
+      val cut = scala.math.max(3, width - 10)
       val di = Riscv.IMM(decode.input(INSTRUCTION))
       // Test bit 31 directly, without depending on a sign-extension
       // temporary that can remain unknown at time zero in event simulation.
@@ -136,24 +139,53 @@ class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
       val jal = decode.input(BRANCH_CTRL) === BranchCtrlEnum.JAL
       // A predicted non-JAL is either a backward conditional branch or a
       // return. The latter already has its target in rasTop, so add zero.
-      val delta = Mux(predict && jal, di.j_sext, B(0,32 bits)) |
-        Mux(predict && !jal && !branch.returnPrediction, di.b_sext, B(0,32 bits)) |
-        ((!predict && fetchPc.inc) ## B"00").resize(32)
+      val delta = {
+        val on = predict && !branch.returnPrediction
+        val x = Mux(jal, di.j_sext, di.b_sext)
+        Mux(on, x, B(0,32 bits)) | ((!predict && fetchPc.inc) ## B"00").resize(32)
+      }
       val ex = execute.input(INSTRUCTION)
       val ei = Riscv.IMM(ex)
       val ctrl = execute.input(BRANCH_CTRL)
       val indirect = ctrl === BranchCtrlEnum.JALR
-      val targetBase = Mux(indirect, execute.input(RS1).asUInt, execute.input(PC))
-      val offset = Mux(indirect, ei.i_sext,
-        Mux(AreaPrediction.taken(ctrl, ex), B(4,32 bits),
-          Mux(ctrl === BranchCtrlEnum.JAL, ei.j_sext, ei.b_sext)))
+      // Drive each dedicated high mux with two LUT4s. One chooses the EX
+      // base here, the other chooses the Decode PC or RAS top below.
+      val targetBase = {
+        val t = UInt(32 bits)
+        for (i <- 0 until 32) {
+          if (i >= cut && i < width)
+            t(i) := Cells.lut(0xcaca, execute.input(PC)(i), execute.input(RS1)(i), indirect, False)
+          else t(i) := Mux(indirect, execute.input(RS1)(i), execute.input(PC)(i))
+        }
+        t
+      }
+      // Wrong taken predictions resume at PC+4. Otherwise B, J and I
+      // share immediate bits 10:5, and J/I also share bits 4:1.
+      // Do not clear bit 0 of the JALR immediate before addition.
+      val offset = {
+        val keep = !AreaPrediction.taken(ctrl, ex)
+        val j = ctrl === BranchCtrlEnum.JAL
+        val jOrI = indirect || j
+        val x = Mux(indirect, ei.i_sext, Mux(j, ei.j_sext, ei.b_sext))
+        Mux(keep, x(31 downto 11), B(0,21 bits)) ##
+          Mux(keep, ex(30 downto 25), B(0,6 bits)) ##
+          Mux(keep, Mux(jOrI, ex(24 downto 21), ex(11 downto 8)), B"0010") ##
+          (indirect && ex(20))
+      }
       val redirect = branch.jumpInterface.valid
       val predictedReturn = predict && branch.returnPrediction
-      val predictedBase = Mux(predictedReturn, branch.rasTop.resize(32), decode.input(PC)).resize(width)
+      val predictedBase = {
+        val p = UInt(width bits)
+        for (i <- 0 until width) {
+          if (i >= cut)
+            p(i) := Cells.lut(0xcaca, decode.input(PC)(i), branch.rasTop(i), predictedReturn, False)
+          else p(i) := Mux(predictedReturn, branch.rasTop(i), decode.input(PC)(i))
+        }
+        p
+      }
       // Compute both low sums before the branch decision. With a 13-bit PC
-      // these are bits 5:0. Keep the carry from both JALR alignment bits.
+      // these are bits 2:0. Keep the carry from both JALR alignment bits.
       val sum = {
-        val cut = scala.math.max(3, width - 7)
         val loN = predictedBase(cut-1 downto 0) +^ delta(cut-1 downto 0).asUInt
         val loC = targetBase(cut-1 downto 0) +^ offset(cut-1 downto 0).asUInt
         val lo = UInt((cut+1) bits)
@@ -164,7 +196,12 @@ class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
         // Select the operands and carry from the same path. Appending the
         // carry and a constant one injects carry into the shared high adder:
         // ((2*base + carry) + (2*diff + 1)) >> 1 = base + diff + carry.
-        val base = Mux(redirect, targetBase(width-1 downto cut), predictedBase(width-1 downto cut))
+        val base = {
+          val v = UInt((width-cut) bits)
+          for (i <- cut until width)
+            v(i-cut) := Cells.wide(predictedBase(i), targetBase(i), redirect)
+          v
+        }
         val diff = Mux(redirect, offset(width-1 downto cut), delta(width-1 downto cut)).asUInt
         val hi = (base @@ lo(cut)) + (diff @@ True)
         hi(width-cut downto 1) @@ lo(cut-1 downto 0)

@@ -6,7 +6,7 @@ import vexriscv.plugin._
 
 import vexriscv.plugin.IntAluPlugin._
 
-// These two cells are physical Gowin primitives. The rest of the CPU, including
+// These cells are physical Gowin primitives. The rest of the CPU, including
 // the shared signed multiplier, is elaborated as ordinary SpinalHDL logic.
 private class GowinLut(table: Int) extends BlackBox {
   setDefinitionName("LUT4")
@@ -20,7 +20,19 @@ private class AddSubBit extends BlackBox {
   val I0, I1, I3, CIN = in Bool()
   val SUM, COUT = out Bool()
 }
+private class WideMux extends BlackBox {
+  setDefinitionName("MUX2_LUT5")
+  val I0, I1, S0 = in Bool()
+  val O = out Bool()
+}
 private object Cells {
+  def wide(a: Bool, b: Bool, sel: Bool): Bool = {
+    val cell = new WideMux
+    cell.I0 := a
+    cell.I1 := b
+    cell.S0 := sel
+    cell.O
+  }
   def lut(table: Int, a: Bool, b: Bool, c: Bool, d: Bool): Bool = {
     val cell = new GowinLut(table)
     cell.I0 := a
