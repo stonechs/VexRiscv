@@ -17,7 +17,8 @@ top = "jtag_user1_word_loader_sync_tb"
 with tempfile.TemporaryDirectory() as tmp:
     for image in build.glob("MuraxJtag.v_*.bin"):
         shutil.copy2(image, tmp)
-    cmd = [suite / "bin/iverilog.exe", "-g2012", "-DSYNTHESIS", "-DJTAG_ACK_DURING_DROP",
+    dsp = ["-DAREA_DSP_REG"] if "MULT36X36" in (build / "MuraxJtag.v").read_text() else []
+    cmd = [suite / "bin/iverilog.exe", "-g2012", "-DSYNTHESIS", *dsp, "-DJTAG_ACK_DURING_DROP",
            "-s", top, "-P", top + ".USER2_SCAN_WIDTH=8",
            "-P", top + ".USER2_SYS_SYNC=1", "-P", top + ".RAM_RESULTS=0",
            "-o", "ack.vvp", build / "MuraxJtag.v", ide / "simlib/gw1n/prim_sim.v",

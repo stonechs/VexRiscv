@@ -60,10 +60,16 @@ class AreaPipeline(bus: DBusSimplePlugin, csr: AreaCsr, src: AreaSrc,
       ex(shift.SHIFT_CTRL, matches(0x7054,0x5010) ##
         (matches(0x40003054,0x40001010) || matches(0x02007054,0x1010)))
       ex(mul.IS_MUL, matches(0x02000074,0x02000030))
-      ex(bus.MEMORY_ENABLE, matches(0x58,0))
+      // Predecode the bus and CSR enables alongside the instruction register.
+      // Use the identical stall enable so controls remain paired with EX.
+      val di = decode.output(INSTRUCTION)
+      val accept = !execute.arbitration.isStuck
+      def early[T <: Data](key: Stageable[T], value: Bool): Unit =
+        drive(execute, key, RegNextWhen(value, accept).asBits)
+      early(bus.MEMORY_ENABLE, (di & B(0x58,32 bits)) === B(0,32 bits))
       ex(bus.MEMORY_STORE, i(5))
-      ex(csr.ENV_CTRL, matches(0x00103050,0x50))
-      ex(csr.IS_CSR, i(6) && i(4) && i(13 downto 12).orR)
+      early(csr.ENV_CTRL, (di & B(0x00103050,32 bits)) === B(0x50,32 bits))
+      early(csr.IS_CSR, di(6) && di(4) && di(13 downto 12).orR)
       ex(csr.CSR_WRITE_OPCODE, !(i(13) && !i(19 downto 15).orR))
       ex(csr.CSR_READ_OPCODE, i(13 downto 7) =/= B(0x20,7 bits))
       ex(RS1_USE, matches(0x44,0) || matches(0x18,0) || matches(0x6004,0x2000) || matches(0x5004,0x1000))
@@ -84,20 +90,21 @@ class AreaPipeline(bus: DBusSimplePlugin, csr: AreaCsr, src: AreaSrc,
       // the address lane, as their writeback comes from the load formatter.
       val advance = !memory.arbitration.isStuck
       val data = execute.input(mul.EX_RESULT)
-      drive(memory, BYPASSABLE_MEMORY_STAGE, RegNextWhen(execute.input(mul.READY), advance).asBits)
+      // Valid writes are ready in MEM; loads still wait for bus firing in
+      // AreaHazard. Stores finish when their command is accepted in EX.
+      drive(memory, BYPASSABLE_MEMORY_STAGE, B"1")
       val access = execute.input(bus.MEMORY_ENABLE)
-      val lane = Mux(access, execute.output(bus.MEMORY_ADDRESS_LOW).asBits, data(1 downto 0))
-      drive(memory, REGFILE_WRITE_DATA, RegNextWhen(data(31 downto 2) ## lane, advance))
-      drive(memory, bus.MEMORY_ADDRESS_LOW, memory.input(REGFILE_WRITE_DATA)(1 downto 0))
+      // The registered DSP holds the shared result and the bus address sum.
+      drive(memory, REGFILE_WRITE_DATA, data)
+      drive(memory, bus.MEMORY_ADDRESS_LOW, data(1 downto 0))
 
-      // 00 ordinary, 01 bus, 11 return. The subtype bit means store for
-      // a bus access and machine privilege for a return.
+      // Only return needs the CSR subtype in MEM. Stores have already
+      // completed their command in EX; only loads wait for a response.
       val ret = execute.input(csr.ENV_CTRL) === csr.EnvCtrlEnum.XRET
-      val kind = RegNextWhen(ret ## (ret || access), advance)
-      execute.insert(csr.SUBTYPE) := Mux(access, execute.input(bus.MEMORY_STORE), i(29 downto 28).andR)
-      drive(memory, bus.MEMORY_ENABLE, (kind === B"01").asBits)
-      drive(memory, bus.MEMORY_STORE, memory.input(csr.SUBTYPE).asBits)
-      drive(memory, csr.ENV_CTRL, (kind === B"11").asBits)
+      execute.insert(csr.SUBTYPE) := i(29 downto 28).andR
+      drive(memory, csr.ENV_CTRL, RegNextWhen(ret, advance).asBits)
+      drive(memory, bus.MEMORY_ENABLE, RegNextWhen(access && !execute.input(bus.MEMORY_STORE), advance).asBits)
+      drive(memory, bus.MEMORY_STORE, B"0")
     }
   }
 }

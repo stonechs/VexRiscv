@@ -91,8 +91,10 @@ asm+=['li t1,0x80000001','li t0,0x2000','sw t1,0(t0)','3: j 3b',
 def call(cmd,cwd,log):
     run(cmd,cwd,log)
 trap=os.environ.get('BYPASS_TRAP')=='1'
-(here/'hazards.S').write_text((root/'tests/area_trap.S').read_text() if trap else '\n'.join(asm)+'\n')
-march='rv32im_zicsr' if trap else 'rv32im'
+custom=os.environ.get('BYPASS_ASM')
+(here/'hazards.S').write_text(Path(custom).read_text() if custom else
+                              (root/'tests/area_trap.S').read_text() if trap else '\n'.join(asm)+'\n')
+march='rv32im_zicsr' if trap or custom else 'rv32im'
 call([gcc/'riscv-none-elf-gcc.exe','-march='+march,'-mabi=ilp32','-mno-relax','-nostdlib','-Wl,--no-relax','-T',root/'script/release_v442/split4k.ld','hazards.S','-o','hazards.elf'],here,'build.log')
 call([gcc/'riscv-none-elf-objcopy.exe','-O','binary','hazards.elf','hazards.bin'],here,'copy.log')
 b=(here/'hazards.bin').read_bytes()
@@ -126,7 +128,7 @@ for variant,candidate in (('baseline',baseline),('candidate',rtl)):
     flags=['-DAREA_TRAP'] if trap else []
     if 'AreaRegFile_src' in design.read_text():
         flags+=['-DRF_FALL_WRITE']
-    if 'ALU54D' in design.read_text():
+    if 'ALU54D' in design.read_text() or 'MULT36X36' in design.read_text():
         flags+=['-DAREA_DSP_REG']
     if zero_boot and by_retire:
         flags+=['-DRF_ZERO_BOOT']

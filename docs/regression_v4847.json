@@ -1,0 +1,178 @@
+{
+  "rtl_sha256": "dc64c359f47674ca6803651a33d5eb6c74508a554f02629f84268b66dea3be0d",
+  "phases": [
+    {
+      "name": "shared",
+      "category": "unit",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 2.601,
+      "log": "D:\\CodexWork\\Vex\\area_worktree\\build\\v4847_soc\\regression_v4847\\shared.log"
+    },
+    {
+      "name": "writeback",
+      "category": "unit",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 2.157,
+      "log": "D:\\CodexWork\\Vex\\area_worktree\\build\\v4847_soc\\regression_v4847\\writeback.log"
+    },
+    {
+      "name": "fetch",
+      "category": "unit",
+      "cases": 9,
+      "status": "PASS",
+      "seconds": 53.344,
+      "log": "D:\\CodexWork\\Vex\\area_worktree\\build\\v4847_soc\\regression_v4847\\fetch.log"
+    },
+    {
+      "name": "datapath",
+      "category": "unit",
+      "cases": 2,
+      "status": "PASS",
+      "seconds": 9.456,
+      "log": "D:\\CodexWork\\Vex\\area_worktree\\build\\v4847_soc\\regression_v4847\\datapath.log"
+    },
+    {
+      "name": "csr",
+      "category": "integration",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 2.335,
+      "log": "D:\\CodexWork\\Vex\\area_worktree\\build\\v4847_soc\\regression_v4847\\csr.log"
+    },
+    {
+      "name": "memory",
+      "category": "integration",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 3.603,
+      "log": "D:\\CodexWork\\Vex\\area_worktree\\build\\v4847_soc\\regression_v4847\\memory.log"
+    },
+    {
+      "name": "pc_proof",
+      "category": "formal",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 0.568,
+      "log": "D:\\CodexWork\\Vex\\area_worktree\\build\\v4847_soc\\regression_v4847\\pc_proof.log"
+    },
+    {
+      "name": "timer",
+      "category": "formal",
+      "cases": 2,
+      "status": "PASS",
+      "seconds": 0.906,
+      "log": "D:\\CodexWork\\Vex\\area_worktree\\build\\v4847_soc\\regression_v4847\\timer.log"
+    },
+    {
+      "name": "lut_proof",
+      "category": "unit",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 0.345,
+      "log": "D:\\CodexWork\\Vex\\area_worktree\\build\\v4847_soc\\regression_v4847\\lut_proof.log"
+    },
+    {
+      "name": "lint",
+      "category": "static",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 3.009,
+      "log": "D:\\CodexWork\\Vex\\area_worktree\\build\\v4847_soc\\regression_v4847\\lint.log"
+    },
+    {
+      "name": "system",
+      "category": "integration",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 36.922,
+      "log": "D:\\CodexWork\\Vex\\area_worktree\\build\\v4847_soc\\regression_v4847\\system.log"
+    },
+    {
+      "name": "apb",
+      "category": "integration",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 0.367,
+      "log": "D:\\CodexWork\\Vex\\area_worktree\\build\\v4847_soc\\regression_v4847\\apb.log"
+    },
+    {
+      "name": "jtag_ack",
+      "category": "integration",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 3.411,
+      "log": "D:\\CodexWork\\Vex\\area_worktree\\build\\v4847_soc\\regression_v4847\\jtag_ack.log"
+    },
+    {
+      "name": "build",
+      "category": "build",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 0.111,
+      "log": "D:\\CodexWork\\Vex\\area_worktree\\build\\v4847_soc\\regression_v4847\\build.log"
+    }
+  ],
+  "categories": {
+    "build": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "unclassified": 0,
+      "skipped": 0,
+      "pass_rate": 1.0,
+      "seconds": 0.111
+    },
+    "formal": {
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "unclassified": 0,
+      "skipped": 0,
+      "pass_rate": 1.0,
+      "seconds": 1.474
+    },
+    "integration": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "unclassified": 0,
+      "skipped": 0,
+      "pass_rate": 1.0,
+      "seconds": 46.638
+    },
+    "static": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "unclassified": 0,
+      "skipped": 0,
+      "pass_rate": 1.0,
+      "seconds": 3.009
+    },
+    "unit": {
+      "total": 14,
+      "passed": 14,
+      "failed": 0,
+      "unclassified": 0,
+      "skipped": 0,
+      "pass_rate": 1.0,
+      "seconds": 67.903
+    }
+  },
+  "seconds": 119.138,
+  "system_subtests": {
+    "coremark": 260113,
+    "dhrystone_100": 38215,
+    "store_cmp": "PASS",
+    "mulshift": "PASS",
+    "exhaustive": "PASS",
+    "bypass_pipeline": "PASS",
+    "trap_return": "PASS",
+    "jtag": "PASS",
+    "jtag_status8": "PASS"
+  },
+  "coverage": null,
+  "coverage_note": "No RTL coverage instrumentation enabled"
+}

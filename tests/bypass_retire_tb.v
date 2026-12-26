@@ -10,7 +10,7 @@ reg [2:0] pending=0;
 wire resp=pending==1;
 wire iready=r[2] | r[6];
 wire dready=(r[1] | r[4]) && pending==0;
-integer h1=0,h2=0,db=0,priorityhit=0,clocks=0,commits=0,exhold=0,waits=0,busy=0,loads=0,i;
+integer h1=0,h2=0,db=0,priorityhit=0,clocks=0,commits=0,exhold=0,waits=0,busy=0,loads=0,i,byte_idx;
 always #5 clk=~clk;
 initial begin
     $readmemh("rom.hex",rom);
@@ -127,7 +127,10 @@ always @(posedge clk) if (!rst) begin
           $display("CYCLE %0d",clocks);
 `endif
           $display("STORE %h %h %h",g.dBus_cmd_payload_address,g.dBus_cmd_payload_mask,g.dBus_cmd_payload_data);
-          ram[g.dBus_cmd_payload_address[11:2]]<=g.dBus_cmd_payload_data;
+          for (byte_idx=0; byte_idx<4; byte_idx=byte_idx+1)
+            if (g.dBus_cmd_payload_mask[byte_idx])
+              ram[g.dBus_cmd_payload_address[11:2]][8*byte_idx +: 8] <=
+                g.dBus_cmd_payload_data[8*byte_idx +: 8];
           if (g.dBus_cmd_payload_address==32'h2000) begin
               if (g.dBus_cmd_payload_data!==32'h80000001 || commits<100) $fatal(1,"failed status or coverage");
               $display("PASS clocks=%0d commits=%0d EXheld=%0d reads=%0d responseWait=%0d commandWait=%0d",clocks,commits+g.memory_arbitration_isFiring,exhold,loads,waits,busy);
