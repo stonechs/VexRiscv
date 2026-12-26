@@ -154,8 +154,16 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int, socDsp: Int) extends Compo
     // The board wrapper holds the SoC in reset while the loader owns RAM.
     ramBus.cmd.valid := Mux(io.loaderHold, io.loaderCyc && loaderAddressValid && loaderData, cpuRamBus.cmd.valid)
     ramBus.cmd.address := Mux(io.loaderHold, io.loaderAdr, cpuRamBus.cmd.address)
-    ramBus.cmd.data := (if (socDsp == 3) WriteSelector(io.loaderHold, io.loaderDat, cpuRamBus.cmd.data)
-                        else Mux(io.loaderHold, io.loaderDat, cpuRamBus.cmd.data))
+    if (socDsp == 3) {
+      ramBus.cmd.data := WriteSelector(io.loaderHold, io.loaderDat, cpuRamBus.cmd.data)
+    } else {
+      // Bits 31:8 already pass through a LUT to replicate SB/SH lanes.
+      // Pair its output with the loader scan FF via the local wide mux.
+      // The low byte comes directly from BSRAM and needs a normal mux.
+      ramBus.cmd.data(7 downto 0) := Mux(io.loaderHold, io.loaderDat(7 downto 0), cpuRamBus.cmd.data(7 downto 0))
+      for (i <- 8 until 32)
+        ramBus.cmd.data(i) := Cells.wide(cpuRamBus.cmd.data(i), io.loaderDat(i), io.loaderHold)
+    }
     ramBus.cmd.mask := Mux(io.loaderHold, io.loaderSel, cpuRamBus.cmd.mask)
     ramBus.cmd.write := Mux(io.loaderHold, io.loaderWe, cpuRamBus.cmd.write)
     cpuRamBus.cmd.ready := !io.loaderHold && ramBus.cmd.ready

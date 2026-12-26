@@ -182,11 +182,11 @@ class AreaSrc(pcWidth: Int) extends SrcPlugin(executeInsertion = true) {
       val altLow = Mux(inst(2), input(PC)(4 downto 0).asBits, lowImm)
       for (i <- 0 until 5)
         b(i) := Cells.lut(0x00ca, altLow(i), input(RS2)(i), rs, zero)
-      // I and S share bits 10:5. Combine them with the mutually exclusive
-      // PC source first, then OR in the register when selected.
+      // I and S share bits 10:5. Gate the register and immediate in
+      // one LUT, then take the registered PC on the dedicated mux.
       for (i <- 5 to 10) {
-        val alt = Cells.lut(0xf888, pc, input(PC)(i), im, inst(i+20))
-        b(i) := alt || (rs && input(RS2)(i))
+        val alt = Cells.lut(0xf888, rs, input(RS2)(i), im, inst(i+20))
+        b(i) := Cells.wide(alt, input(PC)(i), pc)
       }
       val fill = !(rs || pc)
       val pick = rs || (im && inst(31))

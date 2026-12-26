@@ -29,7 +29,12 @@ class MuraxCompactTimer(useDsp: Boolean) extends Component {
     tick.RESET := start || ClockDomain.current.isResetActive
     tick.DOUT(31 downto 0).asUInt
   } else {
-    val counter = Reg(UInt(32 bits)) init(0)
+    // systemReset is generated and stretched in this same clock domain.
+    // Share the synchronous FF reset with APB start, leaving each group's
+    // enable and four-bit increment independent of the clear condition.
+    val countDomain = ClockDomain.current.copy(
+      config = ClockDomain.current.config.copy(resetKind = SYNC))
+    val counter = countDomain(Reg(UInt(32 bits)) init(0))
     // Clear wins over a carry. Before the first start all bits are zero,
     // so only the lowest group needs an explicit running enable.
     // Every group sees the old count on the same edge, including at wrap.

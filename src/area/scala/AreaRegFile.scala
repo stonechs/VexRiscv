@@ -28,8 +28,14 @@ class AreaRegFile extends RegFilePlugin(vexriscv.plugin.SYNC, zeroBoot = true, x
       val first = UInt(5 bits)
       for (i <- 0 until 5)
         first(i) := Cells.lut(0xf888, di(15+i), fromDecode, ex(15+i), fromEx)
-      val src = Mux(stalled, ex, di)
-      val second = Mux(src(2), src(19 downto 15), src(24 downto 20))
+      // Select the JALR base independently on both sides of the
+      // stall mux. A stalled instruction must re-read its own address.
+      def secondTag(i: Bits) = Mux(i(2), i(19 downto 15), i(24 downto 20))
+      val nextTag = secondTag(di)
+      val heldTag = secondTag(ex)
+      val second = Bits(5 bits)
+      for (i <- 0 until 5)
+        second(i) := Cells.wide(nextTag(i), heldTag(i), stalled)
       execute.insert(RS1) := rf.readSync(first)
       execute.insert(RS2) := rf.readSync(second.asUInt)
 
