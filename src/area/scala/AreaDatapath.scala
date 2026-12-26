@@ -133,11 +133,10 @@ class AreaSrc(pcWidth: Int) extends SrcPlugin(executeInsertion = true) {
       val inst = input(INSTRUCTION)
       val imm = Riscv.IMM(inst)
       val s1 = input(SRC1_CTRL)
-      val s2 = input(SRC2_CTRL)
       val a = insert(SRC1)
       // Scope the temporary to the low slice so SpinalHDL can inline it.
       locally {
-        val lower = Mux(s1 === Src1CtrlEnum.RS, input(RS1), B(0,32 bits)) |
+        val lower = input(RS1) |
              Mux(s1 === Src1CtrlEnum.PC_INCREMENT, B(4,32 bits), B(0,32 bits)) |
              Mux(s1 === Src1CtrlEnum.IMU, imm.u, B(0,32 bits)) |
              Mux(s1 === Src1CtrlEnum.URS1, inst(19 downto 15).resize(32), B(0,32 bits))
@@ -145,28 +144,24 @@ class AreaSrc(pcWidth: Int) extends SrcPlugin(executeInsertion = true) {
         // low PC and U-immediate can still carry into the relocated bits.
         a(upperStart-1 downto 0) := lower(upperStart-1 downto 0)
       }
-      if (upperStart < 32) {
-        // The removed RS1 bypass mux used to gate these bits for PC/U-immediates.
-        a(31 downto upperStart) := Mux(s1 === Src1CtrlEnum.RS,
-          input(RS1)(31 downto upperStart), B(0, (32 - upperStart) bits))
-      }
+      // For PC+4 and U-type additions, port 1 reads x0. Keep a single
+      // full-width carry chain and connect its upper A bits directly.
+      if (upperStart < 32) a(31 downto upperStart) := input(RS1)(31 downto upperStart)
 
       // Upper immediate bits/sign extension and LUI zeroing share LUTs.
       val b = insert(SRC2)
       val zero = input(SRC2_FORCE_ZERO)
-      val rs = s2 === Src2CtrlEnum.RS && !zero
-      val pc = s2 === Src2CtrlEnum.PC && !zero
-      val im = (s2 === Src2CtrlEnum.IMI || s2 === Src2CtrlEnum.IMS) && !zero
-      // Prepare PC / S-type / I-type data before RS2 arrives.
-      // One final LUT chooses RS2 and handles zeroing. The independent
-      // shift amount selector remains unchanged.
-      val storeOrPc = Mux(inst(2), input(PC)(4 downto 0).asBits, inst(11 downto 7))
-      locally {
-        val pickRs = !s2.asBits.msb && inst(5)
-        val alt = Mux(s2.asBits.msb, storeOrPc, inst(24 downto 20))
-        for (i <- 0 until 5)
-          b(i) := Cells.lut(0x00ca, alt(i), input(RS2)(i), pickRs, zero)
-      }
+      // OP and BRANCH consume rs2. I and S immediates share bits 10:5.
+      // Jumps and AUIPC use PC, while LUI clears the low PC slice.
+      val rs = !inst(2) && inst(5) && (inst(6) || inst(4))
+      val pc = inst(2) && !zero
+      val im = !inst(2) && !rs
+      // Low immediate bits come from bits 11:7 for stores and 24:20
+      // for I-type instructions. The final mux also serves the shifter.
+      val lowImm = Mux(inst(5), inst(11 downto 7), inst(24 downto 20))
+      val altLow = Mux(inst(2), input(PC)(4 downto 0).asBits, lowImm)
+      for (i <- 0 until 5)
+        b(i) := Cells.lut(0x00ca, altLow(i), input(RS2)(i), rs, zero)
       // I and S share bits 10:5. Combine them with the mutually exclusive
       // PC source first, then OR in the register when selected.
       for (i <- 5 to 10) {
@@ -274,10 +269,9 @@ class AreaMul(shift: AreaShift, val dspOutputReg: Boolean) extends Plugin[VexRis
       val ctrl = input(shift.SHIFT_CTRL)
       val active = ctrl =/= shift.ShiftCtrlEnum.DISABLE
       val left = !input(INSTRUCTION)(14)
-      // Only OP and OP-IMM can shift. Bit 5 selects rs2 or
-      // shamt without waiting for the store/PC operand selection.
+      // SRC2 already selects rs2 or the immediate for OP / OP-IMM.
       val inst = input(INSTRUCTION)
-      val amount = Mux(inst(5), input(RS2)(4 downto 0), inst(24 downto 20)).asUInt
+      val amount = input(SRC2)(4 downto 0).asUInt
       val index = Mux(left, amount, U(0,5 bits) - amount)
       val row = B(1,8 bits) |<< index(4 downto 2)
       val col = B(1,4 bits) |<< index(1 downto 0)

@@ -5,6 +5,9 @@ module fetch_offset_tb;
   reg [31:0] insn, dec_pc, ex_pc, rs1, disp, expect_pc;
   reg redirect;
   integer k, n, seed;
+`ifdef FAZY_RF_PORTS
+  GSR GSR(1'b1);
+`endif
   VexRiscv dut();
 
   // Exercise the real decoders and both adders. Only force the final choice
@@ -13,6 +16,9 @@ module fetch_offset_tb;
     begin
       insn = op;
       redirect = 0;
+`ifdef FAZY_RF_PORTS
+      pred = 0; // No static prediction in fazy.
+`endif
       expect_pc = (dec_pc + (pred ? imm : 4)) & MASK;
       #1;
       if (dut.AreaFetch_sum !== expect_pc[PC_WIDTH-1:0])
@@ -31,7 +37,11 @@ module fetch_offset_tb;
     force dut.execute_INSTRUCTION = insn;
     force dut.decode_PC = dec_pc;
     force dut.execute_PC = ex_pc;
+`ifdef FAZY_RF_PORTS
+    force dut.execute_RS2 = rs1; // JALR reads its base on the second port.
+`else
     force dut.execute_RS1 = rs1;
+`endif
     force dut.decode_arbitration_isValid = 1'b1;
     force dut.AreaFetch_fetchPc_inc = 1'b1;
     force dut.AreaBranch_jumpInterface_valid = redirect;

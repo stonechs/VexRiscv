@@ -7,16 +7,22 @@ module upper_src_tb;
   integer k, n, seed;
 `ifdef FAZY_DSP_REG
   GSR GSR(1'b1);
+`endif
   reg clk=0;
   VexRiscv dut(.io_mainClk(clk));
-`else
-  VexRiscv dut();
-`endif
+
+  task issue(input [31:0] op);
+    begin
+      insn=op;
+      #1; clk=1; #1; clk=0; #1;
+      if (dut.execute_INSTRUCTION !== op)
+        $fatal(1, "wrong instruction at EX");
+    end
+  endtask
 
   task check(input [31:0] op, input [31:0] expected);
     begin
-      insn = op;
-      #1;
+      issue(op);
 `ifdef FAZY_DSP_REG
       clk=1; #1; clk=0; #1;
 `endif
@@ -31,15 +37,19 @@ module upper_src_tb;
 `ifdef FAZY_DSP_REG
     force dut.execute_AreaMul_unit_advance=1'b1;
 `endif
-    // Drive RF outputs and check the high-bit gating in AreaSrc.
-    force dut.execute_arbitration_isValid=1'b1;
-    force dut.execute_INSTRUCTION=insn;
+    // Exercise the actual Decode address muxes and synchronous RF. Fill
+    // unused registers with nonzero bits to catch false rs1 reads in U/J.
+    force dut.execute_arbitration_isStuck=1'b0;
+    force dut.lastStageRegFileWrite_valid=1'b0;
+    force dut.decode_INSTRUCTION=insn;
     force dut.execute_PC=pc;
-    force dut.RegFilePlugin_regFile_spinal_port0=rf;
-    force dut.RegFilePlugin_regFile_spinal_port1=rhs;
+    #1;
+    for (k=3;k<32;k=k+1) dut.RegFilePlugin_regFile[k]=32'hdeadbeef;
     n=0; seed=4841;
     for (k=0;k<1024;k=k+1) begin
       rf=$random(seed); rhs=$random(seed);
+      dut.RegFilePlugin_regFile[1]=rf;
+      dut.RegFilePlugin_regFile[2]=rhs;
 
       pc=(k[1] ? PC_MASK : $random(seed)) & PC_MASK;
       case (k[4:2])
@@ -63,9 +73,25 @@ module upper_src_tb;
       check(32'h0020_b1b3,{31'b0,a<rhs});         // SLTU
       check(32'h0220_81b3,a*rhs);                  // MUL
       check(32'h01f0_d193,a>>31);                 // SRLI
-      insn=32'h300f_d1f3; #1;                     // CSRRWI, zimm=31
+      if (k < 32) begin
+        // Exercise every shift distance through both SRC2 input paths.
+        rhs[4:0]=k[4:0];
+        dut.RegFilePlugin_regFile[2]=rhs;
+        check(32'h0020_91b3, a << k);
+        check(32'h0020_d1b3, a >> k);
+        check(32'h4020_d1b3, $signed(a) >>> k);
+        check(32'h0000_9193 | (k << 20), a << k);
+        check(32'h0000_d193 | (k << 20), a >> k);
+        check(32'h4000_d193 | (k << 20), $signed(a) >>> k);
+        // S-type low bits overlap rd, independent of the store data.
+        issue(32'hfe20_a023 | (k << 7));
+        if (dut.dBus_cmd_payload_address !== a - 32 + k ||
+            dut.dBus_cmd_payload_data !== rhs) $fatal(1, "bad store offset or data");
+        n=n+1;
+      end
+      issue(32'h300f_d1f3);                     // CSRRWI, zimm=31
       if (dut.execute_SRC1 !== 32'd31) $fatal(1,"bad zimm");
-      insn=32'h3000_91f3; #1;                     // CSRRW
+      issue(32'h3000_91f3);                     // CSRRW
       if (dut.execute_SRC1 !== a) $fatal(1,"bad CSR source");
       n=n+3;
     end

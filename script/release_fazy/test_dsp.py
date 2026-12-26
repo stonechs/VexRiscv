@@ -1,4 +1,4 @@
-"""Check either V5.0.11 writeback configuration using generated RTL."""
+"""Check either V5.0.12 writeback configuration using generated RTL."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -13,12 +13,13 @@ parser.add_argument('--rtl', type=Path)
 parser.add_argument('--dsp-output-reg', type=int, choices=(0, 1), default=1)
 args = parser.parse_args()
 mode = args.dsp_output_reg
-build = 'v5011_soc' if mode else 'v5011_ext_soc'
+build = 'v5012_soc' if mode else 'v5012_ext_soc'
 out = root / 'build' / (build + '_dsp_test')
 out.mkdir(parents=True, exist_ok=True)
 rtl = (args.rtl or root / 'build' / build / 'MuraxJtag.v').resolve()
-defines = ['-DFAZY_DSP_REG'] if mode else []
+defines = ['-DFAZY_RF_PORTS'] + (['-DFAZY_DSP_REG'] if mode else [])
 cases = [
+    ('fetch_offset_tb', 'area_fetch/fetch_offset_tb.v'),
     ('raw_interlock_tb', 'area_datapath/raw_interlock_tb.v'),
     ('ex_writeback_tb', 'area_datapath/ex_writeback_tb.v'),
     ('dsp_lane_tb', 'area_datapath/dsp_lane_tb.v'),

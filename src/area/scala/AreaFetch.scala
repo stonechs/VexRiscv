@@ -31,7 +31,7 @@ class AreaBranch(debugAlignment: Boolean, width: Int) extends BranchPlugin(
       val taken = ctrl === BranchCtrlEnum.JAL || ctrl === BranchCtrlEnum.JALR ||
         (ctrl === BranchCtrlEnum.B && compare)
       val misaligned = if (debugAlignment) taken && ctrl.mux(
-        BranchCtrlEnum.JALR -> (inst(21) ^ input(RS1)(1)),
+        BranchCtrlEnum.JALR -> (inst(21) ^ input(RS2)(1)),
         BranchCtrlEnum.JAL -> inst(21), default -> inst(8)) else False
       insert(BRANCH_COND_RESULT) := taken
       insert(BRANCH_DO) := taken || misaligned
@@ -87,14 +87,14 @@ class AreaFetch(width: Int, branch: AreaBranch)
       val ei = Riscv.IMM(ex)
       val ctrl = execute.input(BRANCH_CTRL)
       val indirect = ctrl === BranchCtrlEnum.JALR
-      // Drive each dedicated high mux with two LUT4s. One chooses the EX
-      // base here, the other chooses the Decode PC or RAS top below.
+      // AreaRegFile routes the JALR base (architectural rs1) to port 2.
+      // Other redirects use the EX PC.
       val targetBase = {
         val t = UInt(32 bits)
         for (i <- 0 until 32) {
           if (i >= cut && i < width)
-            t(i) := Cells.lut(0xcaca, execute.input(PC)(i), execute.input(RS1)(i), indirect, False)
-          else t(i) := Mux(indirect, execute.input(RS1)(i), execute.input(PC)(i))
+            t(i) := Cells.lut(0xcaca, execute.input(PC)(i), execute.input(RS2)(i), indirect, False)
+          else t(i) := Mux(indirect, execute.input(RS2)(i), execute.input(PC)(i))
         }
         t
       }

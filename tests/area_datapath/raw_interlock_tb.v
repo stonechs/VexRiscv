@@ -77,10 +77,13 @@ module raw_interlock_tb;
     step(NOP, 0);
     if (dut.AreaBranch_jumpInterface_valid !== 0) $fatal(1, "stale branch operand");
     step(32'h01000493, 0); // addi x9,x0,16
-    step(32'h00048067, 1); // jalr x0,0(x9)
+    force dut.execute_PC = 32'h00001ffc;
+    step(32'h000484e7, 1); // jalr x9,0(x9), read the old base and replace it with PC+4
     step(NOP, 0);
     if (dut.AreaBranch_jumpInterface_valid !== 1 || dut.AreaFetch_targetBase !== 16)
       $fatal(1, "JALR did not resume with the updated target");
+    step(NOP, 0);
+    if (dut.RegFilePlugin_regFile[9] !== 32'h00002000) $fatal(1, "bad JALR link");
     $display("PASS RAW interlock stalls=%0d loads=%0d stores=%0d", stalls, loads, stores);
     $finish;
   end

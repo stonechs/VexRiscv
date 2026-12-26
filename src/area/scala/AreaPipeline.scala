@@ -42,7 +42,8 @@ class AreaPipeline(bus: DBusSimplePlugin, src: AreaSrc,
       ex(SRC_LESS_UNSIGNED, matches(0x2010,0x2000) || matches(0x5000,0x1000))
       val sub = matches(0x44,0x40) || matches(0x2014,0x2010) || matches(0x40004034,0x40000030)
       ex(SRC_USE_SUB_LESS, sub)
-      ex(src.SRC2_FORCE_ZERO, (matches(0x64,0x24) || matches(0x02003054,0x1010)) && !sub)
+      // Only LUI needs a zero PC slice. Shifts consume SRC2 as shamt.
+      ex(src.SRC2_FORCE_ZERO, i(2) && i(5) && !i(6))
       ex(ALU_CTRL, (matches(0x6004,0x6000) || matches(0x5004,0x4000)) ## matches(0x6004,0x2000))
       ex(ALU_BITWISE_CTRL, i(12) ## (i(13 downto 12) === B"10"))
       ex(BRANCH_CTRL, ((i(6) && i(3)) || matches(0x1c,4)) ## matches(0x58,0x40))
@@ -51,8 +52,11 @@ class AreaPipeline(bus: DBusSimplePlugin, src: AreaSrc,
       ex(mul.IS_MUL, matches(0x02000074,0x02000030))
       ex(bus.MEMORY_ENABLE, matches(0x58,0))
       ex(bus.MEMORY_STORE, i(5))
-      ex(RS1_USE, matches(0x44,0) || matches(0x18,0) || matches(0x6004,0x2000) || matches(0x5004,0x1000))
-      ex(RS2_USE, matches(0x34,0x20) || matches(0x64,0x20))
+      // Only load, store, OP, OP-IMM, branch and JALR read rs1.
+      // JALR uses the second physical port but compares the rs1 tag.
+      val regSources = !i(2) && !(i(6) && i(4))
+      ex(RS1_USE, regSources || (i(2) && i(6) && !i(3)))
+      ex(RS2_USE, regSources && i(5))
       ex(REGFILE_WRITE_VALID, i(6 downto 0) =/= B(0x73,7 bits) && i(11 downto 7).orR && ((i(6) && i(3)) || (i(12) && i(4)) ||
         (i(13) && i(4)) || matches(0x50,0x10) || i(3 downto 2) === B"01" || matches(0x28,0)))
 
