@@ -5,12 +5,21 @@ module upper_src_tb;
   reg [31:0] insn, pc, rf, bypass, rhs, imm, a;
   reg hit;
   integer k, n, seed;
+`ifdef FAZY_DSP_REG
+  GSR GSR(1'b1);
+  reg clk=0;
+  VexRiscv dut(.io_mainClk(clk));
+`else
   VexRiscv dut();
+`endif
 
   task check(input [31:0] op, input [31:0] expected);
     begin
       insn = op;
       #1;
+`ifdef FAZY_DSP_REG
+      clk=1; #1; clk=0; #1;
+`endif
       if (dut.execute_EX_RESULT !== expected || dut.execute_REGFILE_WRITE_VALID !== 1'b1)
         $fatal(1,"op=%h pc=%h hit=%b rf=%h mem=%h got=%h expected=%h",
                insn,pc,hit,rf,bypass,dut.execute_EX_RESULT,expected);
@@ -19,6 +28,9 @@ module upper_src_tb;
   endtask
 
   initial begin
+`ifdef FAZY_DSP_REG
+    force dut.execute_AreaMul_unit_advance=1'b1;
+`endif
     // Inject data before the bypass mux. Forcing execute_RS1 here would
     // hide the high-bit gating that is part of the adder operand selection.
     force dut.execute_arbitration_isValid=1'b1;

@@ -19,13 +19,13 @@ class AreaBranch(debugAlignment: Boolean, width: Int) extends BranchPlugin(
       val f = inst(14 downto 12)
       // BEQ/BNE use the same two forwarded registers as XOR. The ALU
       // selects XOR for these instructions and SLT is inactive. Compare
-      // before CSR/DSP writeback, independently of the add/sub carry chain.
+      // before DSP writeback, independently of the add/sub carry chain.
       // The zero test is only consumed for funct3 000/001. Signed and
       // unsigned comparisons still select SRC_LESS below. If a future
       // decoder changes the branch operands or the logic function encoding,
       // also check branch_alu_tb, which leaves those controls unforced.
       // No branch writes the computed logic word to the register file.
-      val equal = !input(pipeline.service(classOf[AreaMul]).LOGIC_OR_SLT).orR
+      val equal = !input(pipeline.service(classOf[AreaMul]).LOGIC_DATA).orR
       val compare = Mux(!f(2) && !f(1), equal, input(SRC_LESS)) ^
         (f(0) && (f(2) || !f(1)))
       val taken = ctrl === BranchCtrlEnum.JAL || ctrl === BranchCtrlEnum.JALR ||

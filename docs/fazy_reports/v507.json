@@ -1,0 +1,301 @@
+{
+  "version": "5.0.7",
+  "rtl": "build/v507_soc/MuraxJtag.v",
+  "rtl_sha256": "70c50b84656ee7019bb9e5f82553eaf46d45e5527eac9be2a17f186c8efadf26",
+  "categories": {
+    "unit": {
+      "total": 11,
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate_percent": 100.0,
+      "seconds": 49.4,
+      "coverage_percent": null,
+      "tests": [
+        {
+          "name": "branch_compare_tb",
+          "category": "unit",
+          "status": "pass",
+          "seconds": 9.0,
+          "exit": 0
+        },
+        {
+          "name": "fetch_mux_tb",
+          "category": "unit",
+          "status": "pass",
+          "seconds": 0.96,
+          "exit": 0
+        },
+        {
+          "name": "pc_carry_tb",
+          "category": "unit",
+          "status": "pass",
+          "seconds": 1.45,
+          "exit": 0
+        },
+        {
+          "name": "load_forward_tb",
+          "category": "unit",
+          "status": "pass",
+          "seconds": 1.75,
+          "exit": 0
+        },
+        {
+          "name": "read_response_tb",
+          "category": "unit",
+          "status": "pass",
+          "seconds": 1.04,
+          "exit": 0
+        },
+        {
+          "name": "fetch_offset",
+          "category": "unit",
+          "status": "pass",
+          "seconds": 7.65,
+          "exit": 0
+        },
+        {
+          "name": "redirect",
+          "category": "unit",
+          "status": "pass",
+          "seconds": 4.31,
+          "exit": 0
+        },
+        {
+          "name": "opcode",
+          "category": "unit",
+          "status": "pass",
+          "seconds": 1.89,
+          "exit": 0
+        },
+        {
+          "name": "system_decode",
+          "category": "unit",
+          "status": "pass",
+          "seconds": 1.96,
+          "exit": 0
+        },
+        {
+          "name": "branch",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 10.61
+        },
+        {
+          "name": "upper",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 8.78
+        }
+      ]
+    },
+    "dsp": {
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate_percent": 100.0,
+      "seconds": 11.29,
+      "coverage_percent": null,
+      "tests": [
+        {
+          "name": "dsp",
+          "category": "dsp",
+          "status": "pass",
+          "seconds": 7.39,
+          "exit": 0
+        },
+        {
+          "name": "lane",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 3.9
+        }
+      ]
+    },
+    "integration": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate_percent": 100.0,
+      "seconds": 5.87,
+      "coverage_percent": null,
+      "tests": [
+        {
+          "name": "jtag",
+          "category": "integration",
+          "status": "pass",
+          "seconds": 5.87,
+          "exit": 0
+        }
+      ]
+    },
+    "static": {
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate_percent": 100.0,
+      "seconds": 3.34,
+      "coverage_percent": null,
+      "tests": [
+        {
+          "name": "lint",
+          "category": "static",
+          "status": "pass",
+          "seconds": 3.24,
+          "exit": 0
+        },
+        {
+          "name": "git_diff_check",
+          "category": "static",
+          "status": "pass",
+          "seconds": 0.1,
+          "exit": 0
+        }
+      ]
+    },
+    "simulation_build": {
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate_percent": 100.0,
+      "seconds": 131.32,
+      "coverage_percent": null,
+      "tests": [
+        {
+          "name": "verilate",
+          "status": "pass",
+          "seconds": 14.18,
+          "exit": 0
+        },
+        {
+          "name": "compile_retry",
+          "status": "pass",
+          "seconds": 117.14,
+          "exit": 0
+        }
+      ]
+    },
+    "end_to_end": {
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate_percent": 100.0,
+      "seconds": 6.09,
+      "coverage_percent": null,
+      "tests": [
+        {
+          "name": "coremark",
+          "status": "pass",
+          "seconds": 5.15,
+          "exit": 0
+        },
+        {
+          "name": "dhrystone_100",
+          "status": "pass",
+          "seconds": 0.67,
+          "exit": 0
+        },
+        {
+          "name": "mul_directed",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 0.19
+        },
+        {
+          "name": "memory_directed",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 0.08
+        }
+      ]
+    }
+  },
+  "benchmarks": {
+    "coremark": {
+      "cycles": 282495,
+      "profile_ticks": 282495,
+      "retired": 250881,
+      "raw_stalls": 0,
+      "dsp_raw_stalls": 0,
+      "iterations": 1,
+      "iterations_per_second_per_mhz": 3.539886,
+      "coremark_per_mhz": 3.539886
+    },
+    "dhrystone_100": {
+      "cycles": 41315,
+      "profile_ticks": 41315,
+      "retired": 36213,
+      "raw_stalls": 0,
+      "dsp_raw_stalls": 0,
+      "iterations": 100,
+      "iterations_per_second_per_mhz": 2420.428416,
+      "dmips_per_mhz": 1.377592
+    }
+  },
+  "functional_checks": {
+    "branch_alu": 10240,
+    "upper_source": 14336,
+    "dsp_clock_ce": 107520,
+    "dsp_lane_stall": 3328,
+    "memory_slt_branch": 198
+  },
+  "prior_attempts": [
+    {
+      "name": "compile -j3",
+      "status": "fail",
+      "reason": "cc1plus out of memory; recovered with incremental -j1 compile",
+      "seconds": 99.0
+    },
+    {
+      "name": "unclocked branch and upper tests",
+      "status": "fail",
+      "reason": "Legacy testbenches sample registered DSP before clock; formal FAZY_DSP_REG tests pass. Initial run also lacked relative memory images; clean run copies images."
+    }
+  ],
+  "coverage": "No code coverage instrumentation. Functional checks do not imply code coverage.",
+  "timing_notes": "Durations sum test execution only for unit/DSP/integration, excluding testbench compilation. Build time includes successful verilate and incremental compile only. End-to-end time excludes firmware preparation.",
+  "static_notes": "Verilator -Wno-fatal lint passes with warnings from generated RTL and Gowin simulation model. git diff --check and git diff --cached --check passed.",
+  "adaptations": "Formal FAZY_DSP_REG macro clocks branch/upper testbench result sampling. Redirect uses no-prediction taken-only test; legacy prediction correction expectation remains outside its scope.",
+  "evidence": [
+    "build/regression507/clean/results.json",
+    "build/regression507/formal_results.json",
+    "build/regression507/bench_results.json",
+    "build/regression507/bench_retry_results.json",
+    "build/regression507/directed_results.json",
+    "build/regression507/memory_results.json",
+    "build/regression507/coremark.log",
+    "build/regression507/dhrystone_100.log",
+    "build/regression507/clean/lint.log"
+  ],
+  "unexecuted": [
+    "Physical FPGA testing not performed by simulation regression. Gowin implementation/timing tracked separately."
+  ],
+  "risk": "No code coverage or physical hardware validation. Redirect prediction correction is not covered by taken-only branch test.",
+  "implementation": {
+    "device": "GW1NSR-LV4CQN48PC6/I5",
+    "cpu": {
+      "lut": 480,
+      "ff": 68,
+      "alu": 45,
+      "ex_mul_shift_lut": 78
+    },
+    "soc": {
+      "lut": 849,
+      "ff": 198,
+      "alu": 50,
+      "cls": 537,
+      "bsram": 8,
+      "dsp": 2
+    },
+    "fmax_mhz": 25.725,
+    "setup_tns_ns": -164.252,
+    "setup_violations": 52,
+    "hold_violations": 0,
+    "bitstream_sha256": "770076734063737fd29a11402e659bb9f309d67d06d52df164f650197e786ebe"
+  }
+}

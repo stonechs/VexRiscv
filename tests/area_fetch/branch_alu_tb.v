@@ -1,5 +1,8 @@
 `timescale 1ns/1ps
 module branch_alu_tb;
+`ifdef FAZY_DSP_REG
+  GSR GSR(1'b1);
+`endif
   reg clk=0, rst=1;
   reg [31:0] a,b,insn;
   integer i;
@@ -13,6 +16,9 @@ module branch_alu_tb;
     begin
       insn=op;
       #1;
+`ifdef FAZY_DSP_REG
+      clk=1; #1; clk=0; #1;
+`endif
       if(dut.system_cpu.execute_REGFILE_WRITE_VALID !== 1'b1 ||
          dut.system_cpu.execute_EX_RESULT !== result)
         $fatal(1,"op=%h a=%h b=%h got=%h expected=%h",insn,a,b,
@@ -29,6 +35,9 @@ module branch_alu_tb;
     end
   endtask
   initial begin
+`ifdef FAZY_DSP_REG
+    force dut.system_cpu.execute_AreaMul_unit_advance=1'b1;
+`endif
     force dut.system_cpu.execute_arbitration_isValid=1'b1;
     force dut.system_cpu.execute_RS1=a;
     force dut.system_cpu.execute_RS2=b;
