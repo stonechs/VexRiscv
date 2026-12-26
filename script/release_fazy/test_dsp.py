@@ -10,12 +10,16 @@ from release_v4820.test import env, ide, suite
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--rtl', type=Path)
-parser.add_argument('--version', choices=('5.0.12', '5.0.13', '5.0.14', '5.0.15'), default='5.0.15')
+parser.add_argument('--version', choices=('5.0.12', '5.0.13', '5.0.14', '5.0.15', '5.0.16'), default='5.0.16')
 parser.add_argument('--dsp-output-reg', type=int, choices=(0, 1), default=1)
 args = parser.parse_args()
 mode = args.dsp_output_reg
 version = args.version.replace('.', '')
-build = f'v{version}_soc' if mode else f'v{version}_ext_soc'
+parser_default = 0 if args.version == '5.0.16' else 3
+suffix = '' if mode else '_ext'
+if parser_default != 3:
+    suffix += f'_socdsp{parser_default}'
+build = f'v{version}{suffix}_soc'
 out = root / 'build' / (build + '_dsp_test')
 out.mkdir(parents=True, exist_ok=True)
 rtl = (args.rtl or root / 'build' / build / 'MuraxJtag.v').resolve()
@@ -28,7 +32,7 @@ cases = [
     ('branch_alu_tb', 'area_fetch/branch_alu_tb.v'),
     ('upper_src_tb', 'area_datapath/upper_src_tb.v'),
 ]
-if args.version in ('5.0.14', '5.0.15'):
+if args.version in ('5.0.14', '5.0.15', '5.0.16'):
     cases.extend([('loader_bus_tb', 'fazy/loader_bus_tb.v'),
                   ('timer_bus_tb', 'fazy/timer_bus_tb.v')])
 if mode:

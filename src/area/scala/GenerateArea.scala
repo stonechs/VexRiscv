@@ -39,7 +39,7 @@ object GenerateArea {
       }
       plugins += mul
       plugins += new AreaPipeline(bus, src, shift, mul)
-      val soc = AreaSoC(cfg, width, args.lift(3).getOrElse("3").toInt)
+      val soc = AreaSoC(cfg, width, args.lift(3).getOrElse("0").toInt)
       soc.setDefinitionName("MuraxJtag")
       soc
     }

@@ -6,7 +6,7 @@ param(
     [ValidateRange(6,32)][int]$PcWidth=13,
     [switch]$DebugBranchAlignment,
     [ValidateSet(0,1)][int]$DspOutputReg=1,
-    [ValidateSet(0,1,3)][int]$SocDsp=3
+    [ValidateSet(0,1,3)][int]$SocDsp=0
 )
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path "$PSScriptRoot/../..").Path
