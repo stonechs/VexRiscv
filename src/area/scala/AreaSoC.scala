@@ -160,6 +160,17 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int, socDsp: Int, boundsCheck: 
     ramBus.cmd.address := Mux(io.loaderHold, io.loaderAdr, cpuRamBus.cmd.address)
     if (socDsp == 3) {
       ramBus.cmd.data := WriteSelector(io.loaderHold, io.loaderDat, cpuRamBus.cmd.data)
+    } else if (cpu.service(classOf[AreaMul]).dspOutputReg) {
+      // The two LUT5 outputs in a pair also feed the LUT6 selector.
+      // Narrow stores duplicate the low half. Loader words never replicate.
+      val high = cpu.service(classOf[AreaMul]).storeSource
+      val replicate = !io.loaderHold && !dBus.cmd.size(1)
+      for (i <- 0 until 16) {
+        val lo = Cells.wide(cpuRamBus.cmd.data(i), io.loaderDat(i), io.loaderHold)
+        val hi = Cells.wide(high(i), io.loaderDat(i + 16), io.loaderHold)
+        ramBus.cmd.data(i) := lo
+        ramBus.cmd.data(i + 16) := Cells.wide(hi, lo, replicate, level = 6)
+      }
     } else {
       // Bits 31:8 already pass through a LUT to replicate SB/SH lanes.
       // Pair its output with the loader scan FF via the local wide mux.

@@ -7,6 +7,9 @@ module loader_bus_tb;
   reg [31:0] addr=0, data=0, cpu=0, cpuAddr=0;
   reg [3:0] sel=15, mask=15;
   wire [31:0] rdt;
+`ifdef FAZY_STORE_FACTOR
+  wire [15:0] highWord=cpu[31:16];
+`endif
   integer i,j,checks=0;
   reg [31:0] refword, pat;
   always #10 clk=~clk;
@@ -30,6 +33,11 @@ module loader_bus_tb;
     force dut.system_dataMaster_cmd_payload_write=1;
     force dut.system_dataMaster_cmd_payload_mask=mask;
     force dut.system_dataMaster_cmd_payload_data=cpu;
+`ifdef FAZY_STORE_FACTOR
+    // Arbitrary mask injection uses independent lanes, like an SW.
+    force dut.system_cpu_storeSource=highWord;
+    force dut.system_cpu_dBus_cmd_payload_size=2'b10;
+`endif
     repeat(8) @(posedge clk);
     transfer(0,0,32'hf00002b7);
     transfer(36,0,32'hfedff06f);

@@ -1,0 +1,317 @@
+{
+  "version": "5.0.21",
+  "base": "fazy-v5.0.20",
+  "device": "GW1NSR-LV4CQN48PC6/I5",
+  "gowin": "1.9.11.03 Education",
+  "clock_mhz": 27,
+  "configs": {
+    "v5021_socdsp0_soc": {
+      "soc_ff": 196,
+      "cls": 400,
+      "bsram": 8,
+      "dsp": 2,
+      "soc_lut": 520,
+      "soc_alu": 79,
+      "logic": 599,
+      "cpu_ff": 66,
+      "cpu_lut": 315,
+      "cpu_alu": 43,
+      "fmax_mhz": 30.99,
+      "setup_slack_ns": 4.769,
+      "hold_slack_ns": 0.709,
+      "mux5": 120,
+      "mux6": 16,
+      "SocDsp": 0,
+      "DspOutputReg": 1,
+      "BoundsCheck": 0,
+      "sha256": {
+        "MuraxJtag.v": "8ead63926bd880be8f52460b21e36e083b096e09e7ccefb10562646f2fc94b24",
+        "rtl/top.v": "cdd18af80de69ae823a8e73b17c02f9555a359057fe4f4152d814e5c633677a0",
+        "firmware/coremark.bin": "0f1be84459c3a51739b5cb4f05d274b4c6a14e39c23453402beb3e2c479d1132",
+        "firmware/dhrystone_100.bin": "cc3ee4002ce57641b5e7ac394f3238ec72d7707876519ba177261468a24400c8",
+        "impl/pnr/MuraxV4.fs": "390c771ddb6673c2308a01dbbb2d14e8d6d9f0221bd8f7b5f3939515ddfaf4f3"
+      },
+      "benchmarks": {
+        "coremark": {
+          "cycles": 345058,
+          "retired": 250881,
+          "raw_stalls": 62563,
+          "dsp_raw_stalls": 8181,
+          "per_mhz": 2.898063513959972,
+          "at_27": 78.24771487691925,
+          "at_fmax": 89.81098829761953
+        },
+        "dhrystone_100": {
+          "cycles": 47816,
+          "retired": 36213,
+          "raw_stalls": 6501,
+          "dsp_raw_stalls": 200,
+          "per_mhz": 1.1902960590059275,
+          "at_27": 32.13799359316004,
+          "at_fmax": 36.88727486859369
+        }
+      },
+      "delivery": {
+        "manifest_sha256": "0f134bf3c5345cc1412d109f7e6753f9d66a2ce06009a6c7c3298cd8f1f8c691",
+        "rebuild_payload_match": true
+      },
+      "netlist_tests": [
+        "PASS routed datapath and hold checks=8192",
+        "PASS post-route IRAM PC checks=      49152"
+      ],
+      "pc14_tests": [
+        "PASS PC14 BoundsCheck=0",
+        "PASS fetch offset checks=24576"
+      ],
+      "read_response_tb": "PASS interconnect checks=334",
+      "jtag_user1_word_loader_sync_tb": "PASS USER1 CPU result RAM read after HOLD"
+    },
+    "v5021_socdsp0_bounds_soc": {
+      "soc_ff": 196,
+      "cls": 411,
+      "bsram": 8,
+      "dsp": 2,
+      "soc_lut": 532,
+      "soc_alu": 79,
+      "logic": 611,
+      "cpu_ff": 66,
+      "cpu_lut": 311,
+      "cpu_alu": 43,
+      "fmax_mhz": 30.186,
+      "setup_slack_ns": 3.909,
+      "hold_slack_ns": 0.706,
+      "mux5": 120,
+      "mux6": 16,
+      "SocDsp": 0,
+      "DspOutputReg": 1,
+      "BoundsCheck": 1,
+      "sha256": {
+        "MuraxJtag.v": "8232f9835b5f3754e828d6c53199b4ac90c9121c67432c507cad80589fd0518c",
+        "rtl/top.v": "8f3ceba8fb9480b6c6c482ad63ef287a4309882db98f17fab2461f796eb3a0ca",
+        "firmware/coremark.bin": "0f1be84459c3a51739b5cb4f05d274b4c6a14e39c23453402beb3e2c479d1132",
+        "firmware/dhrystone_100.bin": "cc3ee4002ce57641b5e7ac394f3238ec72d7707876519ba177261468a24400c8",
+        "impl/pnr/MuraxV4.fs": "b7b825ccde09c9bc4c3829295ab0e6cb0fcfa97028125afa5580a0569ba5a921"
+      },
+      "benchmarks": {
+        "coremark": {
+          "cycles": 345058,
+          "retired": 250881,
+          "raw_stalls": 62563,
+          "dsp_raw_stalls": 8181,
+          "per_mhz": 2.898063513959972,
+          "at_27": 78.24771487691925,
+          "at_fmax": 87.48094523239571
+        },
+        "dhrystone_100": {
+          "cycles": 47816,
+          "retired": 36213,
+          "raw_stalls": 6501,
+          "dsp_raw_stalls": 200,
+          "per_mhz": 1.1902960590059275,
+          "at_27": 32.13799359316004,
+          "at_fmax": 35.930276837152924
+        }
+      },
+      "delivery": {
+        "manifest_sha256": "2ae70e41fd81522da1ae6e2f7941e144f1da9d57d75d6254f7f2f68525bd3a58",
+        "rebuild_payload_match": true
+      },
+      "pc14_tests": [
+        "PASS PC14 BoundsCheck=1",
+        "PASS fetch offset checks=24576"
+      ],
+      "read_response_tb": "PASS interconnect checks=332",
+      "jtag_user1_word_loader_sync_tb": "PASS USER1 CPU result RAM read after HOLD"
+    },
+    "v5021_ext_socdsp0_soc": {
+      "soc_ff": 227,
+      "cls": 441,
+      "bsram": 8,
+      "dsp": 2,
+      "soc_lut": 618,
+      "soc_alu": 79,
+      "logic": 697,
+      "cpu_ff": 97,
+      "cpu_lut": 401,
+      "cpu_alu": 43,
+      "fmax_mhz": 30.459,
+      "setup_slack_ns": 4.207,
+      "hold_slack_ns": 0.441,
+      "mux5": 48,
+      "mux6": 0,
+      "SocDsp": 0,
+      "DspOutputReg": 0,
+      "BoundsCheck": 0,
+      "sha256": {
+        "MuraxJtag.v": "748444688f1dd7056f8eb35183ca50c9b25aba4e2dc62bf1a8b6f83b0718a340",
+        "rtl/top.v": "cdd18af80de69ae823a8e73b17c02f9555a359057fe4f4152d814e5c633677a0",
+        "firmware/coremark.bin": "0f1be84459c3a51739b5cb4f05d274b4c6a14e39c23453402beb3e2c479d1132",
+        "firmware/dhrystone_100.bin": "cc3ee4002ce57641b5e7ac394f3238ec72d7707876519ba177261468a24400c8",
+        "impl/pnr/MuraxV4.fs": "e25083fd9183c81e3ac80dd8ec13afebb52eef2820705ed6a2831cd183edd848"
+      },
+      "benchmarks": {
+        "coremark": {
+          "cycles": 345058,
+          "retired": 250881,
+          "raw_stalls": 62563,
+          "dsp_raw_stalls": 8181,
+          "per_mhz": 2.898063513959972,
+          "at_27": 78.24771487691925,
+          "at_fmax": 88.27211657170679
+        },
+        "dhrystone_100": {
+          "cycles": 47816,
+          "retired": 36213,
+          "raw_stalls": 6501,
+          "dsp_raw_stalls": 200,
+          "per_mhz": 1.1902960590059275,
+          "at_27": 32.13799359316004,
+          "at_fmax": 36.25522766126154
+        }
+      },
+      "read_response_tb": "PASS interconnect checks=334",
+      "jtag_user1_word_loader_sync_tb": "PASS USER1 CPU result RAM read after HOLD"
+    },
+    "v5021_ext_socdsp0_bounds_soc": {
+      "soc_ff": 227,
+      "cls": 443,
+      "bsram": 8,
+      "dsp": 2,
+      "soc_lut": 620,
+      "soc_alu": 79,
+      "logic": 699,
+      "cpu_ff": 97,
+      "cpu_lut": 391,
+      "cpu_alu": 43,
+      "fmax_mhz": 30.888,
+      "setup_slack_ns": 4.662,
+      "hold_slack_ns": 0.414,
+      "mux5": 48,
+      "mux6": 0,
+      "SocDsp": 0,
+      "DspOutputReg": 0,
+      "BoundsCheck": 1,
+      "sha256": {
+        "MuraxJtag.v": "ea853b361e17a0aa6078fbb9ff6bfb89f1feab42d460ddf148e8ab928fb30346",
+        "rtl/top.v": "8f3ceba8fb9480b6c6c482ad63ef287a4309882db98f17fab2461f796eb3a0ca",
+        "firmware/coremark.bin": "0f1be84459c3a51739b5cb4f05d274b4c6a14e39c23453402beb3e2c479d1132",
+        "firmware/dhrystone_100.bin": "cc3ee4002ce57641b5e7ac394f3238ec72d7707876519ba177261468a24400c8",
+        "impl/pnr/MuraxV4.fs": "5da14c52b2591e366e5e9599fcaae6f5f9603315c96e29f727dfa947ded08518"
+      },
+      "benchmarks": {
+        "coremark": {
+          "cycles": 345058,
+          "retired": 250881,
+          "raw_stalls": 62563,
+          "dsp_raw_stalls": 8181,
+          "per_mhz": 2.898063513959972,
+          "at_27": 78.24771487691925,
+          "at_fmax": 89.51538581919561
+        },
+        "dhrystone_100": {
+          "cycles": 47816,
+          "retired": 36213,
+          "raw_stalls": 6501,
+          "dsp_raw_stalls": 200,
+          "per_mhz": 1.1902960590059275,
+          "at_27": 32.13799359316004,
+          "at_fmax": 36.76586467057509
+        }
+      },
+      "read_response_tb": "PASS interconnect checks=332",
+      "jtag_user1_word_loader_sync_tb": "PASS USER1 CPU result RAM read after HOLD"
+    }
+  },
+  "regression": {
+    "groups": {
+      "testbench_compile": {
+        "total": 8,
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "rate": "100%",
+        "seconds": 18.021
+      },
+      "end_to_end": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "rate": "100%",
+        "seconds": 5.25
+      },
+      "integration": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "rate": "100%",
+        "seconds": 4.764
+      },
+      "static": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "rate": "100%",
+        "seconds": 26.508
+      },
+      "unit_official": {
+        "total": 38,
+        "passed": 38,
+        "failed": 0,
+        "skipped": 0,
+        "rate": "100%",
+        "seconds": 374.697
+      },
+      "integration_read_response": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "rate": "100%",
+        "seconds": null
+      },
+      "build_evidence": {
+        "total": 44,
+        "passed": 44,
+        "failed": 0,
+        "skipped": 0,
+        "rate": "100%",
+        "seconds": null
+      },
+      "benchmark_log": {
+        "total": 8,
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "rate": "100%",
+        "seconds": null
+      },
+      "post_route_log": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "rate": "100%",
+        "seconds": null
+      }
+    },
+    "total": 116,
+    "official_subtests": [
+      10,
+      10,
+      9,
+      9
+    ],
+    "read_response_checks": [
+      334,
+      332,
+      334,
+      332
+    ],
+    "initial_lint_failures": 2,
+    "initial_lint_reason": "GSR wrapper missing; both corrected and rerun successfully",
+    "coverage": null
+  }
+}

@@ -1,6 +1,6 @@
 # Run from the matching version commit. Version selects the output directory.
 param(
-    [Parameter(Mandatory)][ValidateSet('5.0.1','5.0.2','5.0.3','5.0.4','5.0.5','5.0.6','5.0.7','5.0.8','5.0.10','5.0.11','5.0.12','5.0.13','5.0.14','5.0.15','5.0.16','5.0.17','5.0.18','5.0.19','5.0.20')][string]$Version,
+    [Parameter(Mandatory)][ValidateSet('5.0.1','5.0.2','5.0.3','5.0.4','5.0.5','5.0.6','5.0.7','5.0.8','5.0.10','5.0.11','5.0.12','5.0.13','5.0.14','5.0.15','5.0.16','5.0.17','5.0.18','5.0.19','5.0.20','5.0.21')][string]$Version,
     [string]$Gowin = $env:GOWIN_SH,
     [ValidateSet(0,1)][int]$DspOutputReg = 1,
     [ValidateSet(0,1,3)][int]$SocDsp = 0,
@@ -25,7 +25,7 @@ if ($BoundsCheck) {
     if ($updated -eq $sourceText) { throw 'Missing board bounds configuration' }
     [IO.File]::WriteAllText($top, $updated)
 }
-if ($Version -in '5.0.19','5.0.20') {
+if ($Version -in '5.0.19','5.0.20','5.0.21') {
     # Route 2 improves slack at the same placed CLS count.
     $tcl = Join-Path $out 'build_gowin.tcl'
     (Get-Content -LiteralPath $tcl) -replace 'set_option -route_option 1', 'set_option -route_option 2' |

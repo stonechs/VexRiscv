@@ -13,20 +13,20 @@ private class GowinLut(table: Int) extends BlackBox {
   val I0, I1, I2, I3 = in Bool()
   val F = out Bool()
 }
-private class AddSubBit extends BlackBox {
+private class AddSubBit(mode: Int = 2) extends BlackBox {
   setDefinitionName("ALU")
-  addGeneric("ALU_MODE", 2)
+  addGeneric("ALU_MODE", mode)
   val I0, I1, I3, CIN = in Bool()
   val SUM, COUT = out Bool()
 }
-private class WideMux extends BlackBox {
-  setDefinitionName("MUX2_LUT5")
+private class WideMux(level: Int) extends BlackBox {
+  setDefinitionName(s"MUX2_LUT$level")
   val I0, I1, S0 = in Bool()
   val O = out Bool()
 }
 private object Cells {
-  def wide(a: Bool, b: Bool, sel: Bool): Bool = {
-    val cell = new WideMux
+  def wide(a: Bool, b: Bool, sel: Bool, level: Int = 5): Bool = {
+    val cell = new WideMux(level)
     cell.I0 := a
     cell.I1 := b
     cell.S0 := sel
@@ -62,7 +62,9 @@ class AreaDBus extends DBusSimplePlugin() {
     val rs2 = execute.input(RS2)
     val size = dBus.cmd.size
     val half = Mux(size === 0, rs2(7 downto 0), rs2(15 downto 8)) ## rs2(7 downto 0)
-    dBus.cmd.data.removeAssignments() := Mux(size(1), rs2(31 downto 16), half) ## half
+    val mul = cpu.service(classOf[AreaMul])
+    val low = if (mul.dspOutputReg) execute.input(mul.STORE_BYTE) else rs2(7 downto 0)
+    dBus.cmd.data.removeAssignments() := Mux(size(1), rs2(31 downto 16), half) ## half(15 downto 8) ## low
 
     memory plug new Area {
       import memory._
@@ -142,8 +144,9 @@ class AreaHazard extends HazardSimplePlugin() {
 }
 
 class AreaSrc(pcWidth: Int) extends SrcPlugin(executeInsertion = true) {
-  // U-immediates start at bit 12. At and above this boundary the PC is
-  // always zero, so U-type instructions can use the PC slot on input B.
+  object LOW_IMM extends Stageable(Bits(5 bits))
+  object SHAMT extends Stageable(Bits(5 bits))
+  // Above both the low 12 bits and the PC, U-immediates can use the PC slot.
   val upperStart = scala.math.max(12, pcWidth)
 
   override def build(pipeline: VexRiscv): Unit = {
@@ -176,13 +179,15 @@ class AreaSrc(pcWidth: Int) extends SrcPlugin(executeInsertion = true) {
       val rs = !inst(2) && inst(5) && (inst(6) || inst(4))
       val pc = inst(2) && !zero
       val im = !inst(2) && !rs
-      // Low immediate bits come from bits 11:7 for stores and 24:20
-      // for I-type instructions. The final mux also serves the shifter.
-      val lowImm = Mux(inst(5), inst(11 downto 7), inst(24 downto 20))
+      // B and S use bits 11:7. J and JALR share bits 24:20 with I.
+      val lowImm = Mux(inst(5) && !inst(2), inst(11 downto 7), inst(24 downto 20))
+      insert(LOW_IMM) := lowImm
+      val shamt = insert(SHAMT)
       // PC is word aligned. Use the dedicated PC mux only for bits 4:2.
       val altLow = lowImm(4 downto 2) ## Mux(inst(2), B(0, 2 bits), lowImm(1 downto 0))
       for (i <- 0 until 5) {
         val alt = Cells.lut(0x00ca, altLow(i), input(RS2)(i), rs, zero)
+        shamt(i) := alt
         b(i) := (if (i < 2) alt else Cells.wide(alt, input(PC)(i), pc))
       }
       // I and S share bits 10:5. Gate the register and immediate in
@@ -205,7 +210,7 @@ class AreaSrc(pcWidth: Int) extends SrcPlugin(executeInsertion = true) {
       val sub = input(SRC_USE_SUB_LESS)
       val sum = Bits(32 bits)
       val carry = (0 until 32).foldLeft(sub) { (cin, i) =>
-        val cell = new AddSubBit
+        val cell = new AddSubBit()
         cell.I0 := a(i)
         cell.I1 := b(i)
         cell.I3 := !sub
@@ -232,8 +237,8 @@ class AreaAlu(shift: AreaShift, mul: AreaMul) extends IntAluPlugin {
       // On multiply and shift, SRC1 is rs1. Pass it through the fourth
       // logic function to avoid another word-wide mux at the DSP input.
       val dsp = input(mul.IS_MUL) || input(shift.SHIFT_CTRL) =/= shift.ShiftCtrlEnum.DISABLE
-      // Only integer OP/OP-IMM need bitwise or SLT writeback. Loads and
-      // stores must send the address sum to the DSP regardless of funct3.
+      // Only integer OP/OP-IMM need bitwise or SLT writeback. Loads
+      // must send the address sum to the DSP regardless of funct3.
       val ordinary = if (mul.dspOutputReg) !dsp && input(INSTRUCTION)(4) else !dsp
       val bitOp = input(ALU_CTRL) === AluCtrlEnum.BITWISE && ordinary
       val slt = input(ALU_CTRL) === AluCtrlEnum.SLT_SLTU && ordinary
@@ -267,6 +272,8 @@ class AreaShift extends LightShifterPlugin {
 }
 
 class AreaMul(shift: AreaShift, val dspOutputReg: Boolean) extends Plugin[VexRiscv] {
+  object STORE_BYTE extends Stageable(Bits(8 bits))
+  var storeSource: Bits = null
   object USE_SUM extends Stageable(Bool)
   object LOGIC_OR_SLT extends Stageable(Bits(32 bits))
   def branchLogic = if (dspOutputReg) LOGIC_DATA else LOGIC_OR_SLT
@@ -292,9 +299,9 @@ class AreaMul(shift: AreaShift, val dspOutputReg: Boolean) extends Plugin[VexRis
       val ctrl = input(shift.SHIFT_CTRL)
       val active = ctrl =/= shift.ShiftCtrlEnum.DISABLE
       val left = !input(INSTRUCTION)(14)
-      // SRC2 already selects rs2 or the immediate for OP / OP-IMM.
+      // Shifts use the register/immediate selection before the PC mux.
       val inst = input(INSTRUCTION)
-      val amount = input(SRC2)(4 downto 0).asUInt
+      val amount = input(pipeline.service(classOf[AreaSrc]).SHAMT).asUInt
       val index = Mux(left, amount, U(0,5 bits) - amount)
       val row = B(1,8 bits) |<< index(4 downto 2)
       val col = B(1,4 bits) |<< index(1 downto 0)
@@ -307,9 +314,18 @@ class AreaMul(shift: AreaShift, val dspOutputReg: Boolean) extends Plugin[VexRis
         val mul = input(IS_MUL)
         val enabledCol = Mux(active, col, B(0, 4 bits)).setName("execute_AreaMul_enabledCol")
         val zeroShift = (row(0) && col(0)).setName("execute_AreaMul_zeroShift")
-        factor(0) := Mux(mul, input(RS2)(0), !active || zeroShift)
-        for (i <- 1 until 32)
-          factor(i) := Cells.lut(0x88f0, row(i/4), enabledCol(i%4), input(RS2)(i), !mul)
+        // STORE has no MEM writeback. Reuse these factor LUTs as the
+        // RS2 source for the RAM mux. Loads still multiply the address by 1.
+        val bus = pipeline.service(classOf[AreaDBus])
+        val storeOrMul = mul || (input(bus.MEMORY_ENABLE) && input(bus.MEMORY_STORE))
+        factor(0) := Mux(storeOrMul, input(RS2)(0), !active || zeroShift)
+        for (i <- 1 until 32) {
+          val pass = if (i < 8 || i >= 16) storeOrMul else mul
+          factor(i) := Cells.lut(0x88f0, row(i/4), enabledCol(i%4), input(RS2)(i), !pass)
+        }
+        insert(STORE_BYTE) := factor(7 downto 0)
+        storeSource = out(Bits(16 bits)).setName("storeSource")
+        storeSource := factor(31 downto 16)
         // Keep the DSP and its high/low mux together across synthesis.
         val unit = new ExMulShift
         unit.setName("execute_AreaMul_unit")
@@ -327,7 +343,6 @@ class AreaMul(shift: AreaShift, val dspOutputReg: Boolean) extends Plugin[VexRis
         unit.io.slt := input(IS_SLT)
         unit.io.less := input(SRC_LESS)
         unit.io.ordinaryReady := input(BYPASSABLE_MEMORY_STAGE)
-        val bus = pipeline.service(classOf[AreaDBus])
         unit.io.fill := memory.input(bus.FILL)
         unit.io.sign := memory.input(bus.SIGN)
         unit.io.advance := !memory.arbitration.isStuck

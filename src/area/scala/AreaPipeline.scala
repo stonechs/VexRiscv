@@ -74,7 +74,7 @@ class AreaPipeline(bus: DBusSimplePlugin, src: AreaSrc,
       val data = execute.input(mul.EX_RESULT)
       val access = execute.input(bus.MEMORY_ENABLE)
       if (mul.dspOutputReg) {
-        // DSP already captured the result (address sum for a bus access).
+        // DSP already captured the result (address sum for a load).
         drive(memory, REGFILE_WRITE_DATA, data)
         drive(memory, bus.MEMORY_ADDRESS_LOW, data(1 downto 0))
       } else {

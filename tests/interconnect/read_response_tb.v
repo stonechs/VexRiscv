@@ -5,6 +5,12 @@ module read_response_tb;
   reg clk=0, rst=1, hold=1, cyc=0, valid=0, wr=0;
   reg [31:0] addr=0, data=0;
   integer i, checks=0;
+`ifdef FAZY_RF_PORTS
+  GSR GSR(.GSRI(1'b1));
+`endif
+`ifdef FAZY_STORE_FACTOR
+  wire [15:0] highWord = data[31:16];
+`endif
   always #10 clk=~clk;
   MuraxJtag dut(.io_mainClk(clk), .io_asyncReset(rst),
     .io_loaderHold(hold), .io_loaderCyc(cyc), .io_loaderWe(1'b0),
@@ -34,6 +40,10 @@ module read_response_tb;
     force dut.system_dataMaster_cmd_payload_write = wr;
     force dut.system_dataMaster_cmd_payload_data = data;
     force dut.system_dataMaster_cmd_payload_mask = 4'hf;
+`ifdef FAZY_STORE_FACTOR
+    force dut.system_cpu_storeSource = highWord;
+    force dut.system_cpu_dBus_cmd_payload_size = 2'b10;
+`endif
     force dut.system_timer_io_cycleCount = 32'ha55a3cc3;
     repeat(6) @(negedge clk);
     rst=0; hold=0;
