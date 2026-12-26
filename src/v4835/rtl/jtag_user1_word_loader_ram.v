@@ -55,8 +55,13 @@ module jtag_user1_word_loader_ram
    wire token_word_address_fits = (WORD_ADDR_WIDTH >= 22) ? 1'b1 :
                                   ((token_word_address >> WORD_ADDR_WIDTH) == 0);
    wire [31:0] current_byte_address = {{(30-WORD_ADDR_WIDTH){1'b0}}, word_address, 2'b00};
-   wire request_address_valid = address_valid && (current_byte_address < MEM_BYTES);
-   wire immediate_wb_request = token_requests_ram && request_address_valid &&
+   // Check the next word on ACK or deferred Capture, off the request path.
+   // Reject both address-register wrap and crossing a partial memory range.
+   localparam MEM_LAST = (MEM_BYTES - 1) >> 2;
+   localparam ADDR_LAST = (1 << WORD_ADDR_WIDTH) - 1;
+   localparam LAST_WORD = (MEM_LAST < ADDR_LAST) ? MEM_LAST : ADDR_LAST;
+   wire increment_invalid = word_address >= LAST_WORD;
+   wire immediate_wb_request = token_requests_ram && address_valid &&
                                !wb_cycle_pending;
    wire read_acknowledged = wb_cycle_pending && i_wb_ack && !i_wb_error &&
                             !request_is_write;
@@ -89,8 +94,7 @@ module jtag_user1_word_loader_ram
       end else begin
          if (DEFER_READ_ADDRESS_INCREMENT && i_read_capture &&
              read_address_increment_pending) begin
-            if (&word_address) address_valid <= 1'b0;
-            else address_valid <= 1'b1;
+            address_valid <= !increment_invalid;
             word_address <= word_address + {{(WORD_ADDR_WIDTH-1){1'b0}}, 1'b1};
             read_address_increment_pending <= 1'b0;
          end
@@ -111,7 +115,7 @@ module jtag_user1_word_loader_ram
          end
 
          if (token_requests_ram) begin
-            if (!request_address_valid) begin
+            if (!address_valid) begin
                o_address_error_set <= 1'b1;
             end else if (wb_cycle_pending) begin
                // The token could not be consumed by the Wishbone/address
@@ -136,8 +140,7 @@ module jtag_user1_word_loader_ram
             if (!request_is_write && DEFER_READ_ADDRESS_INCREMENT) begin
                read_address_increment_pending <= 1'b1;
             end else begin
-               if (&word_address) address_valid <= 1'b0;
-               else address_valid <= 1'b1;
+               address_valid <= !increment_invalid;
                word_address <= word_address + {{(WORD_ADDR_WIDTH-1){1'b0}}, 1'b1};
                read_address_increment_pending <= 1'b0;
             end

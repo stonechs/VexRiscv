@@ -4,6 +4,14 @@ import spinal.core._
 import spinal.lib._
 import spinal.lib.bus.amba3.apb._
 
+// Gowin CUP mode propagates the carry for a one-bit increment.
+private class TimerIncrementBit extends BlackBox {
+  setDefinitionName("ALU")
+  addGeneric("ALU_MODE", 6)
+  val I0, I1, I3, CIN = in Bool()
+  val SUM, COUT = out Bool()
+}
+
 // Commands are triggered by an APB write access. PWDATA is ignored.
 // A start command clears the counter and starts it on the next cycle.
 class MuraxCompactTimer(useDsp: Boolean) extends Component {
@@ -30,26 +38,21 @@ class MuraxCompactTimer(useDsp: Boolean) extends Component {
     tick.DOUT(31 downto 0).asUInt
   } else {
     // systemReset is generated and stretched in this same clock domain.
-    // Share the synchronous FF reset with APB start, leaving each group's
-    // enable and four-bit increment independent of the clear condition.
     val countDomain = ClockDomain.current.copy(
       config = ClockDomain.current.config.copy(resetKind = SYNC))
     val counter = countDomain(Reg(UInt(32 bits)) init(0))
-    // Clear wins over a carry. Before the first start all bits are zero,
-    // so only the lowest group needs an explicit running enable.
-    // Every group sees the old count on the same edge, including at wrap.
-    val step = 4
-    for (lo <- 0 until 32 by step) {
-      val hi = lo + step - 1
-      val enable = if (lo == 0) running else counter(lo-1 downto 0).andR
-      val part = counter(hi downto lo)
-      val next = UInt(step bits)
-      for (i <- 0 until step)
-        next(i) := (if (i == 0) !part(i) else part(i) ^ part(i-1 downto 0).andR)
-      when(start) { counter(hi downto lo) := 0 } elsewhen(enable) {
-        counter(hi downto lo) := next
-      }
+    // Clear wins over a carry, including a restart on the wrap cycle.
+    val next = UInt(32 bits)
+    (0 until 32).foldLeft(True: Bool) { (carry, i) =>
+      val bit = new TimerIncrementBit
+      bit.I0 := counter(i)
+      bit.I1 := False
+      bit.I3 := False
+      bit.CIN := carry
+      next(i) := bit.SUM
+      bit.COUT
     }
+    when(start) { counter := 0 } elsewhen(running) { counter := next }
     counter
   }
   io.cycleCount := counter.asBits

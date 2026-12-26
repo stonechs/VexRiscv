@@ -179,9 +179,12 @@ class AreaSrc(pcWidth: Int) extends SrcPlugin(executeInsertion = true) {
       // Low immediate bits come from bits 11:7 for stores and 24:20
       // for I-type instructions. The final mux also serves the shifter.
       val lowImm = Mux(inst(5), inst(11 downto 7), inst(24 downto 20))
-      val altLow = Mux(inst(2), input(PC)(4 downto 0).asBits, lowImm)
-      for (i <- 0 until 5)
-        b(i) := Cells.lut(0x00ca, altLow(i), input(RS2)(i), rs, zero)
+      // PC is word aligned. Use the dedicated PC mux only for bits 4:2.
+      val altLow = lowImm(4 downto 2) ## Mux(inst(2), B(0, 2 bits), lowImm(1 downto 0))
+      for (i <- 0 until 5) {
+        val alt = Cells.lut(0x00ca, altLow(i), input(RS2)(i), rs, zero)
+        b(i) := (if (i < 2) alt else Cells.wide(alt, input(PC)(i), pc))
+      }
       // I and S share bits 10:5. Gate the register and immediate in
       // one LUT, then take the registered PC on the dedicated mux.
       for (i <- 5 to 10) {

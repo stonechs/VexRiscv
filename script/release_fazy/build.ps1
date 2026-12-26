@@ -1,6 +1,6 @@
 # Run from the matching version commit. Version selects the output directory.
 param(
-    [Parameter(Mandatory)][ValidateSet('5.0.1','5.0.2','5.0.3','5.0.4','5.0.5','5.0.6','5.0.7','5.0.8','5.0.10','5.0.11','5.0.12','5.0.13','5.0.14','5.0.15','5.0.16','5.0.17','5.0.18')][string]$Version,
+    [Parameter(Mandatory)][ValidateSet('5.0.1','5.0.2','5.0.3','5.0.4','5.0.5','5.0.6','5.0.7','5.0.8','5.0.10','5.0.11','5.0.12','5.0.13','5.0.14','5.0.15','5.0.16','5.0.17','5.0.18','5.0.19')][string]$Version,
     [string]$Gowin = $env:GOWIN_SH,
     [ValidateSet(0,1)][int]$DspOutputReg = 1,
     [ValidateSet(0,1,3)][int]$SocDsp = 0
@@ -16,6 +16,12 @@ New-Item -ItemType Directory -Force $out | Out-Null
 $source = "$root/src/v4835"
 Copy-Item "$source/rtl","$source/firmware","$root/src/v4819/gw_jtag.v","$root/script/release_v4844/MuraxV4.8.44.gprj","$root/script/release_v4844/build_gowin.tcl" -Destination $out -Recurse -Force
 Copy-Item "$root/src/v4839/rtl/murax_tangnano4k_jtag.sdc" "$out/rtl/" -Force
+if ($Version -eq '5.0.19') {
+    # Route 2 improves slack at the same placed CLS count.
+    $tcl = Join-Path $out 'build_gowin.tcl'
+    (Get-Content -LiteralPath $tcl) -replace 'set_option -route_option 1', 'set_option -route_option 2' |
+        Set-Content -LiteralPath $tcl -Encoding ascii
+}
 & "$root/script/release_v4844/generate.ps1" -OutputDirectory $out -DspOutputReg $DspOutputReg -SocDsp $SocDsp
 if (!$Gowin) {
     $Gowin = @("$env:LOCALAPPDATA/Programs/GowinEdu/Gowin_V1.9.11.03_Education_x64/IDE/bin/gw_sh.exe",
