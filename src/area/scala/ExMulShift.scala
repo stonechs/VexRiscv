@@ -20,7 +20,8 @@ private class RegisteredMultiplier extends BlackBox {
 class ExMulShift extends Component {
   val io = new Bundle {
     val logicData, csrData, sum, factor = in Bits(32 bits)
-    val useLogic, useSum, slt, less = in Bool()
+    val useLogic, slt, less = in Bool()
+    val fill, sign = in Bool()
     val op = in Bits(2 bits)
     val zeroShift = in Bool()
     val mul, shift, left, arithmetic, ordinaryReady, advance = in Bool()
@@ -30,23 +31,32 @@ class ExMulShift extends Component {
   noIoPrefix()
   val selected = Bits(32 bits)
   for (i <- 0 until 32)
-    selected(i) := Cells.lut(0xf888, io.logicData(i), io.useLogic, io.sum(i), io.useSum)
-  // CSR data is zero for non-CSR instructions; SLT only uses bit zero.
-  val a = selected | io.csrData | (io.slt && io.less).asBits.resize(32)
+    selected(i) := Cells.wide(io.sum(i), io.logicData(i), io.useLogic)
+  // Only implemented CSR read bits need an OR. The selected word
+  // is zero during CSR accesses, and csrData is zero otherwise.
+  val a = selected | io.csrData
   val b = io.factor
   val signedA = (io.shift && io.arithmetic) || (io.mul && io.op.xorR)
   val signedB = io.mul && !io.op(1)
   private val unit = new RegisteredMultiplier
-  unit.A := B(4 bits, default -> (signedA && a.msb)) ## a
+  // With factor one, A[32] becomes bit zero of the high word.
+  // This gives SLT/SLTU a zero-extended result without clearing A[31:0].
+  val extend = signedA && a.msb
+  unit.A := B(3 bits, default -> extend) ## (extend || (io.slt && io.less)) ## a
   unit.B := B(4 bits, default -> (signedB && b.msb)) ## b
   unit.ASIGN := True
   unit.BSIGN := True
   unit.CLK := ClockDomain.current.readClockWire
   unit.CE := io.advance
   unit.RESET := False
-  val low = !((io.mul && io.op.orR) || (io.shift && !io.left && !io.zeroShift))
+  val low = !io.slt && !((io.mul && io.op.orR) || (io.shift && !io.left && !io.zeroShift))
   val lowReg = RegNextWhen(low, io.advance)
-  for (i <- 0 until 32)
+  // During narrow loads the upper word mux supplies sign or zero.
+  // Keep bits 1:0 (the load address) outside the fill feedback path.
+  val pick = Mux(io.fill, io.sign, lowReg)
+  for (i <- 0 until 8)
     io.writeData(i) := Cells.lut(0xcaca, unit.DOUT(i+32), unit.DOUT(i), lowReg, False)
+  for (i <- 8 until 32)
+    io.writeData(i) := Cells.select(unit.DOUT(i+32), unit.DOUT(i), pick, io.fill)
   io.readyInMem := io.ordinaryReady || io.mul || io.shift
 }

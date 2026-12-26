@@ -9,6 +9,12 @@ param(
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path "$PSScriptRoot/../..").Path
 $work=Join-Path $root 'build/v4847_sbt'
+$areaRevision='c505ab94725474b658177175c8969f8a65ebf8fe'
+New-Item -ItemType Directory -Force $work | Out-Null
+& git -C $root archive --format=zip "--output=$work/area.zip" $areaRevision src/area/scala
+if ($LASTEXITCODE) { throw "Need V4.8.47 area commit $areaRevision" }
+[IO.Compression.ZipFile]::ExtractToDirectory("$work/area.zip","$work/area-$areaRevision",$true)
+$env:VEX_AREA_4847="$work/area-$areaRevision/src/area/scala"
 if ([IO.Path]::IsPathRooted($OutputDirectory)) { $out=$OutputDirectory }
 else { $out=Join-Path $root $OutputDirectory }
 New-Item -ItemType Directory -Force "$work/project",$out | Out-Null

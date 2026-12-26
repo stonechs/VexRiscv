@@ -53,7 +53,9 @@ class AreaPipeline(bus: DBusSimplePlugin, csr: AreaCsr, src: AreaSrc,
       ex(SRC_LESS_UNSIGNED, matches(0x2010,0x2000) || matches(0x5000,0x1000))
       val sub = matches(0x44,0x40) || matches(0x2014,0x2010) || matches(0x40004034,0x40000030)
       ex(SRC_USE_SUB_LESS, sub)
-      ex(src.SRC2_FORCE_ZERO, (matches(0x64,0x24) || matches(0x02003054,0x1010)) && !sub)
+      // LUI adds zero. CSR selects AND with zero, leaving SRC1 for CSR writes.
+      // Keep the low five bits live for both immediate and register shifts.
+      ex(src.SRC2_FORCE_ZERO, (i(2) && i(5) && !i(6)) || (i(6) && i(4)))
       ex(ALU_CTRL, (matches(0x6004,0x6000) || matches(0x5004,0x4000)) ## matches(0x6004,0x2000))
       ex(ALU_BITWISE_CTRL, i(12) ## (i(13 downto 12) === B"10"))
       ex(BRANCH_CTRL, ((i(6) && i(3)) || matches(0x1c,4)) ## matches(0x58,0x40))

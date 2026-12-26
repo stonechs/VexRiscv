@@ -147,7 +147,11 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int) extends Component {
     // The board wrapper holds the SoC in reset while the loader owns RAM.
     ramBus.cmd.valid := Mux(io.loaderHold, io.loaderCyc && loaderAddressValid && loaderData, cpuRamBus.cmd.valid)
     ramBus.cmd.address := Mux(io.loaderHold, io.loaderAdr, cpuRamBus.cmd.address)
-    ramBus.cmd.data := Mux(io.loaderHold, io.loaderDat, cpuRamBus.cmd.data)
+    // Store replication already drives LUTs on bits 31:8. Use their
+    // local muxes to switch to the loader while the CPU is held in reset.
+    ramBus.cmd.data(7 downto 0) := Mux(io.loaderHold, io.loaderDat(7 downto 0), cpuRamBus.cmd.data(7 downto 0))
+    for (i <- 8 until 32)
+      ramBus.cmd.data(i) := Cells.wide(cpuRamBus.cmd.data(i), io.loaderDat(i), io.loaderHold)
     ramBus.cmd.mask := Mux(io.loaderHold, io.loaderSel, cpuRamBus.cmd.mask)
     ramBus.cmd.write := Mux(io.loaderHold, io.loaderWe, cpuRamBus.cmd.write)
     cpuRamBus.cmd.ready := !io.loaderHold && ramBus.cmd.ready

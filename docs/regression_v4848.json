@@ -1,0 +1,189 @@
+{
+  "rtl_sha256": "53daad243cde82877202a7d5ceb919ff677df3c6a18efad7ede1c0573b94e214",
+  "phases": [
+    {
+      "name": "shared",
+      "category": "unit",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 2.221,
+      "log": "build/v4848_soc/regression_v4848/shared.log"
+    },
+    {
+      "name": "writeback",
+      "category": "unit",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 2.28,
+      "log": "build/v4848_soc/regression_v4848/writeback.log"
+    },
+    {
+      "name": "fetch",
+      "category": "unit",
+      "cases": 9,
+      "status": "PASS",
+      "seconds": 49.696,
+      "log": "build/v4848_soc/regression_v4848/fetch.log"
+    },
+    {
+      "name": "datapath",
+      "category": "unit",
+      "cases": 2,
+      "status": "PASS",
+      "seconds": 9.279,
+      "log": "build/v4848_soc/regression_v4848/datapath.log"
+    },
+    {
+      "name": "csr",
+      "category": "integration",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 2.403,
+      "log": "build/v4848_soc/regression_v4848/csr.log"
+    },
+    {
+      "name": "memory",
+      "category": "integration",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 3.515,
+      "log": "build/v4848_soc/regression_v4848/memory.log"
+    },
+    {
+      "name": "pc_proof",
+      "category": "formal",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 0.567,
+      "log": "build/v4848_soc/regression_v4848/pc_proof.log"
+    },
+    {
+      "name": "timer",
+      "category": "formal",
+      "cases": 2,
+      "status": "PASS",
+      "seconds": 0.905,
+      "log": "build/v4848_soc/regression_v4848/timer.log"
+    },
+    {
+      "name": "lut_proof",
+      "category": "unit",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 0.345,
+      "log": "build/v4848_soc/regression_v4848/lut_proof.log"
+    },
+    {
+      "name": "lint",
+      "category": "static",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 2.605,
+      "log": "build/v4848_soc/regression_v4848/lint.log"
+    },
+    {
+      "name": "system",
+      "category": "integration",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 0,
+      "reused": true,
+      "log": "build/v4848_soc/tests.json"
+    },
+    {
+      "name": "apb",
+      "category": "integration",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 0.415,
+      "log": "build/v4848_soc/regression_v4848/apb.log"
+    },
+    {
+      "name": "jtag_ack",
+      "category": "integration",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 3.374,
+      "log": "build/v4848_soc/regression_v4848/jtag_ack.log"
+    },
+    {
+      "name": "build",
+      "category": "build",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 0.122,
+      "log": "build/v4848_soc/regression_v4848/build.log"
+    }
+  ],
+  "categories": {
+    "build": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "unclassified": 0,
+      "skipped": 0,
+      "pass_rate": 1.0,
+      "seconds": 0.122
+    },
+    "formal": {
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "unclassified": 0,
+      "skipped": 0,
+      "pass_rate": 1.0,
+      "seconds": 1.472
+    },
+    "integration": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "unclassified": 0,
+      "skipped": 0,
+      "pass_rate": 1.0,
+      "seconds": 9.707
+    },
+    "static": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "unclassified": 0,
+      "skipped": 0,
+      "pass_rate": 1.0,
+      "seconds": 2.605
+    },
+    "unit": {
+      "total": 14,
+      "passed": 14,
+      "failed": 0,
+      "unclassified": 0,
+      "skipped": 0,
+      "pass_rate": 1.0,
+      "seconds": 63.821
+    }
+  },
+  "seconds": 77.732,
+  "system_subtests": {
+    "coremark": 260113,
+    "dhrystone_100": 38215,
+    "store_cmp": "PASS",
+    "mulshift": "PASS",
+    "exhaustive": "PASS",
+    "bypass_pipeline": "PASS",
+    "trap_return": "PASS",
+    "jtag": "PASS",
+    "jtag_status8": "PASS"
+  },
+  "coverage": null,
+  "coverage_note": "No RTL coverage instrumentation enabled",
+  "system_source": {
+    "name": "system",
+    "category": "integration",
+    "cases": 1,
+    "status": "PASS",
+    "seconds": 91.02,
+    "log": "build/v4848_soc/regression_v4848/system.log",
+    "rtl_sha256": "53daad243cde82877202a7d5ceb919ff677df3c6a18efad7ede1c0573b94e214",
+    "note": "Same RTL, before the clockless branch tests were updated. System simulation passed and was reused."
+  }
+}

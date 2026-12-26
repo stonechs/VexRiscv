@@ -54,6 +54,8 @@ private object Cells {
 // Retain the stock transaction and stall protocol, and specialize both
 // data paths for the little-endian board. No second writeback mux after MEM.
 class AreaDBus extends DBusSimplePlugin() {
+  object FILL extends Stageable(Bool)
+  object SIGN extends Stageable(Bool)
   override def build(cpu: VexRiscv): Unit = {
     super.build(cpu)
     import cpu._
@@ -70,33 +72,32 @@ class AreaDBus extends DBusSimplePlugin() {
       val load = input(MEMORY_ENABLE)
       val raw = input(MEMORY_READ_DATA)
       val lane = input(MEMORY_ADDRESS_LOW)
-      val byte = lane.mux(0 -> raw(7 downto 0), 1 -> raw(15 downto 8),
-        2 -> raw(23 downto 16), default -> raw(31 downto 24))
+      // Select the byte within each halfword in parallel.
+      val loadLo = Mux(lane(0), raw(15 downto 8), raw(7 downto 0))
+      val loadHi = Mux(lane(0), raw(31 downto 24), raw(23 downto 16))
+      val byte = Mux(lane(1), loadHi, loadLo)
       val upper = Mux(lane === 2, raw(31 downto 24), raw(15 downto 8))
       val lb = mem(13 downto 12) === B"00"
-      val sign = !mem(14) && Mux(lb, byte.msb, upper.msb)
-      val forward = Bits(32 bits)
-      forward(7 downto 0) := Mux(load, byte, ordinary(7 downto 0))
-      // Byte loads fill the next eight bits with the sign or zero.
-      // Other loads select the upper byte of the addressed halfword.
-      val ext = load && lb
-      // Compute the extension for bits 15:8 directly from the byte
-      // lanes. This path does not wait for the halfword sign selection.
-      val selectUpper = {
-        val signedByte = load && lb && !mem(14)
-        val lo = signedByte && !lane(1)
-        val hi = signedByte && lane(1)
-        val x = Cells.lut(0xca00, raw(7), raw(15), lane(0), lo)
-        val y = Cells.lut(0xca00, raw(23), raw(31), lane(0), hi)
-        x || y || (load && !lb)
-      }
+      // Determine the sign lane before RAM data arrives. A halfword
+      // always takes the high byte of its pair, even on lane zero.
+      val odd = lane(0) || !lb
+      val loSign = Cells.lut(0xca00, raw(7), raw(15), odd, !mem(14) && !lane(1))
+      val hiSign = Cells.lut(0xca00, raw(23), raw(31), odd, !mem(14) && lane(1))
+      val sign = loSign || hiSign
+      val writeData = Bits(32 bits)
+      // Keep address bits independent of the sign path. The word
+      // selector fills bits 31:8 for LB and bits 31:16 for LH.
+      insert(FILL) := load && !mem(13)
+      insert(SIGN) := sign
+      val takeUpper = load && !lb
+      val takeWord = load && mem(13)
+      for (i <- 0 until 8)
+        writeData(i) := Cells.wide(ordinary(i), byte(i), load)
       for (i <- 8 until 16)
-        forward(i) := Cells.select(ordinary(i), upper(i - 8), selectUpper, ext)
-      val fill = load && !mem(13)
-      val pick = load && (mem(13) || sign)
+        writeData(i) := Cells.wide(ordinary(i), upper(i - 8), takeUpper)
       for (i <- 16 until 32)
-        forward(i) := Cells.select(ordinary(i), raw(i), pick, fill)
-      output(REGFILE_WRITE_DATA).removeAssignments() := forward
+        writeData(i) := Cells.wide(ordinary(i), raw(i), takeWord)
+      output(REGFILE_WRITE_DATA).removeAssignments() := writeData
     }
   }
 }
@@ -160,7 +161,6 @@ class AreaSrc(pcWidth: Int) extends SrcPlugin(executeInsertion = true) {
       val inst = input(INSTRUCTION)
       val imm = Riscv.IMM(inst)
       val s1 = input(SRC1_CTRL)
-      val s2 = input(SRC2_CTRL)
       val a = insert(SRC1)
       // Scope the temporary to the low slice so SpinalHDL can inline it.
       locally {
@@ -177,24 +177,25 @@ class AreaSrc(pcWidth: Int) extends SrcPlugin(executeInsertion = true) {
       // Upper immediate bits/sign extension and LUI zeroing share LUTs.
       val b = insert(SRC2)
       val zero = input(SRC2_FORCE_ZERO)
-      val rs = s2 === Src2CtrlEnum.RS && !zero
-      val pc = s2 === Src2CtrlEnum.PC && !zero
-      val im = (s2 === Src2CtrlEnum.IMI || s2 === Src2CtrlEnum.IMS) && !zero
-      // Prepare PC / S-type / I-type data before forwarded RS2 arrives.
-      // One final LUT chooses RS2 and handles zeroing. The independent
-      // shift amount selector remains unchanged.
-      val storeOrPc = Mux(inst(2), input(PC)(4 downto 0).asBits, inst(11 downto 7))
-      locally {
-        val pickRs = !s2.asBits.msb && inst(5)
-        val alt = Mux(s2.asBits.msb, storeOrPc, inst(24 downto 20))
-        for (i <- 0 until 5)
-          b(i) := Cells.lut(0x00ca, alt(i), input(RS2)(i), pickRs, zero)
+      // OP and BRANCH consume rs2. I and S immediates share bits 10:5.
+      // Jumps and AUIPC use PC, while LUI clears the low PC slice.
+      val rs = !inst(2) && inst(5) && (inst(6) ^ inst(4))
+      val pc = inst(2) && !zero
+      val im = !inst(2) && !rs && !zero
+      // Low immediate bits come from bits 11:7 for stores and 24:20
+      // for I-type instructions. A dedicated mux handles the PC.
+      val lowImm = Mux(inst(5), inst(11 downto 7), inst(24 downto 20))
+      // PC is word aligned. Use the dedicated PC mux only for bits 4:2.
+      val altLow = lowImm(4 downto 2) ## Mux(inst(2), B(0, 2 bits), lowImm(1 downto 0))
+      for (i <- 0 until 5) {
+        val alt = Cells.lut(0x00ca, altLow(i), input(RS2)(i), rs, zero)
+        b(i) := (if (i < 2) alt else Cells.wide(alt, input(PC)(i), pc))
       }
-      // I and S share bits 10:5. Combine them with the mutually exclusive
-      // PC source first, then OR in the forwarded register when selected.
+      // I and S share bits 10:5. Gate the register and immediate in
+      // one LUT, then take the registered PC on the dedicated mux.
       for (i <- 5 to 10) {
-        val alt = Cells.lut(0xf888, pc, input(PC)(i), im, inst(i+20))
-        b(i) := alt || (rs && input(RS2)(i))
+        val alt = Cells.lut(0xf888, rs, input(RS2)(i), im, inst(i+20))
+        b(i) := Cells.wide(alt, input(PC)(i), pc)
       }
       val fill = !(rs || pc)
       val pick = rs || (im && inst(31))
@@ -234,14 +235,12 @@ class AreaAlu(shift: AreaShift, mul: AreaMul, csr: AreaCsr) extends IntAluPlugin
       import execute._
       val a = input(SRC1)
       val b = input(SRC2)
-      // Encode zero as the fourth logic function. This also suppresses
-      // ordinary results on DSP cycles before the shared final OR.
+      // MUL and shifts use the pass-through function to feed RS1 into the DSP.
       val dsp = input(mul.IS_MUL) || input(shift.SHIFT_CTRL) =/= shift.ShiftCtrlEnum.DISABLE
-      // Match the CSR plugin's override condition. Suppress all ALU data
-      // there so only the actual CSR read bits require additional logic.
-      val ordinary = !dsp && !(arbitration.isValid && input(csr.IS_CSR))
-      // The branch comparison also uses the logic word. Restrict the DSP
-      // result selectors below, since load funct3 can match these masks.
+      // Reserve CSR accesses for the plugin read path. Bit 4 excludes
+      // loads and stores, whose funct3 can otherwise look like SLT or OR.
+      val csrRead = input(csr.IS_CSR)
+      val ordinary = !dsp && !csrRead && input(INSTRUCTION)(4)
       val bitOp = input(ALU_CTRL) === AluCtrlEnum.BITWISE && ordinary
       val slt = input(ALU_CTRL) === AluCtrlEnum.SLT_SLTU && ordinary
       val func = input(ALU_BITWISE_CTRL)
@@ -249,15 +248,16 @@ class AreaAlu(shift: AreaShift, mul: AreaMul, csr: AreaCsr) extends IntAluPlugin
       val useOr = bitOp && func === AluBitwiseCtrlEnum.OR
       // For BEQ/BNE, codeHi is zero and setting codeLo selects XOR.
       // Other branches use SRC_LESS and never write a register.
-      val codeLo = (bitOp && !useOr) || input(BRANCH_CTRL) === BranchCtrlEnum.B
-      val codeHi = useAnd || useOr
+      val codeLo = csrRead || (bitOp && !useOr) || input(BRANCH_CTRL) === BranchCtrlEnum.B
+      val codeHi = csrRead || useAnd || useOr
       val logic = Bits(32 bits)
       // INIT nibbles from 00 to 11: pass rs1, XOR, OR, AND.
       for (i <- 0 until 32)
         logic(i) := Cells.lut(0x8e6a, a(i), b(i), codeLo, codeHi)
-      insert(mul.USE_SUM) := ordinary && ((!bitOp && !slt) || !input(INSTRUCTION)(4))
-      insert(mul.USE_LOGIC) := dsp || (bitOp && input(INSTRUCTION)(4))
-      insert(mul.IS_SLT) := slt && input(INSTRUCTION)(4)
+      // On CSR reads SRC2 is zero. AND clears the word while
+      // preserving SRC1 for the register or zimm CSR write operand.
+      insert(mul.USE_LOGIC) := dsp || bitOp || csrRead
+      insert(mul.IS_SLT) := slt
       // Leave the plugin write port at zero unless CsrPlugin overrides
       // it. This lets the mapper remove the mux on all zero CSR bits.
       insert(REGFILE_WRITE_DATA) := B(0,32 bits)
@@ -271,7 +271,6 @@ class AreaShift extends LightShifterPlugin {
 }
 
 class AreaMul(shift: AreaShift) extends Plugin[VexRiscv] {
-  object USE_SUM extends Stageable(Bool)
   object LOGIC_DATA extends Stageable(Bits(32 bits))
   object USE_LOGIC extends Stageable(Bool)
   object IS_SLT extends Stageable(Bool)
@@ -294,10 +293,9 @@ class AreaMul(shift: AreaShift) extends Plugin[VexRiscv] {
       val ctrl = input(shift.SHIFT_CTRL)
       val active = ctrl =/= shift.ShiftCtrlEnum.DISABLE
       val left = !input(INSTRUCTION)(14)
-      // Only OP and OP-IMM can shift. Bit 5 selects forwarded rs2 or
-      // shamt without waiting for the store/PC operand selection.
+      // Share the register/immediate selector with the shifter.
       val inst = input(INSTRUCTION)
-      val amount = Mux(inst(5), input(RS2)(4 downto 0), inst(24 downto 20)).asUInt
+      val amount = input(SRC2)(4 downto 0).asUInt
       val index = Mux(left, amount, U(0,5 bits) - amount)
       val row = B(1,8 bits) |<< index(4 downto 2)
       val col = B(1,4 bits) |<< index(1 downto 0)
@@ -310,10 +308,12 @@ class AreaMul(shift: AreaShift) extends Plugin[VexRiscv] {
         factor(i) := Cells.lut(0x88f0, row(i/4), enabledCol(i%4), input(RS2)(i), !mul)
       // The DSP output register is the EX/MEM result register.
       val unit = new ExMulShift
+      val bus = pipeline.service(classOf[AreaDBus])
+      unit.io.fill := memory.input(bus.FILL)
+      unit.io.sign := memory.input(bus.SIGN)
       unit.io.logicData := input(LOGIC_DATA)
       unit.io.csrData := output(REGFILE_WRITE_DATA)
       unit.io.sum := input(SRC_ADD_SUB)
-      unit.io.useSum := input(USE_SUM)
       unit.io.useLogic := input(USE_LOGIC)
       unit.io.slt := input(IS_SLT)
       unit.io.less := input(SRC_LESS)
