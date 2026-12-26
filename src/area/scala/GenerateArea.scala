@@ -13,6 +13,8 @@ object GenerateArea {
       case "0" => false
       case value => throw new IllegalArgumentException(s"DspOutputReg must be 0 or 1, got $value")
     }
+    val rv32e = args.lift(3).getOrElse("false").toBoolean
+    val tagWidth = if (rv32e) 4 else 5
     SpinalConfig(noRandBoot = true, headerWithRepoHash = false, targetDirectory = sys.env("VEX_OUT")).generateVerilog {
       val cfg = MuraxConfig.default.copy(coreFrequency = 27 MHz, gpioWidth = 1,
         pipelineDBus = false, onChipRamHexFile = sys.env("VEX_BOOT_HEX"))
@@ -30,15 +32,15 @@ object GenerateArea {
         // Initialize both synchronous RF copies in the FPGA image. x0
         // stays zero across warm resets because writes to rd=0 are blocked
         // by AreaPipeline and again at the physical RF write port.
-        case _: RegFilePlugin => new AreaRegFile
-        case _: HazardSimplePlugin => new AreaHazard(bus, src.upperStart)
+        case _: RegFilePlugin => new AreaRegFile(tagWidth)
+        case _: HazardSimplePlugin => new AreaHazard(bus, src.upperStart, tagWidth)
         case _: IntAluPlugin => new AreaAlu(shift, mul)
         case _: SrcPlugin => src
         case _: LightShifterPlugin => shift
         case other => other
       }
       plugins += mul
-      plugins += new AreaPipeline(bus, src, shift, mul)
+      plugins += new AreaPipeline(bus, src, shift, mul, rv32e)
       val soc = AreaSoC(cfg, width)
       soc.setDefinitionName("MuraxJtag")
       soc

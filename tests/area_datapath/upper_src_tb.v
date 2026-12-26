@@ -7,6 +7,11 @@ module upper_src_tb;
   integer k, n, seed;
 `ifdef FAZY_DSP_REG
   GSR GSR(1'b1);
+`endif
+`ifdef FAZY_EARLY_DECODE
+  reg clk=0;
+  VexRiscv dut(.io_mainClk(clk));
+`elsif FAZY_DSP_REG
   reg clk=0;
   VexRiscv dut(.io_mainClk(clk));
 `else
@@ -17,6 +22,9 @@ module upper_src_tb;
     begin
       insn = op;
       #1;
+`ifdef FAZY_EARLY_DECODE
+      clk=1; #1; clk=0; #1;
+`endif
 `ifdef FAZY_DSP_REG
       clk=1; #1; clk=0; #1;
 `endif
@@ -34,7 +42,12 @@ module upper_src_tb;
     // Inject data before the bypass mux. Forcing execute_RS1 here would
     // hide the high-bit gating that is part of the adder operand selection.
     force dut.execute_arbitration_isValid=1'b1;
+`ifdef FAZY_EARLY_DECODE
+    force dut.decode_INSTRUCTION = insn;
+    force dut.execute_arbitration_isStuck = 1'b0;
+`else
     force dut.execute_INSTRUCTION=insn;
+`endif
     force dut.execute_PC=pc;
     force dut.RegFilePlugin_regFile_spinal_port0=rf;
     force dut.RegFilePlugin_regFile_spinal_port1=rhs;
@@ -68,8 +81,14 @@ module upper_src_tb;
       check(32'h0220_81b3,a*rhs);                  // MUL
       check(32'h01f0_d193,a>>31);                 // SRLI
       insn=32'h300f_d1f3; #1;                     // CSRRWI, zimm=31
+`ifdef FAZY_EARLY_DECODE
+      clk=1; #1; clk=0; #1;
+`endif
       if (dut.execute_SRC1 !== 32'd31) $fatal(1,"bad zimm");
       insn=32'h3000_91f3; #1;                     // CSRRW
+`ifdef FAZY_EARLY_DECODE
+      clk=1; #1; clk=0; #1;
+`endif
       if (dut.execute_SRC1 !== a) $fatal(1,"bad CSR source");
       n=n+3;
     end

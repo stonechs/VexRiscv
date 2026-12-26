@@ -14,6 +14,12 @@ module ex_writeback_tb;
     begin
       stall = freeze;
       insn = op;
+`ifdef FAZY_EARLY_DECODE
+      // Clock Decode into EX without disturbing the previous MEM result.
+      force dut.memory_arbitration_isStuck = 1'b1;
+      #2; clk = 1; #2; clk = 0;
+      force dut.memory_arbitration_isStuck = stall;
+`endif
       #2;
       if (n != 0 && dut.memory_REGFILE_WRITE_DATA !== held)
         $fatal(1, "MEM changed before rising edge op=%h", op);
@@ -28,7 +34,12 @@ module ex_writeback_tb;
   endtask
 
   initial begin
+`ifdef FAZY_EARLY_DECODE
+    force dut.decode_INSTRUCTION = insn;
+    force dut.execute_arbitration_isStuck = 1'b0;
+`else
     force dut.execute_INSTRUCTION = insn;
+`endif
     force dut.execute_RS1 = a;
     force dut.execute_RS2 = b;
     force dut.execute_arbitration_isValid = 1'b1;

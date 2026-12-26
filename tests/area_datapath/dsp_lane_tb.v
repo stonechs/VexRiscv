@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-// Exercise the real EX decoder, DSP and MEM formatter together. Inject
+// Exercise the real CPU decoder, DSP and MEM formatter together. Inject
 // operands at EX and a word at the bus response, leaving lane logic intact.
 module dsp_lane_tb;
   GSR GSR(1'b1);
@@ -11,6 +11,12 @@ module dsp_lane_tb;
 
   task check;
     begin
+`ifdef FAZY_EARLY_DECODE
+      // Clock Decode into EX without disturbing the previous MEM result.
+      force dut.memory_arbitration_isStuck = 1'b1;
+      #2; clk = 1; #2; clk = 0;
+      force dut.memory_arbitration_isStuck = stall;
+`endif
       #2; clk = 1; #2;
       if (dut.memory_MEMORY_ADDRESS_LOW !== address[1:0] ||
           dut.AreaHazard_forward !== expected)
@@ -22,7 +28,12 @@ module dsp_lane_tb;
   endtask
 
   initial begin
+`ifdef FAZY_EARLY_DECODE
+    force dut.decode_INSTRUCTION = insn;
+    force dut.execute_arbitration_isStuck = 1'b0;
+`else
     force dut.execute_INSTRUCTION = insn;
+`endif
     force dut.execute_RS1 = base;
     force dut.execute_RS2 = 32'hdeadbeef;
     force dut.execute_arbitration_isValid = 1'b1;
