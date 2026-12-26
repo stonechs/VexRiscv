@@ -65,6 +65,11 @@ module test;
  end
 endmodule
 """, encoding="utf8")
+    libraries = []
+    if "LUT4" in match[0]:
+        ide = Path(os.environ.get("GOWIN_IDE", Path(os.environ["LOCALAPPDATA"]) /
+                   "Programs/GowinEdu/Gowin_V1.9.11.03_Education_x64/IDE"))
+        libraries.append(ide / "simlib/gw1n/prim_sim.v")
     subprocess.run([suite / "bin/iverilog.exe", "-g2012", "-s", "test", "-o",
-                    "test.vvp", "timer.v", "test.v"], cwd=d, env=env, check=True)
+                    "test.vvp", "timer.v", "test.v", *libraries], cwd=d, env=env, check=True)
     subprocess.run([suite / "bin/vvp.exe", "test.vvp"], cwd=d, env=env, check=True)
