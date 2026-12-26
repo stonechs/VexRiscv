@@ -9,7 +9,7 @@ import vexriscv.plugin.IntAluPlugin._
 // Only the return path consumes instruction bits 29:28 in MEM. Let the
 // machine-only CSR plugin see the saved return subtype instead. Keep the
 // original instruction intact for retirement, debug and the other plugins.
-class AreaCsr extends CsrPlugin(CsrPluginConfig.smallest(mtvecInit = 0x80000020L)
+class AreaCsr extends CsrPlugin(CsrPluginConfig.smallest(mtvecInit = 0x80000020L).noException
     .copy(csrOhDecoder = false)) {
   object SUBTYPE extends Stageable(Bool)
   override def build(cpu: VexRiscv): Unit = {

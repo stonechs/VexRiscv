@@ -20,6 +20,9 @@ param(
     [switch]$V442,
     [switch]$V443,
     [switch]$V444,
+    [switch]$CheckBounds,
+    [switch]$SkipLoaderAlignmentCheck,
+    [switch]$V4849,
     [switch]$V4848,
     [switch]$V4847,
     [switch]$V4846,
@@ -91,7 +94,11 @@ if ($V4817) {
     & "$PSScriptRoot/script/release_v4817/build.ps1" -GenerateOnly:$GenerateOnly
     return
 }
-if (!$versions.Count -or $V4848) {
+if (!$versions.Count -or $V4849) {
+    & "$PSScriptRoot/script/release_v4849/build.ps1" -GenerateOnly:$GenerateOnly -CheckBounds:$CheckBounds -SkipLoaderAlignmentCheck:$SkipLoaderAlignmentCheck
+    return
+}
+if ($V4848) {
     & "$PSScriptRoot/script/release_v4848/build.ps1" -GenerateOnly:$GenerateOnly
     return
 }

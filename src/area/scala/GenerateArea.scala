@@ -8,6 +8,8 @@ object GenerateArea {
   def main(args: Array[String]): Unit = {
     val width = args(0).toInt
     val debugAlignment = args(1).toBoolean
+    val checkBounds = if (args.length > 2) args(2).toBoolean else true
+    val checkLoaderAlignment = if (args.length > 3) args(3).toBoolean else true
     SpinalConfig(noRandBoot = true, headerWithRepoHash = false, targetDirectory = sys.env("VEX_OUT")).generateVerilog {
       val cfg = MuraxConfig.default.copy(coreFrequency = 27 MHz, gpioWidth = 1,
         pipelineDBus = false, onChipRamHexFile = sys.env("VEX_BOOT_HEX"))
@@ -35,7 +37,7 @@ object GenerateArea {
       }
       plugins += mul
       plugins += new AreaPipeline(bus, csr, src, shift, mul)
-      val soc = AreaSoC(cfg, width)
+      val soc = AreaSoC(cfg, width, checkBounds, checkLoaderAlignment)
       soc.setDefinitionName("MuraxJtag")
       soc
     }

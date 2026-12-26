@@ -1,6 +1,19 @@
 # Murax Tang Nano 4K
 
-当前版本为 **V4.8.48**。[交付件](dist/V4.8.48/README.md) · [版本报告](docs/official_v4848.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
+当前版本为 **V4.8.49**。[交付件](dist/V4.8.49/README.md) · [版本报告](docs/official_v4849.md) · [回归记录](docs/regression_v4849.json)
+
+上一版本 **V4.8.48**。[交付件](dist/V4.8.48/README.md) · [版本报告](docs/official_v4848.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
+
+V4.8.49 关闭 CSR 同步异常生成，默认关闭加载范围检查并保留字地址对齐检查。整机为 827 LUT、238 FF、45 ALU、561 CLS、8 BSRAM、2 DSP，Fmax 为 **27.023 MHz**，27 MHz 时序余量很小。CoreMark 为 3.8445/MHz，Dhrystone 100 次为 1.4893 DMIPS/MHz。按 27 MHz 折算分别为 103.80 分和 40.21 DMIPS。尚未上板。
+
+```powershell
+./build.ps1 -V4849
+./build.ps1 -V4849 -CheckBounds
+./build.ps1 -V4849 -SkipLoaderAlignmentCheck
+python -B script/release_v4849/test.py
+```
+
+关闭范围检查可能使越界加载地址别名或回绕。详见 [检查范围与限制](docs/official_v4849.md)。
 
 从 [GenerateArea.scala](src/area/scala/GenerateArea.scala) 生成完整 MuraxJtag。CPU 和定时器逻辑均在 [Scala 源码](src/area/scala) 中维护。板级 JTAG 位于 [src/v4835/rtl](src/v4835/rtl)。工具链要求见 [V4.8.22 构建说明](docs/official_v4822.md#构建与回归)。
 

@@ -12,7 +12,7 @@ import vexriscv.plugin._
 import vexriscv.{VexRiscv, VexRiscvConfig, plugin}
 
 // Fixed Harvard board configuration, derived from the V4.5.1 SoC.
-case class AreaSoC(config: MuraxConfig, pcWidth: Int) extends Component {
+case class AreaSoC(config: MuraxConfig, pcWidth: Int, checkBounds: Boolean = true, checkLoaderAlignment: Boolean = true) extends Component {
   import config._
   require(!genXip && !withNativeJtag && onChipRamSize == 8192 && gpioWidth == 1)
 
@@ -117,8 +117,11 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int) extends Component {
     // Instruction RAM has its own synchronous port. The loader writes both
     // memories while the CPU is held in reset. CPU stores affect only data RAM.
     val instructionRam = new MuraxInstructionDualPort(onChipRamSize, onChipRamHexFile, bigEndianDBus)
-    val loaderAddressValid = io.loaderAdr < U(12288, 32 bits) && io.loaderAdr(1 downto 0) === 0
-    val loaderData = io.loaderAdr >= U(8192, 32 bits)
+    // Alignment remains part of the word-loader protocol.
+    val loaderAligned = if (checkLoaderAlignment) io.loaderAdr(1 downto 0) === 0 else True
+    val loaderAddressValid = if (checkBounds) loaderAligned && io.loaderAdr < U(12288, 32 bits)
+                             else loaderAligned
+    val loaderData = if (checkBounds) io.loaderAdr >= U(8192, 32 bits) else io.loaderAdr(13)
     iBus.cmd.ready := !io.loaderHold
     val fetchRamEnable = iBus.cmd.fire
     instructionRam.io.cpuEnable := fetchRamEnable
@@ -133,7 +136,7 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int) extends Component {
     // The fetch unit clips every redirect, including traps, to pcWidth.
     // At most 13 bits address only the 8 KiB IRAM. Its output is ignored
     // until the first accepted request and held across Decode stalls.
-    if (pcWidth <= 13) {
+    if (!checkBounds || pcWidth <= 13) {
       iBus.rsp.inst := instructionRam.io.cpuData
       iBus.rsp.error := False
     } else {
