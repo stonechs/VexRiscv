@@ -69,8 +69,10 @@ class AreaDBus extends DBusSimplePlugin() {
       val load = input(MEMORY_ENABLE)
       val raw = input(MEMORY_READ_DATA)
       val lane = input(MEMORY_ADDRESS_LOW)
-      val byte = lane.mux(0 -> raw(7 downto 0), 1 -> raw(15 downto 8),
-        2 -> raw(23 downto 16), default -> raw(31 downto 24))
+      // Select the byte within each halfword in parallel.
+      val loadLo = Mux(lane(0), raw(15 downto 8), raw(7 downto 0))
+      val loadHi = Mux(lane(0), raw(31 downto 24), raw(23 downto 16))
+      val byte = Mux(lane(1), loadHi, loadLo)
       val upper = Mux(lane === 2, raw(31 downto 24), raw(15 downto 8))
       val lb = mem(13 downto 12) === B"00"
       val sign = !mem(14) && Mux(lb, byte.msb, upper.msb)
