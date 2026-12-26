@@ -12,7 +12,7 @@ import vexriscv.plugin._
 import vexriscv.{VexRiscv, VexRiscvConfig, plugin}
 
 // Fixed Harvard board configuration, derived from the V4.5.1 SoC.
-case class AreaSoC(config: MuraxConfig, pcWidth: Int, socDsp: Int) extends Component {
+case class AreaSoC(config: MuraxConfig, pcWidth: Int, socDsp: Int, boundsCheck: Boolean = false) extends Component {
   require(Set(0, 1, 3).contains(socDsp))
   import config._
   require(!genXip && !withNativeJtag && onChipRamSize == 8192 && gpioWidth == 1)
@@ -119,8 +119,12 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int, socDsp: Int) extends Compo
     // memories while the CPU is held in reset. CPU stores affect only data RAM.
     require(!bigEndianDBus)
     val instructionRam = new AreaInstructionRam(onChipRamHexFile)
-    val loaderAddressValid = io.loaderAdr < U(12288, 32 bits) && io.loaderAdr(1 downto 0) === 0
-    val loaderData = io.loaderAdr >= U(8192, 32 bits)
+    // Word alignment is a protocol constraint in either configuration.
+    val loaderAligned = io.loaderAdr(1 downto 0) === 0
+    val loaderAddressValid = if (boundsCheck) io.loaderAdr < U(12288, 32 bits) && loaderAligned
+                             else loaderAligned
+    // Bit 13 selects the bank. The RAMs use only their physical address bits.
+    val loaderData = io.loaderAdr(13)
     iBus.cmd.ready := !io.loaderHold
     val fetchRamEnable = iBus.cmd.fire
     instructionRam.io.cpuEnable := fetchRamEnable
@@ -140,7 +144,7 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int, socDsp: Int) extends Compo
     // The fetch unit clips every redirect, including traps, to pcWidth.
     // At most 13 bits address only the 8 KiB IRAM. Its output is ignored
     // until the first accepted request and held across Decode stalls.
-    if (pcWidth <= 13) {
+    if (!boundsCheck || pcWidth <= 13) {
       iBus.rsp.inst := instructionRam.io.cpuData
       iBus.rsp.error := False
     } else {
@@ -174,7 +178,7 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int, socDsp: Int) extends Compo
 
     val apbBridge = new DirectApbBridge
     // Pack device and register indices into the address carried through every
-    // bridge pipeline stage. The explicit masked hits select D/E/F windows.
+    // bridge pipeline stage. Device selection is independent of register bounds.
     val apbCmdBus = PipelinedMemoryBus(pipelinedMemoryBusConfig)
     val bridgeCmd = apbBridge.io.pipelinedMemoryBus.cmd
     bridgeCmd.valid := apbCmdBus.cmd.valid
@@ -193,8 +197,10 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int, socDsp: Int) extends Compo
     val apb = apbBridge.io.apb
     val deviceId = apb.PADDR(7 downto 5)
     val regIndex = apb.PADDR(4 downto 2)
-    val gpioSel = apb.PSEL(0) && deviceId === 7 && regIndex <= 2
-    val timerSel = apb.PSEL(0) && deviceId === 6 && (regIndex === 0 || regIndex === 6)
+    val gpioHit = apb.PSEL(0) && deviceId === 7
+    val timerHit = apb.PSEL(0) && deviceId === 6
+    val gpioSel = if (boundsCheck) gpioHit && regIndex <= 2 else gpioHit
+    val timerSel = if (boundsCheck) timerHit && (regIndex === 0 || regIndex === 6) else timerHit
     def connectPeripheral(port: Apb3, selected: Bool): Unit = {
       port.PADDR := (apb.PADDR(4 downto 0) & U(0x1c, 5 bits)).resized
       port.PSEL(0) := selected
@@ -217,13 +223,21 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int, socDsp: Int) extends Compo
     apbCmdBus.rsp.data := Mux(cycles, timer.io.cycleCount, B(0, 32 bits)) |
       gpio.asBits.resize(32)
     apb.PREADY := Mux(gpioSel, gpioACtrl.io.apb.PREADY, Mux(timerSel, timer.io.apb.PREADY, True))
+    val unmapped = if (boundsCheck) apb.PSEL(0) && !(gpioSel || timerSel) else False
     apb.PSLVERROR := (gpioSel && gpioACtrl.io.apb.PSLVERROR) ||
-      (timerSel && timer.io.apb.PSLVERROR) || (apb.PSEL(0) && !(gpioSel || timerSel))
+      (timerSel && timer.io.apb.PSLVERROR) || unmapped
 
     val address = dataMaster.cmd.address
     val maskedHits = Bits(2 bits)
-    maskedHits(0) := (address & U(0x80003000L, 32 bits)) === U(0x2000, 32 bits)
-    maskedHits(1) := address(31) && address(30) && (address(29) || address(28))
+    if (boundsCheck) {
+      // Retain the existing masked windows, including their high-bit aliases.
+      maskedHits(0) := (address & U(0x80003000L, 32 bits)) === U(0x2000, 32 bits)
+      maskedHits(1) := address(31) && address(30) && (address(29) || address(28))
+    } else {
+      // Only split RAM and MMIO. Never enable both slaves for one command.
+      maskedHits(0) := !address(31)
+      maskedHits(1) := address(31)
+    }
 
     // The selected slave returns its read one clock after acceptance.
     // The APB bridge holds the request until its access phase. Unmapped

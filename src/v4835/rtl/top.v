@@ -10,6 +10,9 @@ module murax_tangnano4k_jtag (
     output wire tdo_pad_o,
     output wire LED
 );
+    // Set by the fazy build together with the SpinalHDL elaboration option.
+    localparam BOUNDS_CHECK = 0;
+
     // 27 MHz input, 27 MHz PLL output.
     wire sys_clk, pll_lock;
     PLLVR pll_inst (
@@ -50,7 +53,7 @@ module murax_tangnano4k_jtag (
         .tdo_er1_i(tap_tdo), .tdo_er2_i(tap_tdo)
     );
 
-    jtag_user1_word_loader_sync_ip #(.MEM_BYTES(12292), .WORD_ADDR_WIDTH(12),
+    jtag_user1_word_loader_sync_ip #(.MEM_BYTES(12292), .WORD_ADDR_WIDTH(12), .BOUNDS_CHECK(BOUNDS_CHECK),
         .USER2_SCAN_WIDTH(8), .USER2_SYS_SYNC(1), .USER2_COMPACT(1)) loader (
         .i_sys_clk(sys_clk), .i_rst(sys_rst), .i_jtag_tck(tap_tck), .i_jtag_tdi(tap_tdi),
         .i_jtag_capture_shift(tap_shift), .i_jtag_update(tap_update),
@@ -62,7 +65,7 @@ module murax_tangnano4k_jtag (
         .o_serv_hold(hold_soc), .o_status(loader_status)
     );
 
-    wire ram_address_valid = loader_adr < 32'd12288 && loader_adr[1:0] == 2'b00;
+    wire ram_address_valid = (!BOUNDS_CHECK || loader_adr < 32'd12288) && loader_adr[1:0] == 2'b00;
     wire access_valid = hold_soc && ram_address_valid;
     wire [31:0] loader_ram_rdt;
     assign loader_rdt = loader_ram_rdt;

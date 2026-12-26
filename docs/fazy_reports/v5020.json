@@ -1,0 +1,1798 @@
+{
+  "version": "5.0.20",
+  "categories": {
+    "build": {
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate_percent": 100.0,
+      "seconds_known": 0,
+      "untimed": 0
+    },
+    "end_to_end": {
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate_percent": 100.0,
+      "seconds_known": 0,
+      "untimed": 4
+    },
+    "integration": {
+      "total": 10,
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate_percent": 100.0,
+      "seconds_known": 52.59,
+      "untimed": 6
+    },
+    "official_suite": {
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate_percent": 100.0,
+      "seconds_known": 0,
+      "untimed": 4
+    },
+    "static": {
+      "total": 40,
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate_percent": 100.0,
+      "seconds_known": 24.69,
+      "untimed": 0
+    },
+    "testbench_compile": {
+      "total": 60,
+      "passed": 60,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate_percent": 100.0,
+      "seconds_known": 136.95,
+      "untimed": 0
+    },
+    "unit": {
+      "total": 65,
+      "passed": 65,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate_percent": 100.0,
+      "seconds_known": 468.41,
+      "untimed": 0
+    }
+  },
+  "slack": {
+    "reg": {
+      "setup_path_slack": {
+        "paths": 25,
+        "minimum_ns": 4.854
+      },
+      "hold_path_slack": {
+        "paths": 25,
+        "minimum_ns": 0.708
+      }
+    },
+    "ext": {
+      "setup_path_slack": {
+        "paths": 25,
+        "minimum_ns": 3.78
+      },
+      "hold_path_slack": {
+        "paths": 25,
+        "minimum_ns": 0.568
+      }
+    },
+    "reg_bounds": {
+      "setup_path_slack": {
+        "paths": 25,
+        "minimum_ns": 1.205
+      },
+      "hold_path_slack": {
+        "paths": 25,
+        "minimum_ns": 0.558
+      }
+    },
+    "ext_bounds": {
+      "setup_path_slack": {
+        "paths": 25,
+        "minimum_ns": 4.594
+      },
+      "hold_path_slack": {
+        "paths": 25,
+        "minimum_ns": 0.568
+      }
+    }
+  },
+  "coverage_percent": null,
+  "official_subtests": 34,
+  "records": [
+    {
+      "name": "branch_compare_tb_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.14,
+      "mode": "reg"
+    },
+    {
+      "name": "branch_compare_tb",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 20.27,
+      "mode": "reg"
+    },
+    {
+      "name": "fetch_mux_tb_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.82,
+      "mode": "reg"
+    },
+    {
+      "name": "fetch_mux_tb",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 5.82,
+      "mode": "reg"
+    },
+    {
+      "name": "pc_carry_tb_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.75,
+      "mode": "reg"
+    },
+    {
+      "name": "pc_carry_tb",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.89,
+      "mode": "reg"
+    },
+    {
+      "name": "ex_writeback_tb_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 3.61,
+      "mode": "reg"
+    },
+    {
+      "name": "ex_writeback_tb",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.36,
+      "mode": "reg"
+    },
+    {
+      "name": "read_response_tb_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.85,
+      "mode": "reg"
+    },
+    {
+      "name": "read_response_tb",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.21,
+      "mode": "reg"
+    },
+    {
+      "name": "fetch_offset_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 0.88,
+      "mode": "reg"
+    },
+    {
+      "name": "fetch_offset",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 6.4,
+      "mode": "reg"
+    },
+    {
+      "name": "redirect_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 0.84,
+      "mode": "reg"
+    },
+    {
+      "name": "redirect",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 6.16,
+      "mode": "reg"
+    },
+    {
+      "name": "opcode_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.67,
+      "mode": "reg"
+    },
+    {
+      "name": "opcode",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.79,
+      "mode": "reg"
+    },
+    {
+      "name": "system_decode_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.98,
+      "mode": "reg"
+    },
+    {
+      "name": "system_decode",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.1,
+      "mode": "reg"
+    },
+    {
+      "name": "branch_alu_tb_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.41,
+      "mode": "reg"
+    },
+    {
+      "name": "branch_alu_tb",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 23.67,
+      "mode": "reg"
+    },
+    {
+      "name": "upper_src_tb_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.92,
+      "mode": "reg"
+    },
+    {
+      "name": "upper_src_tb",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 17.14,
+      "mode": "reg"
+    },
+    {
+      "name": "dsp_lane_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.31,
+      "mode": "reg"
+    },
+    {
+      "name": "dsp_lane",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 4.72,
+      "mode": "reg"
+    },
+    {
+      "name": "dsp_registered_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.11,
+      "mode": "reg"
+    },
+    {
+      "name": "dsp_registered",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 11.46,
+      "mode": "reg"
+    },
+    {
+      "name": "jtag_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.36,
+      "mode": "reg"
+    },
+    {
+      "name": "jtag",
+      "category": "integration",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 11.69,
+      "mode": "reg"
+    },
+    {
+      "name": "lint",
+      "category": "static",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 5.03,
+      "mode": "reg"
+    },
+    {
+      "name": "git_diff_check",
+      "category": "static",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 0.52,
+      "mode": "reg"
+    },
+    {
+      "name": "git_cached_diff_check",
+      "category": "static",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 0.29,
+      "mode": "reg"
+    },
+    {
+      "name": "branch_compare_tb_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.75,
+      "mode": "ext"
+    },
+    {
+      "name": "branch_compare_tb",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 25.75,
+      "mode": "ext"
+    },
+    {
+      "name": "fetch_mux_tb_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 4.0,
+      "mode": "ext"
+    },
+    {
+      "name": "fetch_mux_tb",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 4.77,
+      "mode": "ext"
+    },
+    {
+      "name": "pc_carry_tb_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.6,
+      "mode": "ext"
+    },
+    {
+      "name": "pc_carry_tb",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.36,
+      "mode": "ext"
+    },
+    {
+      "name": "ex_writeback_tb_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.19,
+      "mode": "ext"
+    },
+    {
+      "name": "ex_writeback_tb",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.84,
+      "mode": "ext"
+    },
+    {
+      "name": "read_response_tb_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.19,
+      "mode": "ext"
+    },
+    {
+      "name": "read_response_tb",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.25,
+      "mode": "ext"
+    },
+    {
+      "name": "fetch_offset_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.65,
+      "mode": "ext"
+    },
+    {
+      "name": "fetch_offset",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 9.04,
+      "mode": "ext"
+    },
+    {
+      "name": "redirect_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.51,
+      "mode": "ext"
+    },
+    {
+      "name": "redirect",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 8.54,
+      "mode": "ext"
+    },
+    {
+      "name": "opcode_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.64,
+      "mode": "ext"
+    },
+    {
+      "name": "opcode",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.94,
+      "mode": "ext"
+    },
+    {
+      "name": "system_decode_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.93,
+      "mode": "ext"
+    },
+    {
+      "name": "system_decode",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.79,
+      "mode": "ext"
+    },
+    {
+      "name": "branch_alu_tb_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.23,
+      "mode": "ext"
+    },
+    {
+      "name": "branch_alu_tb",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 16.25,
+      "mode": "ext"
+    },
+    {
+      "name": "upper_src_tb_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 3.68,
+      "mode": "ext"
+    },
+    {
+      "name": "upper_src_tb",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 24.25,
+      "mode": "ext"
+    },
+    {
+      "name": "dsp_lane_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 4.95,
+      "mode": "ext"
+    },
+    {
+      "name": "dsp_lane",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 8.16,
+      "mode": "ext"
+    },
+    {
+      "name": "jtag_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 3.95,
+      "mode": "ext"
+    },
+    {
+      "name": "jtag",
+      "category": "integration",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 11.75,
+      "mode": "ext"
+    },
+    {
+      "name": "lint",
+      "category": "static",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 5.98,
+      "mode": "ext"
+    },
+    {
+      "name": "git_diff_check",
+      "category": "static",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 0.35,
+      "mode": "ext"
+    },
+    {
+      "name": "git_cached_diff_check",
+      "category": "static",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 0.13,
+      "mode": "ext"
+    },
+    {
+      "name": "branch_compare_tb_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 3.53,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "branch_compare_tb",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 17.88,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "fetch_mux_tb_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 0.89,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "fetch_mux_tb",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 3.11,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "pc_carry_tb_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.12,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "pc_carry_tb",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.93,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "ex_writeback_tb_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.95,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "ex_writeback_tb",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.11,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "read_response_tb_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.8,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "read_response_tb",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.46,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "fetch_offset_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.17,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "fetch_offset",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 8.95,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "redirect_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 3.87,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "redirect",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 10.24,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "opcode_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 5.01,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "opcode",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.8,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "system_decode_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 0.99,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "system_decode",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.94,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "branch_alu_tb_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.28,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "branch_alu_tb",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 19.33,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "upper_src_tb_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.98,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "upper_src_tb",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 16.54,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "dsp_lane_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 3.85,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "dsp_lane",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 5.6,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "dsp_registered_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.3,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "dsp_registered",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 18.54,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "jtag_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 3.59,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "jtag",
+      "category": "integration",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 17.8,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "lint",
+      "category": "static",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 5.27,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "git_diff_check",
+      "category": "static",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 0.39,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "git_cached_diff_check",
+      "category": "static",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 0.52,
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "branch_compare_tb_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.86,
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "branch_compare_tb",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 26.01,
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "fetch_mux_tb_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 4.25,
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "fetch_mux_tb",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 4.74,
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "pc_carry_tb_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.16,
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "pc_carry_tb",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.34,
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "ex_writeback_tb_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.3,
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "ex_writeback_tb",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.88,
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "read_response_tb_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.26,
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "read_response_tb",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.51,
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "fetch_offset_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 3.15,
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "fetch_offset",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 8.67,
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "redirect_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.71,
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "redirect",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 8.87,
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "opcode_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.46,
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "opcode",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.74,
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "system_decode_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.79,
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "system_decode",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.21,
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "branch_alu_tb_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 3.45,
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "branch_alu_tb",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 16.89,
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "upper_src_tb_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 4.65,
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "upper_src_tb",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 23.69,
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "dsp_lane_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 4.12,
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "dsp_lane",
+      "category": "unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 7.77,
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "jtag_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 3.23,
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "jtag",
+      "category": "integration",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 11.35,
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "lint",
+      "category": "static",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 5.78,
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "git_diff_check",
+      "category": "static",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 0.26,
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "git_cached_diff_check",
+      "category": "static",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 0.17,
+      "mode": "ext_bounds"
+    },
+    {
+      "mode": "reg",
+      "name": "raw_interlock_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "seconds": 0.5
+    },
+    {
+      "mode": "reg",
+      "name": "raw_interlock",
+      "category": "unit",
+      "status": "pass",
+      "seconds": 0.32
+    },
+    {
+      "mode": "reg",
+      "name": "load_forward_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "seconds": 0.51
+    },
+    {
+      "mode": "reg",
+      "name": "load_forward",
+      "category": "unit",
+      "status": "pass",
+      "seconds": 1.75
+    },
+    {
+      "mode": "reg",
+      "name": "mem_control_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "seconds": 0.51
+    },
+    {
+      "mode": "reg",
+      "name": "mem_control",
+      "category": "unit",
+      "status": "pass",
+      "seconds": 2.7
+    },
+    {
+      "mode": "ext",
+      "name": "raw_interlock_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "seconds": 0.59
+    },
+    {
+      "mode": "ext",
+      "name": "raw_interlock",
+      "category": "unit",
+      "status": "pass",
+      "seconds": 0.42
+    },
+    {
+      "mode": "ext",
+      "name": "load_forward_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "seconds": 0.59
+    },
+    {
+      "mode": "ext",
+      "name": "load_forward",
+      "category": "unit",
+      "status": "pass",
+      "seconds": 1.37
+    },
+    {
+      "mode": "ext",
+      "name": "mem_control_compile",
+      "category": "testbench_compile",
+      "status": "pass",
+      "seconds": 0.61
+    },
+    {
+      "mode": "ext",
+      "name": "mem_control",
+      "category": "unit",
+      "status": "pass",
+      "seconds": 2.24
+    },
+    {
+      "mode": "reg",
+      "name": "loader_boundary",
+      "category": "unit",
+      "status": "pass",
+      "seconds": 0.13
+    },
+    {
+      "mode": "reg",
+      "name": "timer_rollover",
+      "category": "unit",
+      "status": "pass",
+      "seconds": 0.26
+    },
+    {
+      "mode": "ext",
+      "name": "loader_boundary",
+      "category": "unit",
+      "status": "pass",
+      "seconds": 0.13
+    },
+    {
+      "mode": "ext",
+      "name": "timer_rollover",
+      "category": "unit",
+      "status": "pass",
+      "seconds": 0.24
+    },
+    {
+      "mode": "reg",
+      "name": "top_bounds_parameter",
+      "category": "static",
+      "status": "pass",
+      "seconds": 0,
+      "details": "top bounds setting"
+    },
+    {
+      "mode": "reg",
+      "name": "loader_snapshot",
+      "category": "static",
+      "status": "pass",
+      "seconds": 0,
+      "details": "SHA256 comparison"
+    },
+    {
+      "mode": "reg",
+      "name": "route_option",
+      "category": "static",
+      "status": "pass",
+      "seconds": 0,
+      "details": "route_option=2"
+    },
+    {
+      "mode": "reg",
+      "name": "timer_carry_chain",
+      "category": "static",
+      "status": "pass",
+      "seconds": 0,
+      "details": {
+        "bits": 32
+      }
+    },
+    {
+      "mode": "reg",
+      "name": "src2_pc_mux_bits_2_4",
+      "category": "static",
+      "status": "pass",
+      "seconds": 0,
+      "details": "dedicated PC mux connectivity"
+    },
+    {
+      "mode": "reg",
+      "name": "gowin_build_artifacts",
+      "category": "build",
+      "status": "pass",
+      "seconds": 0,
+      "details": "Existing synthesis, PnR and bitstream outputs"
+    },
+    {
+      "mode": "reg",
+      "name": "setup_path_slack",
+      "category": "static",
+      "status": "pass",
+      "seconds": 0,
+      "details": {
+        "paths": 25,
+        "minimum_ns": 4.854
+      }
+    },
+    {
+      "mode": "reg",
+      "name": "hold_path_slack",
+      "category": "static",
+      "status": "pass",
+      "seconds": 0,
+      "details": {
+        "paths": 25,
+        "minimum_ns": 0.708
+      }
+    },
+    {
+      "mode": "ext",
+      "name": "top_bounds_parameter",
+      "category": "static",
+      "status": "pass",
+      "seconds": 0,
+      "details": "top bounds setting"
+    },
+    {
+      "mode": "ext",
+      "name": "loader_snapshot",
+      "category": "static",
+      "status": "pass",
+      "seconds": 0,
+      "details": "SHA256 comparison"
+    },
+    {
+      "mode": "ext",
+      "name": "route_option",
+      "category": "static",
+      "status": "pass",
+      "seconds": 0,
+      "details": "route_option=2"
+    },
+    {
+      "mode": "ext",
+      "name": "timer_carry_chain",
+      "category": "static",
+      "status": "pass",
+      "seconds": 0,
+      "details": {
+        "bits": 32
+      }
+    },
+    {
+      "mode": "ext",
+      "name": "src2_pc_mux_bits_2_4",
+      "category": "static",
+      "status": "pass",
+      "seconds": 0,
+      "details": "dedicated PC mux connectivity"
+    },
+    {
+      "mode": "ext",
+      "name": "gowin_build_artifacts",
+      "category": "build",
+      "status": "pass",
+      "seconds": 0,
+      "details": "Existing synthesis, PnR and bitstream outputs"
+    },
+    {
+      "mode": "ext",
+      "name": "setup_path_slack",
+      "category": "static",
+      "status": "pass",
+      "seconds": 0,
+      "details": {
+        "paths": 25,
+        "minimum_ns": 3.78
+      }
+    },
+    {
+      "mode": "ext",
+      "name": "hold_path_slack",
+      "category": "static",
+      "status": "pass",
+      "seconds": 0,
+      "details": {
+        "paths": 25,
+        "minimum_ns": 0.568
+      }
+    },
+    {
+      "mode": "reg_bounds",
+      "name": "top_bounds_parameter",
+      "category": "static",
+      "status": "pass",
+      "seconds": 0,
+      "details": "top bounds setting"
+    },
+    {
+      "mode": "reg_bounds",
+      "name": "loader_snapshot",
+      "category": "static",
+      "status": "pass",
+      "seconds": 0,
+      "details": "SHA256 comparison"
+    },
+    {
+      "mode": "reg_bounds",
+      "name": "route_option",
+      "category": "static",
+      "status": "pass",
+      "seconds": 0,
+      "details": "route_option=2"
+    },
+    {
+      "mode": "reg_bounds",
+      "name": "timer_carry_chain",
+      "category": "static",
+      "status": "pass",
+      "seconds": 0,
+      "details": {
+        "bits": 32
+      }
+    },
+    {
+      "mode": "reg_bounds",
+      "name": "src2_pc_mux_bits_2_4",
+      "category": "static",
+      "status": "pass",
+      "seconds": 0,
+      "details": "dedicated PC mux connectivity"
+    },
+    {
+      "mode": "reg_bounds",
+      "name": "gowin_build_artifacts",
+      "category": "build",
+      "status": "pass",
+      "seconds": 0,
+      "details": "Existing synthesis, PnR and bitstream outputs"
+    },
+    {
+      "mode": "reg_bounds",
+      "name": "setup_path_slack",
+      "category": "static",
+      "status": "pass",
+      "seconds": 0,
+      "details": {
+        "paths": 25,
+        "minimum_ns": 1.205
+      }
+    },
+    {
+      "mode": "reg_bounds",
+      "name": "hold_path_slack",
+      "category": "static",
+      "status": "pass",
+      "seconds": 0,
+      "details": {
+        "paths": 25,
+        "minimum_ns": 0.558
+      }
+    },
+    {
+      "mode": "ext_bounds",
+      "name": "top_bounds_parameter",
+      "category": "static",
+      "status": "pass",
+      "seconds": 0,
+      "details": "top bounds setting"
+    },
+    {
+      "mode": "ext_bounds",
+      "name": "loader_snapshot",
+      "category": "static",
+      "status": "pass",
+      "seconds": 0,
+      "details": "SHA256 comparison"
+    },
+    {
+      "mode": "ext_bounds",
+      "name": "route_option",
+      "category": "static",
+      "status": "pass",
+      "seconds": 0,
+      "details": "route_option=2"
+    },
+    {
+      "mode": "ext_bounds",
+      "name": "timer_carry_chain",
+      "category": "static",
+      "status": "pass",
+      "seconds": 0,
+      "details": {
+        "bits": 32
+      }
+    },
+    {
+      "mode": "ext_bounds",
+      "name": "src2_pc_mux_bits_2_4",
+      "category": "static",
+      "status": "pass",
+      "seconds": 0,
+      "details": "dedicated PC mux connectivity"
+    },
+    {
+      "mode": "ext_bounds",
+      "name": "gowin_build_artifacts",
+      "category": "build",
+      "status": "pass",
+      "seconds": 0,
+      "details": "Existing synthesis, PnR and bitstream outputs"
+    },
+    {
+      "mode": "ext_bounds",
+      "name": "setup_path_slack",
+      "category": "static",
+      "status": "pass",
+      "seconds": 0,
+      "details": {
+        "paths": 25,
+        "minimum_ns": 4.594
+      }
+    },
+    {
+      "mode": "ext_bounds",
+      "name": "hold_path_slack",
+      "category": "static",
+      "status": "pass",
+      "seconds": 0,
+      "details": {
+        "paths": 25,
+        "minimum_ns": 0.568
+      }
+    },
+    {
+      "name": "unbounded_loader",
+      "category": "unit",
+      "status": "pass",
+      "seconds": 5.57,
+      "mode": "all"
+    },
+    {
+      "name": "byte_lane",
+      "category": "unit",
+      "status": "pass",
+      "seconds": 1.74,
+      "mode": "reg"
+    },
+    {
+      "name": "signed_unsigned_compare",
+      "category": "unit",
+      "status": "pass",
+      "seconds": 9.43,
+      "mode": "reg"
+    },
+    {
+      "name": "byte_lane",
+      "category": "unit",
+      "status": "pass",
+      "seconds": 1.55,
+      "mode": "ext"
+    },
+    {
+      "name": "signed_unsigned_compare",
+      "category": "unit",
+      "status": "pass",
+      "seconds": 7.88,
+      "mode": "ext"
+    },
+    {
+      "name": "test_dsp.py",
+      "category": "official_suite",
+      "status": "pass",
+      "seconds": null,
+      "subtests": 9,
+      "expected_subtests": 9,
+      "log": "build\\regression5020\\official_1_0.console",
+      "mode": "reg"
+    },
+    {
+      "name": "board",
+      "category": "end_to_end",
+      "status": "pass",
+      "seconds": null,
+      "log": "build\\v5020_socdsp0_soc\\board.log",
+      "executor": "main_agent",
+      "mode": "reg"
+    },
+    {
+      "name": "decode",
+      "category": "integration",
+      "status": "pass",
+      "seconds": null,
+      "log": "build\\v5020_socdsp0_soc\\decode.log",
+      "executor": "main_agent",
+      "mode": "reg"
+    },
+    {
+      "name": "test_dsp.py",
+      "category": "official_suite",
+      "status": "pass",
+      "seconds": null,
+      "subtests": 8,
+      "expected_subtests": 8,
+      "log": "build\\regression5020\\official_0_0.console",
+      "mode": "ext"
+    },
+    {
+      "name": "board",
+      "category": "end_to_end",
+      "status": "pass",
+      "seconds": null,
+      "log": "build\\v5020_ext_socdsp0_soc\\board.log",
+      "executor": "main_agent",
+      "mode": "ext"
+    },
+    {
+      "name": "decode",
+      "category": "integration",
+      "status": "pass",
+      "seconds": null,
+      "log": "build\\v5020_ext_socdsp0_soc\\decode.log",
+      "executor": "main_agent",
+      "mode": "ext"
+    },
+    {
+      "name": "test_dsp.py",
+      "category": "official_suite",
+      "status": "pass",
+      "seconds": null,
+      "subtests": 9,
+      "expected_subtests": 9,
+      "log": "build\\regression5020\\early_1_1.log",
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "board",
+      "category": "end_to_end",
+      "status": "pass",
+      "seconds": null,
+      "log": "build\\v5020_socdsp0_bounds_soc\\board.log",
+      "executor": "main_agent",
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "decode",
+      "category": "integration",
+      "status": "pass",
+      "seconds": null,
+      "log": "build\\v5020_socdsp0_bounds_soc\\decode.log",
+      "executor": "main_agent",
+      "mode": "reg_bounds"
+    },
+    {
+      "name": "test_dsp.py",
+      "category": "official_suite",
+      "status": "pass",
+      "seconds": null,
+      "subtests": 8,
+      "expected_subtests": 8,
+      "log": "build\\regression5020\\early_0_1.log",
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "board",
+      "category": "end_to_end",
+      "status": "pass",
+      "seconds": null,
+      "log": "build\\v5020_ext_socdsp0_bounds_soc\\board.log",
+      "executor": "main_agent",
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "decode",
+      "category": "integration",
+      "status": "pass",
+      "seconds": null,
+      "log": "build\\v5020_ext_socdsp0_bounds_soc\\decode.log",
+      "executor": "main_agent",
+      "mode": "ext_bounds"
+    },
+    {
+      "name": "pc14_fetch",
+      "category": "integration",
+      "status": "pass",
+      "seconds": null,
+      "executor": "main_agent",
+      "evidence": "主代理报告 PC14 0x2000 及恢复通过",
+      "elaboration_log": "../experiments/fazy-v5020/pc14_0.log",
+      "mode": "pc14_bounds0"
+    },
+    {
+      "name": "pc14_fetch",
+      "category": "integration",
+      "status": "pass",
+      "seconds": null,
+      "executor": "main_agent",
+      "evidence": "主代理报告 PC14 0x2000 及恢复通过",
+      "elaboration_log": "../experiments/fazy-v5020/pc14_1.log",
+      "mode": "pc14_bounds1"
+    }
+  ],
+  "limitations": [
+    "未启用代码覆盖率插桩。",
+    "官方套件、主代理板级仿真及 PC14 测试无独立计时，已知耗时不包含这些项目。",
+    "板级结果取自仿真，未上板。主代理另以 RTL 仿真核对四组跑分。",
+    "Verilator lint 使用非致命警告模式。",
+    "基础脚本与官方套件包含部分重复测试，编译与仿真步骤分别统计。"
+  ],
+  "modes": {
+    "reg": {
+      "soc_dsp": 0,
+      "bounds_check": 0,
+      "dsp_output_reg": 1,
+      "implementation": {
+        "soc_ff": 196,
+        "cls": 419,
+        "bsram": 8,
+        "dsp": 2,
+        "soc_lut": 548,
+        "soc_alu": 83,
+        "cpu_ff": 66,
+        "cpu_lut": 335,
+        "cpu_alu": 45,
+        "fmax_mhz": 31.072,
+        "setup_slack_ns": 4.854,
+        "hold_slack_ns": 0.708
+      },
+      "benchmarks": {
+        "coremark": {
+          "cycles": 345058,
+          "retired": 250881,
+          "raw_stalls": 62563,
+          "dsp_raw_stalls": 8181,
+          "per_mhz": 2.898063513959972
+        },
+        "dhrystone_100": {
+          "cycles": 47816,
+          "retired": 36213,
+          "raw_stalls": 6501,
+          "dsp_raw_stalls": 200,
+          "per_mhz": 1.1902960590059275
+        }
+      },
+      "rtl_sha256": "856f51adee4f4d2b153fe248b071f234eab577d39cd0435d6626ad23e7f8e453",
+      "bitstream_sha256": "5a2959b389686be42e4af80ee6272a6c9c7ff4b3a423b39b5f7085d01a05f492"
+    },
+    "reg_bounds": {
+      "soc_dsp": 0,
+      "bounds_check": 1,
+      "dsp_output_reg": 1,
+      "implementation": {
+        "soc_ff": 196,
+        "cls": 425,
+        "bsram": 8,
+        "dsp": 2,
+        "soc_lut": 561,
+        "soc_alu": 83,
+        "cpu_ff": 66,
+        "cpu_lut": 331,
+        "cpu_alu": 45,
+        "fmax_mhz": 28.584,
+        "setup_slack_ns": 1.205,
+        "hold_slack_ns": 0.558
+      },
+      "benchmarks": {
+        "coremark": {
+          "cycles": 345058,
+          "retired": 250881,
+          "raw_stalls": 62563,
+          "dsp_raw_stalls": 8181,
+          "per_mhz": 2.898063513959972
+        },
+        "dhrystone_100": {
+          "cycles": 47816,
+          "retired": 36213,
+          "raw_stalls": 6501,
+          "dsp_raw_stalls": 200,
+          "per_mhz": 1.1902960590059275
+        }
+      },
+      "rtl_sha256": "d54e9928d8275ca34a1f39de25f20889d8b77d5ec04373da94c410688b025d02",
+      "bitstream_sha256": "90deda5790c1a457c2328ef5c3c33dcb7d4b598738b87ca153e325f5493b5e54"
+    },
+    "ext": {
+      "soc_dsp": 0,
+      "bounds_check": 0,
+      "dsp_output_reg": 0,
+      "implementation": {
+        "soc_ff": 227,
+        "cls": 443,
+        "bsram": 8,
+        "dsp": 2,
+        "soc_lut": 618,
+        "soc_alu": 83,
+        "cpu_ff": 97,
+        "cpu_lut": 405,
+        "cpu_alu": 45,
+        "fmax_mhz": 30.069,
+        "setup_slack_ns": 3.78,
+        "hold_slack_ns": 0.568
+      },
+      "benchmarks": {
+        "coremark": {
+          "cycles": 345058,
+          "retired": 250881,
+          "raw_stalls": 62563,
+          "dsp_raw_stalls": 8181,
+          "per_mhz": 2.898063513959972
+        },
+        "dhrystone_100": {
+          "cycles": 47816,
+          "retired": 36213,
+          "raw_stalls": 6501,
+          "dsp_raw_stalls": 200,
+          "per_mhz": 1.1902960590059275
+        }
+      },
+      "rtl_sha256": "0e9fe1f9b71272bf5237d42d660c3c0360b86579adabf4d5e55f2a7d49e698d9",
+      "bitstream_sha256": "cc048e43baf37c465eb0615fc6e9692e1ef6cecf0758d8ad7a0faf76576f3e1e"
+    },
+    "ext_bounds": {
+      "soc_dsp": 0,
+      "bounds_check": 1,
+      "dsp_output_reg": 0,
+      "implementation": {
+        "soc_ff": 227,
+        "cls": 442,
+        "bsram": 8,
+        "dsp": 2,
+        "soc_lut": 630,
+        "soc_alu": 83,
+        "cpu_ff": 97,
+        "cpu_lut": 405,
+        "cpu_alu": 45,
+        "fmax_mhz": 30.823,
+        "setup_slack_ns": 4.594,
+        "hold_slack_ns": 0.568
+      },
+      "benchmarks": {
+        "coremark": {
+          "cycles": 345058,
+          "retired": 250881,
+          "raw_stalls": 62563,
+          "dsp_raw_stalls": 8181,
+          "per_mhz": 2.898063513959972
+        },
+        "dhrystone_100": {
+          "cycles": 47816,
+          "retired": 36213,
+          "raw_stalls": 6501,
+          "dsp_raw_stalls": 200,
+          "per_mhz": 1.1902960590059275
+        }
+      },
+      "rtl_sha256": "774d84d6db10ffd32d0f1c807bbf8d7a473a578fe0f925dc989050ad2657ad27",
+      "bitstream_sha256": "ab50a3f60ce33c8ca3772a9084cbcfc442f14e929e9d225d23c741e326c8c25a"
+    }
+  }
+}

@@ -10,21 +10,29 @@ from release_v4820.test import env, ide, suite
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--rtl', type=Path)
-parser.add_argument('--version', choices=('5.0.12', '5.0.13', '5.0.14', '5.0.15', '5.0.16', '5.0.17', '5.0.18', '5.0.19'), default='5.0.19')
+parser.add_argument('--version', choices=('5.0.12', '5.0.13', '5.0.14', '5.0.15', '5.0.16', '5.0.17', '5.0.18', '5.0.19', '5.0.20'), default='5.0.20')
 parser.add_argument('--dsp-output-reg', type=int, choices=(0, 1), default=1)
+parser.add_argument('--bounds-check', type=int, choices=(0, 1))
 args = parser.parse_args()
+bounds = args.bounds_check if args.bounds_check is not None else int(args.version != '5.0.20')
+if args.version != '5.0.20' and not bounds:
+    parser.error('BoundsCheck is available from V5.0.20')
 mode = args.dsp_output_reg
 version = args.version.replace('.', '')
-parser_default = 0 if args.version in ('5.0.16', '5.0.17', '5.0.18', '5.0.19') else 3
+parser_default = 0 if args.version in ('5.0.16', '5.0.17', '5.0.18', '5.0.19', '5.0.20') else 3
 suffix = '' if mode else '_ext'
 if parser_default != 3:
     suffix += f'_socdsp{parser_default}'
+if bounds and args.version == '5.0.20':
+    suffix += '_bounds'
 build = f'v{version}{suffix}_soc'
 out = root / 'build' / (build + '_dsp_test')
 out.mkdir(parents=True, exist_ok=True)
 rtl = (args.rtl or root / 'build' / build / 'MuraxJtag.v').resolve()
 defines = ['-DFAZY_RF_PORTS'] + (['-DFAZY_DSP_REG'] if mode else [])
-if args.version not in ('5.0.17', '5.0.18', '5.0.19'):
+if not bounds:
+    defines.append('-DFAZY_NO_BOUNDS')
+if args.version not in ('5.0.17', '5.0.18', '5.0.19', '5.0.20'):
     defines.append('-DFAZY_PRE_5017')
 cases = [
     ('fetch_offset_tb', 'area_fetch/fetch_offset_tb.v'),
@@ -34,7 +42,7 @@ cases = [
     ('branch_alu_tb', 'area_fetch/branch_alu_tb.v'),
     ('upper_src_tb', 'area_datapath/upper_src_tb.v'),
 ]
-if args.version in ('5.0.14', '5.0.15', '5.0.16', '5.0.17', '5.0.18', '5.0.19'):
+if args.version in ('5.0.14', '5.0.15', '5.0.16', '5.0.17', '5.0.18', '5.0.19', '5.0.20'):
     cases.extend([('loader_bus_tb', 'fazy/loader_bus_tb.v'),
                   ('timer_bus_tb', 'fazy/timer_bus_tb.v')])
 if mode:

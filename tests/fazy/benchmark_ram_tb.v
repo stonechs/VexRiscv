@@ -42,8 +42,8 @@ module benchmark_ram_tb;
   always @(posedge clk) begin
     check_apb <= !rst && !hold && dut.system_apbBridge_io_apb_PSEL[0] &&
                  dut.system_apbBridge_io_apb_PENABLE && !dut.system_apbBridge_io_apb_PWRITE;
-    check_cycles <= dut.system_timerSel && dut.system_regIndex == 6;
-    check_gpio <= dut.system_gpioSel ? dut.system_gpioACtrl_io_apb_PRDATA : 0;
+    check_cycles <= dut.system_timer_io_apb_PSEL[0] && dut.system_regIndex == 6;
+    check_gpio <= dut.system_gpioACtrl_io_apb_PSEL[0] ? dut.system_gpioACtrl_io_apb_PRDATA : 0;
     if (!rst && !hold && check_apb) begin
       apb_checks <= apb_checks + 1;
       if (!dut.system_apbCmdBus_rsp_valid || dut.system_dataMaster_rsp_payload_data !==
@@ -77,7 +77,7 @@ module benchmark_ram_tb;
              && dut.system_cpu.memory_INSTRUCTION[13:12]==1)) dspRaw=dspRaw+1;
       end
     end
-    if ((dut.system_apbBridge_io_apb_PSEL[0] && dut.system_apbBridge_io_apb_PENABLE && !dut.system_apbBridge_io_apb_PWRITE && dut.system_timerSel) && dut.system_timer_io_apb_PADDR == 5'h18) begin
+    if ((dut.system_apbBridge_io_apb_PSEL[0] && dut.system_apbBridge_io_apb_PENABLE && !dut.system_apbBridge_io_apb_PWRITE && dut.system_timer_io_apb_PSEL[0]) && dut.system_timer_io_apb_PADDR == 5'h18) begin
       if (active) $display("PROFILE ticks=%0d retired=%0d raw=%0d dspRaw=%0d",ticks,retired,raw,dspRaw);
       active <= !active;
     end

@@ -10,7 +10,8 @@ module jtag_user1_word_loader_sync_ip
     parameter USER2_SCAN_WIDTH = 8,
     parameter DEBUG_TRACE = 0,
     parameter USER2_SYS_SYNC = 1,
-    parameter USER2_COMPACT = 1)
+    parameter USER2_COMPACT = 1,
+    parameter BOUNDS_CHECK = 0)
   (input wire i_sys_clk,
    input wire i_rst,
    input wire i_jtag_tck,
@@ -176,7 +177,7 @@ module jtag_user1_word_loader_sync_ip
 
    jtag_user1_word_loader_ram #(.MEM_BYTES(MEM_BYTES),
       .WORD_ADDR_WIDTH(WORD_ADDR_WIDTH), .BUFFER_READ_DATA(0),
-      .DEFER_READ_ADDRESS_INCREMENT(1)) ram_controller (
+      .DEFER_READ_ADDRESS_INCREMENT(1), .BOUNDS_CHECK(BOUNDS_CHECK)) ram_controller (
       .i_clk(i_sys_clk), .i_rst(i_rst), .i_read_capture(read_capture_start),
       .i_token(scan_shift_user1),
       .i_token_valid(token_valid), .i_write_mode(write_mode),

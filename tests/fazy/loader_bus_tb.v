@@ -59,8 +59,17 @@ module loader_bus_tb;
     end
     @(negedge clk); addr='h3000; we=1; data=0;
     @(posedge clk); #2;
+`ifdef FAZY_NO_BOUNDS
+    if(!dut.system_ramBus_cmd_valid || dut.system_instructionRam_io_loaderEnable)
+      $fatal(1,"unchecked 0x3000 did not select DRAM");
+    transfer('h2000,0,0);
+    @(negedge clk); addr='h4000; we=1; data=32'hcafed00d;
+    @(posedge clk); #2;
+    transfer(0,0,32'hcafed00d);
+`else
     if(dut.system_ramBus_cmd_valid || dut.system_instructionRam_io_loaderEnable)
       $fatal(1,"out-of-range loader accepted");
+`endif
     transfer('h2ffc,0,refword);
     $display("PASS loader bus transfers=%0d",checks); $finish;
   end

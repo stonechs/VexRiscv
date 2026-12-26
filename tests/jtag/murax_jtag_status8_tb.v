@@ -52,7 +52,11 @@ module jtag_user1_word_loader_sync_tb #(parameter USER2_SCAN_WIDTH = 80, paramet
       forever #500 tck = !tck; // 2.5 MHz, asynchronous phase to sys_clk
    end
 
-   jtag_user1_word_loader_sync_ip #(.MEM_BYTES(12292), .WORD_ADDR_WIDTH(12), .USER2_COMPACT(1),
+   jtag_user1_word_loader_sync_ip #(
+`ifdef FAZY_CHECK_BOUNDS
+      .BOUNDS_CHECK(1),
+`endif
+      .MEM_BYTES(12292), .WORD_ADDR_WIDTH(12), .USER2_COMPACT(1),
       .USER2_SCAN_WIDTH(USER2_SCAN_WIDTH), .USER2_SYS_SYNC(USER2_SYS_SYNC), .DEBUG_TRACE(USER2_SCAN_WIDTH == 33)) dut (
       .i_sys_clk(sys_clk), .i_rst(rst), .i_jtag_tck(tck),
       .i_jtag_tdi(tap_tdi), .i_jtag_capture_shift(capture_shift),
@@ -309,7 +313,11 @@ module jtag_user1_word_loader_sync_tb #(parameter USER2_SCAN_WIDTH = 80, paramet
 
       // Exercise the narrowed address register and invalid address detection.
       scan_user1({1'b1, 8'h01, 24'h004000}, sampled);
+`ifdef FAZY_NO_BOUNDS
+      if (status[1] || wb_adr !== 0) $fatal(1, "High address did not wrap");
+`else
       if (!status[1]) $fatal(1, "High address was not rejected");
+`endif
       scan_user1({1'b1, 8'h04, 24'd0}, sampled);
       scan_user1({1'b1, 8'h01, 24'h002001}, sampled);
       if (!status[1]) $fatal(1, "Unaligned address was not rejected");

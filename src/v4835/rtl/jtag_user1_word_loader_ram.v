@@ -8,7 +8,8 @@ module jtag_user1_word_loader_ram
   #(parameter MEM_BYTES = 16384,
     parameter WORD_ADDR_WIDTH = 16,
     parameter BUFFER_READ_DATA = 1,
-    parameter DEFER_READ_ADDRESS_INCREMENT = 0)
+    parameter DEFER_READ_ADDRESS_INCREMENT = 0,
+    parameter BOUNDS_CHECK = 0)
   (input wire i_clk,
    input wire i_rst,
    input wire i_read_capture,
@@ -52,15 +53,18 @@ module jtag_user1_word_loader_ram
                              token_is_read_continuation;
    wire request_is_write = !token_is_control && i_write_mode;
    wire [21:0] token_word_address = token_address[23:2];
-   wire token_word_address_fits = (WORD_ADDR_WIDTH >= 22) ? 1'b1 :
-                                  ((token_word_address >> WORD_ADDR_WIDTH) == 0);
+   // Alignment is independent of bounds. Without bounds checks the narrowed
+   // word address truncates high bits and wraps on increment.
+   wire token_address_valid = (token_address[1:0] == 2'b00) &&
+      (!BOUNDS_CHECK || ((token_word_address >> WORD_ADDR_WIDTH) == 0 &&
+                         token_address < MEM_BYTES));
    wire [31:0] current_byte_address = {{(30-WORD_ADDR_WIDTH){1'b0}}, word_address, 2'b00};
    // Check the next word on ACK or deferred Capture, off the request path.
    // Reject both address-register wrap and crossing a partial memory range.
    localparam MEM_LAST = (MEM_BYTES - 1) >> 2;
    localparam ADDR_LAST = (1 << WORD_ADDR_WIDTH) - 1;
    localparam LAST_WORD = (MEM_LAST < ADDR_LAST) ? MEM_LAST : ADDR_LAST;
-   wire increment_invalid = word_address >= LAST_WORD;
+   wire increment_invalid = BOUNDS_CHECK && (word_address >= LAST_WORD);
    wire immediate_wb_request = token_requests_ram && address_valid &&
                                !wb_cycle_pending;
    wire read_acknowledged = wb_cycle_pending && i_wb_ack && !i_wb_error &&
@@ -105,11 +109,8 @@ module jtag_user1_word_loader_ram
             end else begin
                word_address <= token_word_address[WORD_ADDR_WIDTH-1:0];
                read_address_increment_pending <= 1'b0;
-               address_valid <= token_word_address_fits &&
-                                 (token_address < MEM_BYTES) &&
-                                 (token_address[1:0] == 2'b00);
-               if (!token_word_address_fits || (token_address >= MEM_BYTES) ||
-                   (token_address[1:0] != 2'b00))
+               address_valid <= token_address_valid;
+               if (!token_address_valid)
                   o_address_error_set <= 1'b1;
             end
          end

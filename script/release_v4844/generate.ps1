@@ -6,7 +6,8 @@ param(
     [ValidateRange(6,32)][int]$PcWidth=13,
     [switch]$DebugBranchAlignment,
     [ValidateSet(0,1)][int]$DspOutputReg=1,
-    [ValidateSet(0,1,3)][int]$SocDsp=0
+    [ValidateSet(0,1,3)][int]$SocDsp=0,
+    [ValidateSet(0,1)][int]$BoundsCheck=0
 )
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path "$PSScriptRoot/../..").Path
@@ -29,6 +30,6 @@ $env:VEX_BOOT_HEX="$root/script/release_v442/boot.hex"
 $env:VEX_OUT=(Resolve-Path $out).Path.Replace('\','/')
 Push-Location $work
 try {
-    & $Java '-Dsbt.override.build.repos=true' "-Dsbt.repository.config=$root/script/release_v4819/spinal/repositories" '-Dsbt.supershell=false' '-Dsbt.log.noformat=true' '-jar' $Launcher "runMain vexriscv.demo.GenerateArea $PcWidth $($DebugBranchAlignment.IsPresent) $DspOutputReg $SocDsp"
+    & $Java '-Dsbt.override.build.repos=true' "-Dsbt.repository.config=$root/script/release_v4819/spinal/repositories" '-Dsbt.supershell=false' '-Dsbt.log.noformat=true' '-jar' $Launcher "runMain vexriscv.demo.GenerateArea $PcWidth $($DebugBranchAlignment.IsPresent) $DspOutputReg $SocDsp $BoundsCheck"
     if ($LASTEXITCODE) { throw 'Full SpinalHDL CPU generation failed' }
 } finally { Pop-Location }

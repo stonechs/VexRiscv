@@ -23,7 +23,7 @@ module boundary_case #(parameter BYTES=12292, WIDTH=12, DEFER=1)(output reg done
   wire [31:0] addr;
   wire cyc,addr_error,bus_error;
   jtag_user1_word_loader_ram #(.MEM_BYTES(BYTES),.WORD_ADDR_WIDTH(WIDTH),
-    .DEFER_READ_ADDRESS_INCREMENT(DEFER)) dut (
+    .DEFER_READ_ADDRESS_INCREMENT(DEFER),.BOUNDS_CHECK(1)) dut (
     .i_clk(clk),.i_rst(rst),.i_read_capture(capture),.i_token(token),
     .i_token_valid(valid),.i_write_mode(wr),.i_read_mode(1'b0),
     .o_wb_adr(addr),.o_wb_cyc(cyc),.i_wb_rdt(32'd1),.i_wb_ack(ack),

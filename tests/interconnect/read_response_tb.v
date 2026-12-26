@@ -43,7 +43,13 @@ module read_response_tb;
     beat('h2004,1,'hfedcba98,1,0);
     beat('h2000,0,0,1,'h12345678);
     beat('h2004,0,0,1,'hfedcba98);
+`ifdef FAZY_NO_BOUNDS
+    beat('h1000,0,0,1,'h12345678);
+    beat('h3000,1,'h12345678,1,0);
+    beat('h2000,0,0,1,'h12345678);
+`else
     beat('h1000,0,0,1,'hfedcba98);
+`endif
     beat('hf0000004,1,1,0,0);
     beat('hf0000004,1,1,1,0);
     for(i=0;i<32;i=i+1) begin

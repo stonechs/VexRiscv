@@ -39,7 +39,12 @@ object GenerateArea {
       }
       plugins += mul
       plugins += new AreaPipeline(bus, src, shift, mul)
-      val soc = AreaSoC(cfg, width, args.lift(3).getOrElse("0").toInt)
+      val boundsCheck = args.lift(4).getOrElse("0") match {
+        case "0" => false
+        case "1" => true
+        case value => throw new IllegalArgumentException(s"BoundsCheck must be 0 or 1, got $value")
+      }
+      val soc = AreaSoC(cfg, width, args.lift(3).getOrElse("0").toInt, boundsCheck)
       soc.setDefinitionName("MuraxJtag")
       soc
     }
