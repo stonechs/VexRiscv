@@ -74,8 +74,8 @@ class AreaDBus extends DBusSimplePlugin() {
       val upper = Mux(lane === 2, raw(31 downto 24), raw(15 downto 8))
       val lb = mem(13 downto 12) === B"00"
       val sign = !mem(14) && Mux(lb, byte.msb, upper.msb)
-      val forward = Bits(32 bits)
-      forward(7 downto 0) := Mux(load, byte, ordinary(7 downto 0))
+      val writeData = Bits(32 bits)
+      writeData(7 downto 0) := Mux(load, byte, ordinary(7 downto 0))
       // Byte loads fill the next eight bits with the sign or zero.
       // Other loads select the upper byte of the addressed halfword.
       val ext = load && lb
@@ -90,57 +90,31 @@ class AreaDBus extends DBusSimplePlugin() {
         x || y || (load && !lb)
       }
       for (i <- 8 until 16)
-        forward(i) := Cells.select(ordinary(i), upper(i - 8), selectUpper, ext)
+        writeData(i) := Cells.select(ordinary(i), upper(i - 8), selectUpper, ext)
       val fill = load && !mem(13)
       val pick = load && (mem(13) || sign)
       for (i <- 16 until 32)
-        forward(i) := Cells.select(ordinary(i), raw(i), pick, fill)
-      output(REGFILE_WRITE_DATA).removeAssignments() := forward
+        writeData(i) := Cells.select(ordinary(i), raw(i), pick, fill)
+      output(REGFILE_WRITE_DATA).removeAssignments() := writeData
     }
   }
 }
 
-class AreaHazard(bus: DBusSimplePlugin, upperStart: Int) extends HazardSimplePlugin(bypassMemory = true) {
+// Interlock the consumer only. MEM commits on the falling edge and
+// AreaRegFile re-reads the held EX instruction on the next rising edge.
+class AreaHazard extends HazardSimplePlugin() {
   override def build(pipeline: VexRiscv): Unit = {
     import pipeline._
     import pipeline.config._
     pipeline plug new Area {
-      val mem = memory.input(INSTRUCTION)
-      val rd = mem(11 downto 7)
-      val wr = memory.input(REGFILE_WRITE_VALID) // already excludes x0
-      val valid = memory.arbitration.isValid && wr
-      val load = memory.input(bus.MEMORY_ENABLE)
-      val ready = memory.input(BYPASSABLE_MEMORY_STAGE) &&
-        (!load || memory.arbitration.isFiring)
-      val forward = memory.output(REGFILE_WRITE_DATA)
-
-      // The falling-edge write has already updated the RF for n-2.
-      // Re-read a stalled EX instruction so a retiring producer is visible
-      // even after the MEM stage advances to another instruction.
+      val rd = memory.input(INSTRUCTION)(11 downto 7)
       val ex = execute.input(INSTRUCTION)
-      def port(n: Int, lo: Int, key: Stageable[Bits], used: Bool): Bool = {
-        val hit = valid && Cells.sameTag(rd, ex(lo, 5 bits))
-        // MEM has priority over the synchronous RF. An outstanding load
-        // stalls its consumer until the response can be forwarded.
-        val rf = execute.insert(key)
-        val value = Bits(32 bits)
-        val forwardHit = (hit && ready).setName("memHit" + n)
-        // Above the PC, JALR and RAS matching never consume the RS1 bits.
-        // Only register operands need them. Gate these bits in the same
-        // LUT as the bypass mux, leaving all 32 bits intact for MUL/shift.
-        val pass = execute.input(SRC1_CTRL) === Src1CtrlEnum.RS
-        for (i <- 0 until 32) {
-          if (n == 0 && i >= upperStart)
-            value(i) := Cells.lut(0xca00, rf(i), forward(i), forwardHit, pass)
-          else
-            value(i) := Cells.lut(0xcaca, rf(i), forward(i), forwardHit, False)
-        }
-        execute.input(key).removeAssignments() := value
-        hit && !ready && used
-      }
-      val block1 = port(0, 15, RS1, execute.input(RS1_USE))
-      val block2 = port(1, 20, RS2, execute.input(RS2_USE))
-      val rawStall = (execute.arbitration.isValid && (block1 || block2)).setName("rawStall")
+      // REGFILE_WRITE_VALID excludes x0. Keep the hazard active on the
+      // load response cycle too: RF has not yet sampled that result.
+      val writer = memory.arbitration.isValid && memory.input(REGFILE_WRITE_VALID)
+      val block1 = execute.input(RS1_USE) && Cells.sameTag(rd, ex(19 downto 15))
+      val block2 = execute.input(RS2_USE) && Cells.sameTag(rd, ex(24 downto 20))
+      val rawStall = (execute.arbitration.isValid && writer && (block1 || block2)).setName("rawStall")
       execute.arbitration.haltByOther setWhen(rawStall)
     }
   }
@@ -171,7 +145,11 @@ class AreaSrc(pcWidth: Int) extends SrcPlugin(executeInsertion = true) {
         // low PC and U-immediate can still carry into the relocated bits.
         a(upperStart-1 downto 0) := lower(upperStart-1 downto 0)
       }
-      if (upperStart < 32) a(31 downto upperStart) := input(RS1)(31 downto upperStart)
+      if (upperStart < 32) {
+        // The removed RS1 bypass mux used to gate these bits for PC/U-immediates.
+        a(31 downto upperStart) := Mux(s1 === Src1CtrlEnum.RS,
+          input(RS1)(31 downto upperStart), B(0, (32 - upperStart) bits))
+      }
 
       // Upper immediate bits/sign extension and LUI zeroing share LUTs.
       val b = insert(SRC2)
@@ -179,7 +157,7 @@ class AreaSrc(pcWidth: Int) extends SrcPlugin(executeInsertion = true) {
       val rs = s2 === Src2CtrlEnum.RS && !zero
       val pc = s2 === Src2CtrlEnum.PC && !zero
       val im = (s2 === Src2CtrlEnum.IMI || s2 === Src2CtrlEnum.IMS) && !zero
-      // Prepare PC / S-type / I-type data before forwarded RS2 arrives.
+      // Prepare PC / S-type / I-type data before RS2 arrives.
       // One final LUT chooses RS2 and handles zeroing. The independent
       // shift amount selector remains unchanged.
       val storeOrPc = Mux(inst(2), input(PC)(4 downto 0).asBits, inst(11 downto 7))
@@ -190,7 +168,7 @@ class AreaSrc(pcWidth: Int) extends SrcPlugin(executeInsertion = true) {
           b(i) := Cells.lut(0x00ca, alt(i), input(RS2)(i), pickRs, zero)
       }
       // I and S share bits 10:5. Combine them with the mutually exclusive
-      // PC source first, then OR in the forwarded register when selected.
+      // PC source first, then OR in the register when selected.
       for (i <- 5 to 10) {
         val alt = Cells.lut(0xf888, pc, input(PC)(i), im, inst(i+20))
         b(i) := alt || (rs && input(RS2)(i))
@@ -296,7 +274,7 @@ class AreaMul(shift: AreaShift, val dspOutputReg: Boolean) extends Plugin[VexRis
       val ctrl = input(shift.SHIFT_CTRL)
       val active = ctrl =/= shift.ShiftCtrlEnum.DISABLE
       val left = !input(INSTRUCTION)(14)
-      // Only OP and OP-IMM can shift. Bit 5 selects forwarded rs2 or
+      // Only OP and OP-IMM can shift. Bit 5 selects rs2 or
       // shamt without waiting for the store/PC operand selection.
       val inst = input(INSTRUCTION)
       val amount = Mux(inst(5), input(RS2)(4 downto 0), inst(24 downto 20)).asUInt

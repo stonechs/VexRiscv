@@ -69,9 +69,6 @@ class AreaPipeline(bus: DBusSimplePlugin, src: AreaSrc,
       // the low two bits of the captured word to select the addressed lane.
       val advance = !memory.arbitration.isStuck
       val data = execute.input(mul.EX_RESULT)
-      // All valid register writes have their result in MEM. Loads still
-      // wait for isFiring in AreaHazard before forwarding.
-      drive(memory, BYPASSABLE_MEMORY_STAGE, B"1")
       val access = execute.input(bus.MEMORY_ENABLE)
       if (mul.dspOutputReg) {
         // DSP already captured the result (address sum for a bus access).

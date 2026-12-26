@@ -28,12 +28,12 @@ module load_forward_tb;
         endcase
         if(k<2 || ((k==2 || k==3) && !lane[0]) || (k==4 && j==0) || k==5) begin
           #1;
-          if(dut.AreaHazard_forward!==expected) $fatal(1,"ins=%h lane=%h word=%h got=%h expected=%h",ins,lane,word,dut.AreaHazard_forward,expected);
+          if(dut.lastStageRegFileWrite_payload_data!==expected) $fatal(1,"ins=%h lane=%h word=%h got=%h expected=%h",ins,lane,word,dut.lastStageRegFileWrite_payload_data,expected);
           n=n+1;
         end
       end
     end
-    $display("PASS Load and ordinary forwarding checks=%0d",n);
+    $display("PASS Load and ordinary writeback checks=%0d",n);
     $finish;
   end
 endmodule

@@ -19,7 +19,7 @@ module ex_writeback_tb;
         $fatal(1, "MEM changed before rising edge op=%h", op);
       clk = 1; #2;
       if (!freeze) held = expected;
-      if (dut.memory_REGFILE_WRITE_DATA !== held || dut.AreaHazard_forward !== held)
+      if (dut.memory_REGFILE_WRITE_DATA !== held || dut.lastStageRegFileWrite_payload_data !== held)
         $fatal(1, "op=%h a=%h b=%h stall=%b got=%h expected=%h",
                op, a, b, freeze, dut.memory_REGFILE_WRITE_DATA, held);
       clk = 0; #2;

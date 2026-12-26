@@ -13,9 +13,9 @@ module dsp_lane_tb;
     begin
       #2; clk = 1; #2;
       if (dut.memory_MEMORY_ADDRESS_LOW !== address[1:0] ||
-          dut.AreaHazard_forward !== expected)
+          dut.lastStageRegFileWrite_payload_data !== expected)
         $fatal(1, "addr=%h data=%h stall=%b got=%h want=%h",
-               address, word, stall, dut.AreaHazard_forward, expected);
+               address, word, stall, dut.lastStageRegFileWrite_payload_data, expected);
       n = n + 1;
       clk = 0; #2;
     end

@@ -31,7 +31,7 @@ object GenerateArea {
         // stays zero across warm resets because writes to rd=0 are blocked
         // by AreaPipeline and again at the physical RF write port.
         case _: RegFilePlugin => new AreaRegFile
-        case _: HazardSimplePlugin => new AreaHazard(bus, src.upperStart)
+        case _: HazardSimplePlugin => new AreaHazard
         case _: IntAluPlugin => new AreaAlu(shift, mul)
         case _: SrcPlugin => src
         case _: LightShifterPlugin => shift

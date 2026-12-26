@@ -2,8 +2,8 @@
 module upper_src_tb;
   parameter integer PC_WIDTH=13;
   localparam [31:0] PC_MASK = (32'hffff_ffff >> (32-PC_WIDTH)) & 32'hffff_fffc;
-  reg [31:0] insn, pc, rf, bypass, rhs, imm, a;
-  reg hit;
+  reg [31:0] insn, pc, rf, rhs, imm;
+  wire [31:0] a = rf;
   integer k, n, seed;
 `ifdef FAZY_DSP_REG
   GSR GSR(1'b1);
@@ -21,8 +21,8 @@ module upper_src_tb;
       clk=1; #1; clk=0; #1;
 `endif
       if (dut.execute_EX_RESULT !== expected || dut.execute_REGFILE_WRITE_VALID !== 1'b1)
-        $fatal(1,"op=%h pc=%h hit=%b rf=%h mem=%h got=%h expected=%h",
-               insn,pc,hit,rf,bypass,dut.execute_EX_RESULT,expected);
+        $fatal(1,"op=%h pc=%h rf=%h got=%h expected=%h",
+               insn,pc,rf,dut.execute_EX_RESULT,expected);
       n=n+1;
     end
   endtask
@@ -31,20 +31,16 @@ module upper_src_tb;
 `ifdef FAZY_DSP_REG
     force dut.execute_AreaMul_unit_advance=1'b1;
 `endif
-    // Inject data before the bypass mux. Forcing execute_RS1 here would
-    // hide the high-bit gating that is part of the adder operand selection.
+    // Drive RF outputs and check the high-bit gating in AreaSrc.
     force dut.execute_arbitration_isValid=1'b1;
     force dut.execute_INSTRUCTION=insn;
     force dut.execute_PC=pc;
     force dut.RegFilePlugin_regFile_spinal_port0=rf;
     force dut.RegFilePlugin_regFile_spinal_port1=rhs;
-    force dut.AreaHazard_forward=bypass;
-    force dut.memHit0=hit;
-    force dut.memHit1=1'b0;
     n=0; seed=4841;
     for (k=0;k<1024;k=k+1) begin
-      hit=k[0]; rf=$random(seed); bypass=$random(seed); rhs=$random(seed);
-      a=hit ? bypass : rf;
+      rf=$random(seed); rhs=$random(seed);
+
       pc=(k[1] ? PC_MASK : $random(seed)) & PC_MASK;
       case (k[4:2])
         0: imm=32'hffff_f000;

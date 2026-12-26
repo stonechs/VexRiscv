@@ -17,7 +17,7 @@ class AreaBranch(debugAlignment: Boolean, width: Int) extends BranchPlugin(
       val inst = input(INSTRUCTION)
       val ctrl = input(BRANCH_CTRL)
       val f = inst(14 downto 12)
-      // BEQ/BNE use the same two forwarded registers as XOR. The ALU
+      // BEQ/BNE use the same two RF operands as XOR. The ALU
       // selects XOR for these instructions and SLT is inactive. Compare
       // before DSP writeback, independently of the add/sub carry chain.
       // The zero test is only consumed for funct3 000/001. Signed and
