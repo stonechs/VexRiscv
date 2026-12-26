@@ -12,7 +12,8 @@ import vexriscv.plugin._
 import vexriscv.{VexRiscv, VexRiscvConfig, plugin}
 
 // Fixed Harvard board configuration, derived from the V4.5.1 SoC.
-case class AreaSoC(config: MuraxConfig, pcWidth: Int) extends Component {
+case class AreaSoC(config: MuraxConfig, pcWidth: Int, socDsp: Int) extends Component {
+  require(Set(0, 1, 3).contains(socDsp))
   import config._
   require(!genXip && !withNativeJtag && onChipRamSize == 8192 && gpioWidth == 1)
 
@@ -111,19 +112,25 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int) extends Component {
     dBus.rsp.error := False
 
     //****** MainBus slaves ********
-    val spRam = new MuraxDataSp4k
+    val spRam = new MuraxDataSp4k(withOutputClear = true)
     val ramBus = PipelinedMemoryBus(pipelinedMemoryBusConfig)
     ramBus <> spRam.io.bus
     // Instruction RAM has its own synchronous port. The loader writes both
     // memories while the CPU is held in reset. CPU stores affect only data RAM.
-    val instructionRam = new MuraxInstructionDualPort(onChipRamSize, onChipRamHexFile, bigEndianDBus)
+    require(!bigEndianDBus)
+    val instructionRam = new AreaInstructionRam(onChipRamHexFile)
     val loaderAddressValid = io.loaderAdr < U(12288, 32 bits) && io.loaderAdr(1 downto 0) === 0
     val loaderData = io.loaderAdr >= U(8192, 32 bits)
     iBus.cmd.ready := !io.loaderHold
     val fetchRamEnable = iBus.cmd.fire
     instructionRam.io.cpuEnable := fetchRamEnable
     instructionRam.io.cpuAddress := iBus.cmd.pc
-    instructionRam.io.loaderEnable := io.loaderHold && io.loaderCyc && loaderAddressValid && !loaderData
+    val loaderAccess = io.loaderHold && io.loaderCyc && loaderAddressValid
+    instructionRam.io.loaderEnable := loaderAccess && !loaderData
+    // Reset only the inactive SP output on the accepted loader access.
+    // Both outputs then hold through the delayed USER1 capture.
+    instructionRam.io.clearOutput := loaderAccess && loaderData
+    spRam.io.clearOutput := loaderAccess && !loaderData
     instructionRam.io.loaderAddress := io.loaderAdr
     instructionRam.io.loaderSelect := io.loaderHold
     instructionRam.io.loaderData := io.loaderDat
@@ -147,15 +154,15 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int) extends Component {
     // The board wrapper holds the SoC in reset while the loader owns RAM.
     ramBus.cmd.valid := Mux(io.loaderHold, io.loaderCyc && loaderAddressValid && loaderData, cpuRamBus.cmd.valid)
     ramBus.cmd.address := Mux(io.loaderHold, io.loaderAdr, cpuRamBus.cmd.address)
-    ramBus.cmd.data := Mux(io.loaderHold, io.loaderDat, cpuRamBus.cmd.data)
+    ramBus.cmd.data := (if (socDsp == 3) WriteSelector(io.loaderHold, io.loaderDat, cpuRamBus.cmd.data)
+                        else Mux(io.loaderHold, io.loaderDat, cpuRamBus.cmd.data))
     ramBus.cmd.mask := Mux(io.loaderHold, io.loaderSel, cpuRamBus.cmd.mask)
     ramBus.cmd.write := Mux(io.loaderHold, io.loaderWe, cpuRamBus.cmd.write)
     cpuRamBus.cmd.ready := !io.loaderHold && ramBus.cmd.ready
     cpuRamBus.rsp.valid := !io.loaderHold && ramBus.rsp.valid
     cpuRamBus.rsp.data := ramBus.rsp.data
-    // The CPU clock domain remains in reset during loading. The loader holds
-    // its address until acknowledgement, so select the readback directly.
-    io.loaderRdt := Mux(loaderData, ramBus.rsp.data, instructionRam.io.loaderRead)
+    // The OR folds into the USER1 scan register input LUT.
+    io.loaderRdt := ramBus.rsp.data | instructionRam.io.loaderRead
 
     val apbBridge = new DirectApbBridge
     // Pack device and register indices into the address carried through every
@@ -173,7 +180,7 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int) extends Component {
     // Only device ID and register index participate in APB decoding.
     val gpioACtrl = Apb3Gpio(gpioWidth = gpioWidth, withReadSync = true)
     io.gpioA <> gpioACtrl.io.gpio
-    val timer = new MuraxCompactTimer
+    val timer = new MuraxCompactTimer(socDsp != 0)
     io.debugMailbox := 0
     val apb = apbBridge.io.apb
     val deviceId = apb.PADDR(7 downto 5)

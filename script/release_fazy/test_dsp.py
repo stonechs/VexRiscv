@@ -10,7 +10,7 @@ from release_v4820.test import env, ide, suite
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--rtl', type=Path)
-parser.add_argument('--version', choices=('5.0.12', '5.0.13'), default='5.0.13')
+parser.add_argument('--version', choices=('5.0.12', '5.0.13', '5.0.14'), default='5.0.14')
 parser.add_argument('--dsp-output-reg', type=int, choices=(0, 1), default=1)
 args = parser.parse_args()
 mode = args.dsp_output_reg
@@ -28,6 +28,9 @@ cases = [
     ('branch_alu_tb', 'area_fetch/branch_alu_tb.v'),
     ('upper_src_tb', 'area_datapath/upper_src_tb.v'),
 ]
+if args.version == '5.0.14':
+    cases.extend([('loader_bus_tb', 'fazy/loader_bus_tb.v'),
+                  ('timer_bus_tb', 'fazy/timer_bus_tb.v')])
 if mode:
     cases.append(('dsp_tb', 'area_datapath/dsp_registered_tb.v'))
 for top, source in cases:

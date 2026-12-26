@@ -26,8 +26,9 @@ class GowinSp16 extends BlackBox {
 }
 
 // 4 KiB, one synchronous read/write port, native byte write enables.
-class MuraxDataSp4k extends Component {
+class MuraxDataSp4k(withOutputClear: Boolean = false) extends Component {
   val io = new Bundle {
+    val clearOutput = if (withOutputClear) in Bool() else null
     val bus = slave(PipelinedMemoryBus(PipelinedMemoryBusConfig(32, 32)))
   }
   val address = (io.bus.cmd.address >> 2).resize(10)
@@ -36,7 +37,7 @@ class MuraxDataSp4k extends Component {
     ram.io.CE := io.bus.cmd.valid
     ram.io.WRE := io.bus.cmd.write
     ram.io.OCE := True
-    ram.io.RESET := False
+    ram.io.RESET := (if (withOutputClear) io.clearOutput else False)
     ram.io.BLKSEL := B(0, 3 bits)
     ram.io.AD := address.asBits ## B(0, 2 bits) ## io.bus.cmd.mask(half * 2 + 1 downto half * 2)
     ram.io.DI := B(0, 16 bits) ## io.bus.cmd.data(half * 16 + 15 downto half * 16)

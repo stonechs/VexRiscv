@@ -5,9 +5,7 @@ module upper_src_tb;
   reg [31:0] insn, pc, rf, rhs, imm;
   wire [31:0] a = rf;
   integer k, n, seed;
-`ifdef FAZY_DSP_REG
   GSR GSR(1'b1);
-`endif
   reg clk=0;
   VexRiscv dut(.io_mainClk(clk));
 
