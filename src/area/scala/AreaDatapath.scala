@@ -138,8 +138,7 @@ class AreaSrc(pcWidth: Int) extends SrcPlugin(executeInsertion = true) {
       locally {
         val lower = input(RS1) |
              Mux(s1 === Src1CtrlEnum.PC_INCREMENT, B(4,32 bits), B(0,32 bits)) |
-             Mux(s1 === Src1CtrlEnum.IMU, imm.u, B(0,32 bits)) |
-             Mux(s1 === Src1CtrlEnum.URS1, inst(19 downto 15).resize(32), B(0,32 bits))
+             Mux(s1 === Src1CtrlEnum.IMU, imm.u, B(0,32 bits))
         // Split only the inputs, never the carry chain. In particular the
         // low PC and U-immediate can still carry into the relocated bits.
         a(upperStart-1 downto 0) := lower(upperStart-1 downto 0)

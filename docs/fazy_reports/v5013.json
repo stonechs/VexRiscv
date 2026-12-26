@@ -1,0 +1,276 @@
+{
+  "version": "5.0.13",
+  "coverage_percent": null,
+  "coverage_note": "No code coverage instrumentation; directed assertion counts are not code coverage.",
+  "modes": {
+    "reg": {
+      "rtl_sha256": "b252d80df894a55eb9f842f89b6309224e04cfa76a360846f73d60b061398a1d",
+      "baseline_sha256": "3e022bacd88616ad5ab7e7911e17ee626db9c3090dd7da398d117921ccaa46ac",
+      "categories": {
+        "end_to_end": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 2.18
+        },
+        "integration": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 4.57
+        },
+        "preparation": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 0.34
+        },
+        "simulation_build": {
+          "total": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 81.97
+        },
+        "static": {
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 2.6
+        },
+        "testbench_compile": {
+          "total": 17,
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 13.81
+        },
+        "unit": {
+          "total": 16,
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 76.99
+        }
+      },
+      "image_comparison": {
+        "MuraxJtag.v_toplevel_system_cpu_RegFilePlugin_regFile.bin": {
+          "sha256": "b8b891b81fd1c062082faf97533834198d8a4c4b6867899d6218712132a8ed38",
+          "equal_to_baseline": true
+        },
+        "MuraxJtag.v_toplevel_system_instructionRam_ram.bin": {
+          "sha256": "235b7082243d03c1ab06bffd38f3bd211f799c476809fa824f6729c0b83ca82c",
+          "equal_to_baseline": true
+        },
+        "firmware\\coremark.bin": {
+          "sha256": "0f1be84459c3a51739b5cb4f05d274b4c6a14e39c23453402beb3e2c479d1132",
+          "equal_to_baseline": true
+        },
+        "firmware\\dhrystone_100.bin": {
+          "sha256": "cc3ee4002ce57641b5e7ac394f3238ec72d7707876519ba177261468a24400c8",
+          "equal_to_baseline": true
+        }
+      },
+      "benchmarks": {
+        "coremark": {
+          "cycles": 345058,
+          "profile_ticks": 345058,
+          "retired": 250881,
+          "raw_stalls": 62563,
+          "dsp_raw_stalls": 8181,
+          "per_mhz": 2.898063513959972
+        },
+        "dhrystone_100": {
+          "cycles": 47816,
+          "profile_ticks": 47816,
+          "retired": 36213,
+          "raw_stalls": 6501,
+          "dsp_raw_stalls": 200,
+          "per_mhz": 1.1902960590059277
+        }
+      },
+      "baseline_comparison": {
+        "coremark": {
+          "cycle_change_percent": 0.0,
+          "retired_equal": true,
+          "per_mhz_change_percent": 0.0
+        },
+        "dhrystone_100": {
+          "cycle_change_percent": 0.0,
+          "retired_equal": true,
+          "per_mhz_change_percent": 0.0
+        }
+      },
+      "failures": [],
+      "evidence": "build\\regression5013\\reg",
+      "implementation": {
+        "cpu_lut": 385,
+        "cpu_ff": 66,
+        "cpu_alu": 45,
+        "soc_lut": 754,
+        "soc_ff": 196,
+        "soc_alu": 50,
+        "cls": 478,
+        "bsram": 8,
+        "dsp": 2,
+        "fmax_mhz": 32.513,
+        "setup_slack_ns": 6.28,
+        "hold_slack_ns": 0.418,
+        "setup_tns_ns": 0,
+        "hold_tns_ns": 0,
+        "setup_violations": 0,
+        "hold_violations": 0,
+        "bitstream_sha256": "4457ee4f9a42e0a6994ab6924296c042501ac815baf8f3405957398b5fa77a71"
+      }
+    },
+    "ext": {
+      "rtl_sha256": "1cce9dbcf113760b4ceb7927507aa3a4fcbfa88092ad8679010bbef6c500d8ee",
+      "baseline_sha256": "534042ea373ec6fb38092d4dbfc542206609f5ad13febe2c5bc716c37da50c3c",
+      "categories": {
+        "end_to_end": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 1.93
+        },
+        "integration": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 6.47
+        },
+        "preparation": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 0.63
+        },
+        "simulation_build": {
+          "total": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 75.36
+        },
+        "static": {
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 3.26
+        },
+        "testbench_compile": {
+          "total": 16,
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 12.93
+        },
+        "unit": {
+          "total": 15,
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 65.73
+        }
+      },
+      "image_comparison": {
+        "MuraxJtag.v_toplevel_system_cpu_RegFilePlugin_regFile.bin": {
+          "sha256": "b8b891b81fd1c062082faf97533834198d8a4c4b6867899d6218712132a8ed38",
+          "equal_to_baseline": true
+        },
+        "MuraxJtag.v_toplevel_system_instructionRam_ram.bin": {
+          "sha256": "235b7082243d03c1ab06bffd38f3bd211f799c476809fa824f6729c0b83ca82c",
+          "equal_to_baseline": true
+        },
+        "firmware\\coremark.bin": {
+          "sha256": "0f1be84459c3a51739b5cb4f05d274b4c6a14e39c23453402beb3e2c479d1132",
+          "equal_to_baseline": true
+        },
+        "firmware\\dhrystone_100.bin": {
+          "sha256": "cc3ee4002ce57641b5e7ac394f3238ec72d7707876519ba177261468a24400c8",
+          "equal_to_baseline": true
+        }
+      },
+      "benchmarks": {
+        "coremark": {
+          "cycles": 345058,
+          "profile_ticks": 345058,
+          "retired": 250881,
+          "raw_stalls": 62563,
+          "dsp_raw_stalls": 8181,
+          "per_mhz": 2.898063513959972
+        },
+        "dhrystone_100": {
+          "cycles": 47816,
+          "profile_ticks": 47816,
+          "retired": 36213,
+          "raw_stalls": 6501,
+          "dsp_raw_stalls": 200,
+          "per_mhz": 1.1902960590059277
+        }
+      },
+      "baseline_comparison": {
+        "coremark": {
+          "cycle_change_percent": 0.0,
+          "retired_equal": true,
+          "per_mhz_change_percent": 0.0
+        },
+        "dhrystone_100": {
+          "cycle_change_percent": 0.0,
+          "retired_equal": true,
+          "per_mhz_change_percent": 0.0
+        }
+      },
+      "failures": [],
+      "evidence": "build\\regression5013\\ext",
+      "implementation": {
+        "cpu_lut": 385,
+        "cpu_ff": 97,
+        "cpu_alu": 45,
+        "soc_lut": 764,
+        "soc_ff": 227,
+        "soc_alu": 50,
+        "cls": 490,
+        "bsram": 8,
+        "dsp": 2,
+        "fmax_mhz": 29.678,
+        "setup_slack_ns": 1.672,
+        "hold_slack_ns": 0.414,
+        "setup_tns_ns": 0,
+        "hold_tns_ns": 0,
+        "setup_violations": 0,
+        "hold_violations": 0,
+        "bitstream_sha256": "c65989ae00a1dc5d131f33e06ef979e11be0d8a993d8ac9c333c147ccd685960"
+      }
+    }
+  },
+  "notes": [
+    "两种模式分别重新构建 Verilator 仿真器，使用单线程编译。",
+    "upper_src_tb 覆盖 14560 项检查，包括无 CSR 配置下 CSR 无写回及访存副作用。",
+    "dsp_raw_stalls 按 MEM 生产者类别统计，不能直接解释为 DSP 消费者暂停次数。",
+    "Lint 使用非致命警告模式。未进行 FPGA 实板验证，未采集代码覆盖率。",
+    "额外执行更新后的 test_dsp.py，两种模式均通过，日志见 test_dsp_0.log 和 test_dsp_1.log。"
+  ]
+}

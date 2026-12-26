@@ -36,8 +36,7 @@ class AreaPipeline(bus: DBusSimplePlugin, src: AreaSrc,
 
       // These reduced masks depend on the RV32I + multiply decoder and the
       // absence of C, DIV, atomics and user/supervisor modes on this board.
-      val zimm = i(14) && i(6) && i(4)
-      ex(SRC1_CTRL, ((!i(4) && i(2)) || zimm) ## ((!i(6) && i(2)) || zimm))
+      ex(SRC1_CTRL, (!i(4) && i(2)) ## (!i(6) && i(2)))
       ex(SRC2_CTRL, (i(2) || i(6 downto 4) === B"010") ## (i(2) || !i(5)))
       ex(SRC_LESS_UNSIGNED, matches(0x2010,0x2000) || matches(0x5000,0x1000))
       val sub = matches(0x44,0x40) || matches(0x2014,0x2010) || matches(0x40004034,0x40000030)

@@ -90,9 +90,11 @@ module upper_src_tb;
         n=n+1;
       end
       issue(32'h300f_d1f3);                     // CSRRWI, zimm=31
-      if (dut.execute_SRC1 !== 32'd31) $fatal(1,"bad zimm");
+      if (dut.execute_REGFILE_WRITE_VALID !== 1'b0 ||
+          dut.execute_MEMORY_ENABLE !== 1'b0) $fatal(1,"CSR side effect");
       issue(32'h3000_91f3);                     // CSRRW
-      if (dut.execute_SRC1 !== a) $fatal(1,"bad CSR source");
+      if (dut.execute_REGFILE_WRITE_VALID !== 1'b0 ||
+          dut.execute_MEMORY_ENABLE !== 1'b0) $fatal(1,"CSR side effect");
       n=n+3;
     end
     $display("PASS upper source checks=%0d",n);

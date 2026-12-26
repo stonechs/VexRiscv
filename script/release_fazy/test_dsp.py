@@ -1,4 +1,4 @@
-"""Check either V5.0.12 writeback configuration using generated RTL."""
+"""Check either DSP writeback configuration using generated RTL."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -10,10 +10,12 @@ from release_v4820.test import env, ide, suite
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--rtl', type=Path)
+parser.add_argument('--version', choices=('5.0.12', '5.0.13'), default='5.0.13')
 parser.add_argument('--dsp-output-reg', type=int, choices=(0, 1), default=1)
 args = parser.parse_args()
 mode = args.dsp_output_reg
-build = 'v5012_soc' if mode else 'v5012_ext_soc'
+version = args.version.replace('.', '')
+build = f'v{version}_soc' if mode else f'v{version}_ext_soc'
 out = root / 'build' / (build + '_dsp_test')
 out.mkdir(parents=True, exist_ok=True)
 rtl = (args.rtl or root / 'build' / build / 'MuraxJtag.v').resolve()
