@@ -1,4 +1,4 @@
-"""Run the registered DSP test against V5.0.7 generated RTL."""
+"""Check either V5.0.8 writeback configuration using generated RTL."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -9,20 +9,27 @@ sys.path.insert(0, str(root / 'script'))
 from release_v4820.test import env, ide, suite
 
 parser = argparse.ArgumentParser()
-parser.add_argument('--rtl', type=Path, default=root / 'build/v507_soc/MuraxJtag.v')
+parser.add_argument('--rtl', type=Path)
+parser.add_argument('--dsp-output-reg', type=int, choices=(0, 1), default=1)
 args = parser.parse_args()
-out = root / 'build/fazy_dsp_test'
+mode = args.dsp_output_reg
+build = 'v508_soc' if mode else 'v508_ext_soc'
+out = root / 'build' / (build + '_dsp_test')
 out.mkdir(parents=True, exist_ok=True)
-rtl = args.rtl.resolve()
-for top, source in [
-    ('dsp_tb', 'area_datapath/dsp_registered_tb.v'),
+rtl = (args.rtl or root / 'build' / build / 'MuraxJtag.v').resolve()
+defines = ['-DFAZY_DSP_REG'] if mode else []
+cases = [
+    ('ex_writeback_tb', 'area_datapath/ex_writeback_tb.v'),
     ('dsp_lane_tb', 'area_datapath/dsp_lane_tb.v'),
     ('branch_alu_tb', 'area_fetch/branch_alu_tb.v'),
     ('upper_src_tb', 'area_datapath/upper_src_tb.v'),
-]:
+]
+if mode:
+    cases.append(('dsp_tb', 'area_datapath/dsp_registered_tb.v'))
+for top, source in cases:
     image = out / (top + '.vvp')
     subprocess.run([
-        str(suite / 'bin/iverilog.exe'), '-g2012', '-DSYNTHESIS', '-DFAZY_DSP_REG', '-s', top,
+        str(suite / 'bin/iverilog.exe'), '-g2012', '-DSYNTHESIS', *defines, '-s', top,
         '-o', str(image), str(rtl), str(ide / 'simlib/gw1n/prim_sim.v'),
         str(root / 'tests' / source),
     ], cwd=out, env=env, check=True)

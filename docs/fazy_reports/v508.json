@@ -1,0 +1,300 @@
+{
+  "version": "5.0.8",
+  "coverage_percent": null,
+  "coverage_note": "No code coverage instrumentation; directed assertion counts are not code coverage.",
+  "modes": {
+    "reg": {
+      "rtl_sha256": "70c50b84656ee7019bb9e5f82553eaf46d45e5527eac9be2a17f186c8efadf26",
+      "baseline": "build\\v507_soc",
+      "rtl_exact_match": true,
+      "image_comparison": {
+        "MuraxJtag.v_toplevel_system_cpu_RegFilePlugin_regFile.bin": {
+          "sha256": "b8b891b81fd1c062082faf97533834198d8a4c4b6867899d6218712132a8ed38",
+          "equal_to_baseline": true
+        },
+        "MuraxJtag.v_toplevel_system_instructionRam_ram.bin": {
+          "sha256": "235b7082243d03c1ab06bffd38f3bd211f799c476809fa824f6729c0b83ca82c",
+          "equal_to_baseline": true
+        },
+        "firmware\\coremark.bin": {
+          "sha256": "0f1be84459c3a51739b5cb4f05d274b4c6a14e39c23453402beb3e2c479d1132",
+          "equal_to_baseline": true
+        },
+        "firmware\\dhrystone_100.bin": {
+          "sha256": "cc3ee4002ce57641b5e7ac394f3238ec72d7707876519ba177261468a24400c8",
+          "equal_to_baseline": true
+        }
+      },
+      "categories": {
+        "end_to_end": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 4.59
+        },
+        "integration": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 5.31
+        },
+        "preparation": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 0.29
+        },
+        "simulation_build": {
+          "total": 0,
+          "passed": 0,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": null,
+          "seconds": 0,
+          "reused": 1,
+          "note": "Historical simulator reused after exact RTL SHA256 match; no fresh simulator build."
+        },
+        "static": {
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 3.19
+        },
+        "testbench_compile": {
+          "total": 15,
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 11.91
+        },
+        "unit": {
+          "total": 14,
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 65.18
+        }
+      },
+      "benchmarks": {
+        "coremark": {
+          "cycles": 282495,
+          "profile_ticks": 282495,
+          "retired": 250881,
+          "raw_stalls": 0,
+          "dsp_raw_stalls": 0,
+          "per_mhz": 3.5398856616931273
+        },
+        "dhrystone_100": {
+          "cycles": 41315,
+          "profile_ticks": 41315,
+          "retired": 36213,
+          "raw_stalls": 0,
+          "dsp_raw_stalls": 0,
+          "per_mhz": 1.377591585560388
+        }
+      },
+      "initial_attempts": [
+        {
+          "name": "opcode_compile",
+          "category": "testbench_compile",
+          "status": "fail",
+          "exit": 1,
+          "seconds": 0.23
+        },
+        {
+          "name": "opcode",
+          "category": "unit",
+          "status": "skip",
+          "seconds": 0,
+          "reason": "testbench compilation failed"
+        },
+        {
+          "name": "jtag_compile",
+          "category": "testbench_compile",
+          "status": "fail",
+          "exit": 2,
+          "seconds": 0.25
+        },
+        {
+          "name": "jtag",
+          "category": "integration",
+          "status": "skip",
+          "seconds": 0,
+          "reason": "testbench compilation failed"
+        },
+        {
+          "name": "lint",
+          "category": "static",
+          "status": "fail",
+          "exit": 1,
+          "seconds": 0.37
+        }
+      ],
+      "failures": [],
+      "functional_checks": {
+        "ex_writeback": 2560,
+        "dsp_lane": 3328,
+        "branch_alu": 10240,
+        "upper_source": 14336,
+        "dsp_clock_ce": 107520
+      },
+      "evidence": "build\\regression508\\reg"
+    },
+    "ext": {
+      "rtl_sha256": "2d90c042a835ad55c188b1fe541df953d4389180fa3717c9395a43747098b7fb",
+      "baseline": "build\\v505_soc",
+      "rtl_exact_match": true,
+      "image_comparison": {
+        "MuraxJtag.v_toplevel_system_cpu_RegFilePlugin_regFile.bin": {
+          "sha256": "b8b891b81fd1c062082faf97533834198d8a4c4b6867899d6218712132a8ed38",
+          "equal_to_baseline": true
+        },
+        "MuraxJtag.v_toplevel_system_instructionRam_ram.bin": {
+          "sha256": "235b7082243d03c1ab06bffd38f3bd211f799c476809fa824f6729c0b83ca82c",
+          "equal_to_baseline": true
+        },
+        "firmware\\coremark.bin": {
+          "sha256": "0f1be84459c3a51739b5cb4f05d274b4c6a14e39c23453402beb3e2c479d1132",
+          "equal_to_baseline": true
+        },
+        "firmware\\dhrystone_100.bin": {
+          "sha256": "cc3ee4002ce57641b5e7ac394f3238ec72d7707876519ba177261468a24400c8",
+          "equal_to_baseline": true
+        }
+      },
+      "categories": {
+        "end_to_end": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 2.82
+        },
+        "integration": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 5.22
+        },
+        "preparation": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 0.38
+        },
+        "simulation_build": {
+          "total": 0,
+          "passed": 0,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": null,
+          "seconds": 0,
+          "reused": 1,
+          "note": "Historical simulator reused after exact RTL SHA256 match; no fresh simulator build."
+        },
+        "static": {
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 4.23
+        },
+        "testbench_compile": {
+          "total": 14,
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 13.42
+        },
+        "unit": {
+          "total": 13,
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 69.45
+        }
+      },
+      "benchmarks": {
+        "coremark": {
+          "cycles": 282495,
+          "profile_ticks": 282495,
+          "retired": 250881,
+          "raw_stalls": 0,
+          "dsp_raw_stalls": 0,
+          "per_mhz": 3.5398856616931273
+        },
+        "dhrystone_100": {
+          "cycles": 41315,
+          "profile_ticks": 41315,
+          "retired": 36213,
+          "raw_stalls": 0,
+          "dsp_raw_stalls": 0,
+          "per_mhz": 1.377591585560388
+        }
+      },
+      "initial_attempts": [
+        {
+          "name": "opcode_compile",
+          "category": "testbench_compile",
+          "status": "fail",
+          "exit": 1,
+          "seconds": 0.25
+        },
+        {
+          "name": "opcode",
+          "category": "unit",
+          "status": "skip",
+          "seconds": 0,
+          "reason": "testbench compilation failed"
+        },
+        {
+          "name": "jtag_compile",
+          "category": "testbench_compile",
+          "status": "fail",
+          "exit": 2,
+          "seconds": 0.35
+        },
+        {
+          "name": "jtag",
+          "category": "integration",
+          "status": "skip",
+          "seconds": 0,
+          "reason": "testbench compilation failed"
+        }
+      ],
+      "failures": [],
+      "functional_checks": {
+        "ex_writeback": 2560,
+        "dsp_lane": 3328,
+        "branch_alu": 10240,
+        "upper_source": 14336
+      },
+      "evidence": "build\\regression508\\ext"
+    }
+  },
+  "notes": [
+    "Counts describe final attempts. Initial testbench path and dependency errors and reg lint top error were corrected and rerun; see initial_attempts.json.",
+    "Testbench compilation and image preparation are listed separately from functional tests. Timing sums exclude prior attempts.",
+    "Simulation reuse is based on byte-identical RTL and baseline report hash; target firmware and memory images checked separately. The two benchmark programs and directed tests were rerun.",
+    "Mul/shift and memory directed binaries from regression507 were run in both configurations. No FPGA physical implementation or hardware execution in this regression.",
+    "Lint uses a GSR wrapper for registered mode; generated RTL and vendor model warnings remain nonfatal."
+  ]
+}

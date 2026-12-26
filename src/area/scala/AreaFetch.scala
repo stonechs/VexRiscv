@@ -25,7 +25,7 @@ class AreaBranch(debugAlignment: Boolean, width: Int) extends BranchPlugin(
       // decoder changes the branch operands or the logic function encoding,
       // also check branch_alu_tb, which leaves those controls unforced.
       // No branch writes the computed logic word to the register file.
-      val equal = !input(pipeline.service(classOf[AreaMul]).LOGIC_DATA).orR
+      val equal = !input(pipeline.service(classOf[AreaMul]).branchLogic).orR
       val compare = Mux(!f(2) && !f(1), equal, input(SRC_LESS)) ^
         (f(0) && (f(2) || !f(1)))
       val taken = ctrl === BranchCtrlEnum.JAL || ctrl === BranchCtrlEnum.JALR ||

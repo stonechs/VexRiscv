@@ -8,6 +8,11 @@ object GenerateArea {
   def main(args: Array[String]): Unit = {
     val width = args(0).toInt
     val debugAlignment = args(1).toBoolean
+    val dspOutputReg = args.lift(2).getOrElse("1") match {
+      case "1" => true
+      case "0" => false
+      case value => throw new IllegalArgumentException(s"DspOutputReg must be 0 or 1, got $value")
+    }
     SpinalConfig(noRandBoot = true, headerWithRepoHash = false, targetDirectory = sys.env("VEX_OUT")).generateVerilog {
       val cfg = MuraxConfig.default.copy(coreFrequency = 27 MHz, gpioWidth = 1,
         pipelineDBus = false, onChipRamHexFile = sys.env("VEX_BOOT_HEX"))
@@ -17,7 +22,7 @@ object GenerateArea {
       val branch = new AreaBranch(debugAlignment, width)
       val src = new AreaSrc(width)
       val shift = new AreaShift
-      val mul = new AreaMul(shift)
+      val mul = new AreaMul(shift, dspOutputReg)
       for (i <- plugins.indices) plugins(i) = plugins(i) match {
         case _: DBusSimplePlugin => bus
         case _: IBusSimplePlugin => new AreaFetch(width, branch)

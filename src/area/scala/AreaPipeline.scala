@@ -65,14 +65,22 @@ class AreaPipeline(bus: DBusSimplePlugin, src: AreaSrc,
       }
       ex(BYPASSABLE_MEMORY_STAGE, integer || majorOpcode === 3)
 
-      // A bus access sends its address through the registered DSP low
-      // word. The load formatter can use the lane directly from that word.
+      // Both paths capture exactly once when MEM advances. A load uses
+      // the low two bits of the captured word to select the addressed lane.
       val advance = !memory.arbitration.isStuck
       val data = execute.input(mul.EX_RESULT)
       drive(memory, BYPASSABLE_MEMORY_STAGE, RegNextWhen(execute.input(mul.READY), advance).asBits)
       val access = execute.input(bus.MEMORY_ENABLE)
-      drive(memory, REGFILE_WRITE_DATA, data)
-      drive(memory, bus.MEMORY_ADDRESS_LOW, data(1 downto 0))
+      if (mul.dspOutputReg) {
+        // DSP already captured the result (address sum for a bus access).
+        drive(memory, REGFILE_WRITE_DATA, data)
+        drive(memory, bus.MEMORY_ADDRESS_LOW, data(1 downto 0))
+      } else {
+        val lane = Mux(access, execute.output(bus.MEMORY_ADDRESS_LOW).asBits, data(1 downto 0))
+        lane.setName("AreaPipeline_lane")
+        drive(memory, REGFILE_WRITE_DATA, RegNextWhen(data(31 downto 2) ## lane, advance))
+        drive(memory, bus.MEMORY_ADDRESS_LOW, memory.input(REGFILE_WRITE_DATA)(1 downto 0))
+      }
 
       drive(memory, bus.MEMORY_ENABLE, RegNextWhen(access, advance).asBits)
       drive(memory, bus.MEMORY_STORE, RegNextWhen(execute.input(bus.MEMORY_STORE), advance).asBits)
