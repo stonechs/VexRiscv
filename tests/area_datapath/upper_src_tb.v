@@ -33,7 +33,8 @@ module upper_src_tb;
 
   initial begin
 `ifdef FAZY_DSP_REG
-    force dut.execute_AreaMul_unit_advance=1'b1;
+    // Advance the DSP and MEM load controls together.
+    force dut.memory_arbitration_isStuck=1'b0;
 `endif
     // Exercise the actual Decode address muxes and synchronous RF. Fill
     // unused registers with nonzero bits to catch false rs1 reads in U/J.

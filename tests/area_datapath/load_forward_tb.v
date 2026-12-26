@@ -1,6 +1,8 @@
 `timescale 1ns/1ps
 module load_forward_tb;
-  VexRiscv dut();
+  reg clk=0;
+  VexRiscv dut(.io_mainClk(clk), .resetCtrl_systemReset(1'b0),
+               .resetCtrl_mainClkReset(1'b0));
   reg [31:0] ins,word,ordinary,expected,shifted;
   reg [1:0] lane;
   reg load;
@@ -9,13 +11,19 @@ module load_forward_tb;
     force dut.memory_MEMORY_ENABLE=load;
     force dut.memory_INSTRUCTION=ins;
     force dut.memory_MEMORY_READ_DATA=word;
-    force dut.memory_REGFILE_WRITE_DATA=ordinary;
+    // Feed ADDI x1,x1,0 through EX. Forcing the MEM operand directly
+    // would bypass the sign extension in the registered DSP word mux.
+    force dut.execute_INSTRUCTION=32'h00008093;
+    force dut.execute_RS1=ordinary;
+    force dut.execute_arbitration_isValid=1'b1;
+    force dut.memory_arbitration_isStuck=1'b0;
     force dut.memory_MEMORY_ADDRESS_LOW=lane;
     n=0; seed=4842;
     for (i=0;i<1024;i=i+1) begin
       word=$random(seed);
       word[31]=i[3];word[23]=i[2];word[15]=i[1];word[7]=i[0];
       ordinary=$random(seed);
+      #2; clk=1; #2; clk=0; #2;
       for (j=0;j<4;j=j+1) for (k=0;k<6;k=k+1) begin
         lane=j; shifted=word>>(8*j); load=1;
         case(k)

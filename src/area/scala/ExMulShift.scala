@@ -21,6 +21,7 @@ class ExMulShift extends Component {
   val io = new Bundle {
     val logicData, sum, factor = in Bits(32 bits)
     val useLogic, slt, less = in Bool()
+    val fill, sign = in Bool()
     val op = in Bits(2 bits)
     val zeroShift = in Bool()
     val mul, shift, left, arithmetic, ordinaryReady, advance = in Bool()
@@ -28,18 +29,18 @@ class ExMulShift extends Component {
     val readyInMem = out Bool()
   }
   noIoPrefix()
-  // The ALU logic word already passes rs1 for multiply and shift.
-  // SLT suppresses both word sources and uses only bit zero.
-  val useSum = !io.useLogic && !io.slt
-  val selected = Bits(32 bits)
+  // Pair each carry sum with its logic LUT using the local wide mux.
+  val a = Bits(32 bits)
   for (i <- 0 until 32)
-    selected(i) := Cells.lut(0xf888, io.logicData(i), io.useLogic, io.sum(i), useSum)
-  val a = selected | (io.slt && io.less).asBits.resize(32)
+    a(i) := Cells.wide(io.sum(i), io.logicData(i), io.useLogic)
   val b = io.factor
   val signedA = (io.shift && io.arithmetic) || (io.mul && io.op.xorR)
   val signedB = io.mul && !io.op(1)
   private val unit = new RegisteredMultiplier
-  unit.A := B(4 bits, default -> (signedA && a.msb)) ## a
+  // SLT/SLTU use factor 1. Place the comparison at A[32] and select
+  // the high word, so A[31:0] need no clearing or special bit-zero mux.
+  val extend = signedA && a.msb
+  unit.A := B(3 bits, default -> extend) ## (extend || (io.slt && io.less)) ## a
   unit.B := B(4 bits, default -> (signedB && b.msb)) ## b
   unit.ASIGN := True
   unit.BSIGN := True
@@ -48,10 +49,15 @@ class ExMulShift extends Component {
   unit.RESET := False
   val product = unit.DOUT
   // Right shift by zero uses factor 1 and must return the low word.
-  val low = !((io.mul && io.op.orR) || (io.shift && !io.left && !io.zeroShift))
+  val low = !io.slt && !((io.mul && io.op.orR) || (io.shift && !io.left && !io.zeroShift))
   val lowReg = RegNextWhen(low, io.advance)
-  for (i <- 0 until 32)
+  // The extension depends only on the load response and the low byte.
+  // Keep the address bits independent of these MEM-stage controls.
+  val pick = Mux(io.fill, io.sign, lowReg)
+  for (i <- 0 until 8)
     io.writeData(i) := Cells.lut(0xcaca, product(i+32), product(i), lowReg, False)
+  for (i <- 8 until 32)
+    io.writeData(i) := Cells.select(product(i+32), product(i), pick, io.fill)
   io.readyInMem := io.ordinaryReady || io.mul || io.shift
 }
 

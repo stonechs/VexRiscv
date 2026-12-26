@@ -3,10 +3,13 @@ module dsp_tb;
  GSR GSR(1'b1);
  reg clk=0, advance=1;
  reg [31:0] a=32'h12345678,b=1,sum=0;
- reg useLogic=1,slt=0,less=0,zeroShift=0,mul=0,shift=0,left=0,arithmetic=0;
+ reg useLogic=0,slt=0,less=0,zeroShift=0,mul=0,shift=0,left=0,arithmetic=0;
  reg [1:0] op=0;
  wire [31:0] result; wire ready;
  ExMulShift dut(.logicData(a),.factor(b),.sum(sum),.useLogic(useLogic),.slt(slt),.less(less),
+`ifndef FAZY_PRE_5017
+   .fill(1'b0),.sign(1'b0),
+`endif
    .op(op),.zeroShift(zeroShift),.mul(mul),.shift(shift),.left(left),.arithmetic(arithmetic),.ordinaryReady(1'b1),.advance(advance),.writeData(result),.readyInMem(ready),.io_mainClk(clk),.resetCtrl_systemReset(1'b0));
  integer i,j,k,n=0,seed=506;
  reg [31:0] expected,x,y;
@@ -20,7 +23,8 @@ module dsp_tb;
   n=n+1;clk=0;#2;
  end endtask
  initial begin
-  #10; clk=1; #10;
+  // Give the vendor mux primitive a select transition before sampling.
+  #1; useLogic=1; #9; clk=1; #10;
   if(result !== a) $fatal(1,"ordinary mismatch");
   advance=0;a=32'hdeadbeef;clk=0;#10;clk=1;#10;
   if(result !== 32'h12345678) $fatal(1,"CE hold mismatch");

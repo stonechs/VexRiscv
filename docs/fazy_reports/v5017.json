@@ -1,0 +1,937 @@
+{
+  "version": "5.0.17",
+  "soc_dsp": 0,
+  "coverage_percent": null,
+  "coverage_note": "未插桩，定向断言次数不等于代码覆盖率。",
+  "modes": {
+    "reg": {
+      "rtl_sha256": "28dbc6db1ad41a85602d106df95c19d2ce5ac1439e206f367f6caacfaf5d112f",
+      "categories": {
+        "end_to_end": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 2.01
+        },
+        "integration": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 6.11
+        },
+        "official_suite": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 58.66
+        },
+        "preparation": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 0.42
+        },
+        "simulation_build": {
+          "total": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 125.21
+        },
+        "static": {
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 2.51
+        },
+        "testbench_compile": {
+          "total": 17,
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 32.39
+        },
+        "unit": {
+          "total": 18,
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 129.34
+        }
+      },
+      "official_subtests": 9,
+      "implementation": {
+        "cpu_lut": 312,
+        "cpu_ff": 66,
+        "cpu_alu": 45,
+        "soc_lut": 651,
+        "soc_alu": 50,
+        "soc_ff": 196,
+        "cls": 437,
+        "bsram": 8,
+        "dsp": 2,
+        "fmax_mhz": 32.647,
+        "setup_slack_ns": 6.407,
+        "hold_slack_ns": 0.441,
+        "setup_violations": 0,
+        "hold_violations": 0,
+        "bitstream_sha256": "938f7257eda5dd63d8f2cfd5de08da870958bf04b8ac681d14679d8e27dfe023",
+        "setup_tns_ns": 0,
+        "hold_tns_ns": 0
+      },
+      "benchmarks": {
+        "coremark": {
+          "cycles": 345058,
+          "profile_ticks": 345058,
+          "retired": 250881,
+          "raw_stalls": 62563,
+          "dsp_raw_stalls": 8181,
+          "per_mhz": 2.898063513959972,
+          "firmware_sha256": "0f1be84459c3a51739b5cb4f05d274b4c6a14e39c23453402beb3e2c479d1132"
+        },
+        "dhrystone_100": {
+          "cycles": 47816,
+          "profile_ticks": 47816,
+          "retired": 36213,
+          "raw_stalls": 6501,
+          "dsp_raw_stalls": 200,
+          "per_mhz": 1.1902960590059277,
+          "firmware_sha256": "cc3ee4002ce57641b5e7ac394f3238ec72d7707876519ba177261468a24400c8"
+        }
+      },
+      "failures": [],
+      "records": [
+        {
+          "name": "branch_compare_tb_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 1.21
+        },
+        {
+          "name": "branch_compare_tb",
+          "category": "unit",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 14.02
+        },
+        {
+          "name": "fetch_mux_tb_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 2.23
+        },
+        {
+          "name": "fetch_mux_tb",
+          "category": "unit",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 3.53
+        },
+        {
+          "name": "pc_carry_tb_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 2.27
+        },
+        {
+          "name": "pc_carry_tb",
+          "category": "unit",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 2.08
+        },
+        {
+          "name": "ex_writeback_tb_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 1.77
+        },
+        {
+          "name": "ex_writeback_tb",
+          "category": "unit",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 7.4
+        },
+        {
+          "name": "read_response_tb_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 1.63
+        },
+        {
+          "name": "read_response_tb",
+          "category": "unit",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 1.29
+        },
+        {
+          "name": "fetch_offset_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 1.95
+        },
+        {
+          "name": "fetch_offset",
+          "category": "unit",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 8.25
+        },
+        {
+          "name": "redirect_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 2.6
+        },
+        {
+          "name": "redirect",
+          "category": "unit",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 8.45
+        },
+        {
+          "name": "opcode_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 2.11
+        },
+        {
+          "name": "opcode",
+          "category": "unit",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 3.12
+        },
+        {
+          "name": "system_decode_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 2.21
+        },
+        {
+          "name": "system_decode",
+          "category": "unit",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 2.31
+        },
+        {
+          "name": "branch_alu_tb_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 2.94
+        },
+        {
+          "name": "upper_src_tb_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 0.95
+        },
+        {
+          "name": "upper_src_tb",
+          "category": "unit",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 14.7
+        },
+        {
+          "name": "dsp_lane_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 0.8
+        },
+        {
+          "name": "dsp_lane",
+          "category": "unit",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 8.06
+        },
+        {
+          "name": "dsp_registered_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 6.34
+        },
+        {
+          "name": "dsp_registered",
+          "category": "unit",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 11.24
+        },
+        {
+          "name": "jtag_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 0.53
+        },
+        {
+          "name": "jtag",
+          "category": "integration",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 6.11
+        },
+        {
+          "name": "lint",
+          "category": "static",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 2.37
+        },
+        {
+          "name": "git_diff_check",
+          "category": "static",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 0.09
+        },
+        {
+          "name": "git_cached_diff_check",
+          "category": "static",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 0.05
+        },
+        {
+          "name": "verilate",
+          "category": "simulation_build",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 4.13
+        },
+        {
+          "name": "compile",
+          "category": "simulation_build",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 121.08
+        },
+        {
+          "name": "coremark_prepare",
+          "category": "preparation",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 0.18
+        },
+        {
+          "name": "coremark",
+          "category": "end_to_end",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 1.69
+        },
+        {
+          "name": "dhrystone_100_prepare",
+          "category": "preparation",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 0.09
+        },
+        {
+          "name": "dhrystone_100",
+          "category": "end_to_end",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 0.23
+        },
+        {
+          "name": "mul_directed_prepare",
+          "category": "preparation",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 0.08
+        },
+        {
+          "name": "mul_directed",
+          "category": "end_to_end",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 0.05
+        },
+        {
+          "name": "memory_directed_prepare",
+          "category": "preparation",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 0.07
+        },
+        {
+          "name": "memory_directed",
+          "category": "end_to_end",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 0.04
+        },
+        {
+          "mode": "reg",
+          "name": "raw_interlock_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "seconds": 1.05
+        },
+        {
+          "mode": "reg",
+          "name": "raw_interlock",
+          "category": "unit",
+          "status": "pass",
+          "seconds": 0.47
+        },
+        {
+          "mode": "reg",
+          "name": "mem_control_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "seconds": 1.31
+        },
+        {
+          "mode": "reg",
+          "name": "mem_control",
+          "category": "unit",
+          "status": "pass",
+          "seconds": 4.62
+        },
+        {
+          "mode": "reg",
+          "name": "load_forward_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "seconds": 0.49
+        },
+        {
+          "mode": "reg",
+          "name": "load_forward",
+          "category": "unit",
+          "status": "pass",
+          "seconds": 1.51
+        },
+        {
+          "name": "branch_alu_tb",
+          "category": "unit",
+          "status": "pass",
+          "seconds": 22.88
+        },
+        {
+          "name": "byte_lane",
+          "category": "unit",
+          "status": "pass",
+          "seconds": 5.4
+        },
+        {
+          "name": "signed_unsigned_compare",
+          "category": "unit",
+          "status": "pass",
+          "seconds": 10.01
+        },
+        {
+          "name": "test_dsp.py",
+          "category": "official_suite",
+          "status": "pass",
+          "seconds": 58.66,
+          "subtests": 9
+        }
+      ],
+      "coremark_estimate": {
+        "at_fmax": 94.6131,
+        "at_27mhz": 78.2477
+      },
+      "rtl_reproduced": true
+    },
+    "ext": {
+      "rtl_sha256": "d6ddfa7731efcd59dceb5c7196c8b1d96092ade0ebbf30a6a01f23e4ede6606a",
+      "categories": {
+        "end_to_end": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 2.29
+        },
+        "integration": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 13.45
+        },
+        "official_suite": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 45.97
+        },
+        "preparation": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 0.68
+        },
+        "simulation_build": {
+          "total": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 122.6
+        },
+        "static": {
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 3.77
+        },
+        "testbench_compile": {
+          "total": 16,
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 28.14
+        },
+        "unit": {
+          "total": 17,
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pass_rate_percent": 100.0,
+          "seconds": 101.92
+        }
+      },
+      "official_subtests": 8,
+      "implementation": {
+        "cpu_lut": 401,
+        "cpu_ff": 97,
+        "cpu_alu": 45,
+        "soc_lut": 746,
+        "soc_alu": 50,
+        "soc_ff": 227,
+        "cls": 477,
+        "bsram": 8,
+        "dsp": 2,
+        "fmax_mhz": 32.231,
+        "setup_slack_ns": 6.011,
+        "hold_slack_ns": 0.708,
+        "setup_violations": 0,
+        "hold_violations": 0,
+        "bitstream_sha256": "a690bce93f1fc51eaf907c2a7af4c1471f82c7eff0a5393b8fcdf4c225705b62",
+        "setup_tns_ns": 0,
+        "hold_tns_ns": 0
+      },
+      "benchmarks": {
+        "coremark": {
+          "cycles": 345058,
+          "profile_ticks": 345058,
+          "retired": 250881,
+          "raw_stalls": 62563,
+          "dsp_raw_stalls": 8181,
+          "per_mhz": 2.898063513959972,
+          "firmware_sha256": "0f1be84459c3a51739b5cb4f05d274b4c6a14e39c23453402beb3e2c479d1132"
+        },
+        "dhrystone_100": {
+          "cycles": 47816,
+          "profile_ticks": 47816,
+          "retired": 36213,
+          "raw_stalls": 6501,
+          "dsp_raw_stalls": 200,
+          "per_mhz": 1.1902960590059277,
+          "firmware_sha256": "cc3ee4002ce57641b5e7ac394f3238ec72d7707876519ba177261468a24400c8"
+        }
+      },
+      "failures": [],
+      "records": [
+        {
+          "name": "branch_compare_tb_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 1.42
+        },
+        {
+          "name": "branch_compare_tb",
+          "category": "unit",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 17.3
+        },
+        {
+          "name": "fetch_mux_tb_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 2.07
+        },
+        {
+          "name": "fetch_mux_tb",
+          "category": "unit",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 3.58
+        },
+        {
+          "name": "pc_carry_tb_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 1.45
+        },
+        {
+          "name": "pc_carry_tb",
+          "category": "unit",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 2.28
+        },
+        {
+          "name": "ex_writeback_tb_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 2.08
+        },
+        {
+          "name": "ex_writeback_tb",
+          "category": "unit",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 4.32
+        },
+        {
+          "name": "read_response_tb_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 1.83
+        },
+        {
+          "name": "read_response_tb",
+          "category": "unit",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 1.45
+        },
+        {
+          "name": "fetch_offset_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 2.43
+        },
+        {
+          "name": "fetch_offset",
+          "category": "unit",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 9.11
+        },
+        {
+          "name": "redirect_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 3.14
+        },
+        {
+          "name": "redirect",
+          "category": "unit",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 9.14
+        },
+        {
+          "name": "opcode_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 1.64
+        },
+        {
+          "name": "opcode",
+          "category": "unit",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 3.14
+        },
+        {
+          "name": "system_decode_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 2.88
+        },
+        {
+          "name": "system_decode",
+          "category": "unit",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 2.81
+        },
+        {
+          "name": "branch_alu_tb_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 1.98
+        },
+        {
+          "name": "upper_src_tb_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 1.06
+        },
+        {
+          "name": "upper_src_tb",
+          "category": "unit",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 12.93
+        },
+        {
+          "name": "dsp_lane_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 0.88
+        },
+        {
+          "name": "dsp_lane",
+          "category": "unit",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 7.0
+        },
+        {
+          "name": "jtag_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 2.28
+        },
+        {
+          "name": "jtag",
+          "category": "integration",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 13.45
+        },
+        {
+          "name": "lint",
+          "category": "static",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 3.61
+        },
+        {
+          "name": "git_diff_check",
+          "category": "static",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 0.1
+        },
+        {
+          "name": "git_cached_diff_check",
+          "category": "static",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 0.06
+        },
+        {
+          "name": "verilate",
+          "category": "simulation_build",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 4.3
+        },
+        {
+          "name": "compile",
+          "category": "simulation_build",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 118.3
+        },
+        {
+          "name": "coremark_prepare",
+          "category": "preparation",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 0.29
+        },
+        {
+          "name": "coremark",
+          "category": "end_to_end",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 1.9
+        },
+        {
+          "name": "dhrystone_100_prepare",
+          "category": "preparation",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 0.11
+        },
+        {
+          "name": "dhrystone_100",
+          "category": "end_to_end",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 0.28
+        },
+        {
+          "name": "mul_directed_prepare",
+          "category": "preparation",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 0.18
+        },
+        {
+          "name": "mul_directed",
+          "category": "end_to_end",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 0.06
+        },
+        {
+          "name": "memory_directed_prepare",
+          "category": "preparation",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 0.1
+        },
+        {
+          "name": "memory_directed",
+          "category": "end_to_end",
+          "status": "pass",
+          "exit": 0,
+          "seconds": 0.05
+        },
+        {
+          "mode": "ext",
+          "name": "raw_interlock_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "seconds": 1.11
+        },
+        {
+          "mode": "ext",
+          "name": "raw_interlock",
+          "category": "unit",
+          "status": "pass",
+          "seconds": 0.79
+        },
+        {
+          "mode": "ext",
+          "name": "mem_control_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "seconds": 1.37
+        },
+        {
+          "mode": "ext",
+          "name": "mem_control",
+          "category": "unit",
+          "status": "pass",
+          "seconds": 4.81
+        },
+        {
+          "mode": "ext",
+          "name": "load_forward_compile",
+          "category": "testbench_compile",
+          "status": "pass",
+          "seconds": 0.52
+        },
+        {
+          "mode": "ext",
+          "name": "load_forward",
+          "category": "unit",
+          "status": "pass",
+          "seconds": 1.33
+        },
+        {
+          "name": "branch_alu_tb",
+          "category": "unit",
+          "status": "pass",
+          "seconds": 9.05
+        },
+        {
+          "name": "byte_lane",
+          "category": "unit",
+          "status": "pass",
+          "seconds": 5.21
+        },
+        {
+          "name": "signed_unsigned_compare",
+          "category": "unit",
+          "status": "pass",
+          "seconds": 7.67
+        },
+        {
+          "name": "test_dsp.py",
+          "category": "official_suite",
+          "status": "pass",
+          "seconds": 45.97,
+          "subtests": 8
+        }
+      ],
+      "coremark_estimate": {
+        "at_fmax": 93.4075,
+        "at_27mhz": 78.2477
+      },
+      "rtl_reproduced": true
+    }
+  },
+  "notes": [
+    "初次旧版 load_forward_tb 在寄存模式失败，强制 MEM 写回数据绕过扩展。主代理修正仓库测试台后双模式重跑通过，初试证据保留于 reg/load_forward.log 和 extra_results.json，重跑证据见 load_rerun_results.json。",
+    "新增 build 下真实 EX 到 MEM 的字节、半字、字及普通结果测试，包含停顿恢复。临时比较变体另测 SLT、SLTU、SLTI、SLTIU，正式 branch_alu_tb 最新版双模式各 14336 项通过。临时变体与正式测试分别统计。",
+    "正式 Gowin 综合、布局布线和位流生成通过，依据 build/b5017.log、build/b5017_ext.log 及各 impl 报告。主代理执行，未独立重复运行，耗时未计入类别统计。",
+    "Verilator 编译及各测试台编译单列，准备步骤单列。官方套件作为一项统计。Lint 使用非致命警告模式。",
+    "未进行代码覆盖率插桩或 FPGA 实板验证。"
+  ],
+  "routed_check": {
+    "mode": "reg",
+    "checks": 6912,
+    "seconds_with_compile": 17.46,
+    "sdf": false,
+    "status": "pass",
+    "testbench": "tests/fazy/v5017_routed_tb.v"
+  }
+}

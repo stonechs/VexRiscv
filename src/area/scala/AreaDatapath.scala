@@ -53,6 +53,8 @@ private object Cells {
 // Retain the stock transaction and stall protocol, and specialize both
 // data paths for the little-endian board. No second writeback mux after MEM.
 class AreaDBus extends DBusSimplePlugin() {
+  object FILL extends Stageable(Bool)
+  object SIGN extends Stageable(Bool)
   override def build(cpu: VexRiscv): Unit = {
     super.build(cpu)
     import cpu._
@@ -77,26 +79,43 @@ class AreaDBus extends DBusSimplePlugin() {
       val lb = mem(13 downto 12) === B"00"
       val sign = !mem(14) && Mux(lb, byte.msb, upper.msb)
       val writeData = Bits(32 bits)
-      writeData(7 downto 0) := Mux(load, byte, ordinary(7 downto 0))
-      // Byte loads fill the next eight bits with the sign or zero.
-      // Other loads select the upper byte of the addressed halfword.
-      val ext = load && lb
-      // Compute the extension for bits 15:8 directly from the byte
-      // lanes. This path does not wait for the halfword sign selection.
-      val selectUpper = {
-        val signedByte = load && lb && !mem(14)
-        val lo = signedByte && !lane(1)
-        val hi = signedByte && lane(1)
-        val x = Cells.lut(0xca00, raw(7), raw(15), lane(0), lo)
-        val y = Cells.lut(0xca00, raw(23), raw(31), lane(0), hi)
-        x || y || (load && !lb)
-      }
-      for (i <- 8 until 16)
-        writeData(i) := Cells.select(ordinary(i), upper(i - 8), selectUpper, ext)
+      val registered = cpu.service(classOf[AreaMul]).dspOutputReg
+      // External FF outputs cannot directly drive a dedicated LUT mux.
+      if (!registered) writeData(7 downto 0) := Mux(load, byte, ordinary(7 downto 0))
       val fill = load && !mem(13)
-      val pick = load && (mem(13) || sign)
-      for (i <- 16 until 32)
-        writeData(i) := Cells.select(ordinary(i), raw(i), pick, fill)
+      if (registered) {
+        // During narrow loads the DSP word mux supplies the extension
+        // byte(s). Its bottom byte still carries the original address.
+        insert(FILL) := fill
+        insert(SIGN) := sign
+        for (i <- 0 until 8)
+          writeData(i) := Cells.wide(ordinary(i), byte(i), load)
+        val takeUpper = load && !lb
+        val takeWord = load && mem(13)
+        for (i <- 8 until 16)
+          writeData(i) := Cells.wide(ordinary(i), upper(i - 8), takeUpper)
+        for (i <- 16 until 32)
+          writeData(i) := Cells.wide(ordinary(i), raw(i), takeWord)
+      } else {
+        // Byte loads fill the next eight bits with the sign or zero.
+        // Other loads select the upper byte of the addressed halfword.
+        val ext = load && lb
+        // Compute the extension for bits 15:8 directly from the byte
+        // lanes. This path does not wait for the halfword sign selection.
+        val selectUpper = {
+          val signedByte = load && lb && !mem(14)
+          val lo = signedByte && !lane(1)
+          val hi = signedByte && lane(1)
+          val x = Cells.lut(0xca00, raw(7), raw(15), lane(0), lo)
+          val y = Cells.lut(0xca00, raw(23), raw(31), lane(0), hi)
+          x || y || (load && !lb)
+        }
+        for (i <- 8 until 16)
+          writeData(i) := Cells.select(ordinary(i), upper(i - 8), selectUpper, ext)
+        val pick = load && (mem(13) || sign)
+        for (i <- 16 until 32)
+          writeData(i) := Cells.select(ordinary(i), raw(i), pick, fill)
+      }
       output(REGFILE_WRITE_DATA).removeAssignments() := writeData
     }
   }
@@ -305,6 +324,9 @@ class AreaMul(shift: AreaShift, val dspOutputReg: Boolean) extends Plugin[VexRis
         unit.io.slt := input(IS_SLT)
         unit.io.less := input(SRC_LESS)
         unit.io.ordinaryReady := input(BYPASSABLE_MEMORY_STAGE)
+        val bus = pipeline.service(classOf[AreaDBus])
+        unit.io.fill := memory.input(bus.FILL)
+        unit.io.sign := memory.input(bus.SIGN)
         unit.io.advance := !memory.arbitration.isStuck
         insert(EX_RESULT) := unit.io.writeData
         insert(READY) := unit.io.readyInMem

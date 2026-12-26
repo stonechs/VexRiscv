@@ -34,7 +34,8 @@ module branch_alu_tb;
   endtask
   initial begin
 `ifdef FAZY_DSP_REG
-    force dut.system_cpu.execute_AreaMul_unit_advance=1'b1;
+    // Advance the DSP and MEM load controls together.
+    force dut.system_cpu.memory_arbitration_isStuck=1'b0;
 `endif
     force dut.system_cpu.execute_arbitration_isValid=1'b1;
     force dut.system_cpu.execute_RS1=a;
@@ -58,8 +59,12 @@ module branch_alu_tb;
       check_alu(32'h7ff0f193, a&32'h7ff);
       check_alu(32'h002081b3, a+b);
       check_alu(32'h402081b3, a-b);
+      check_alu(32'h0020a1b3, {31'b0, $signed(a) < $signed(b)}); // SLT
+      check_alu(32'h0020b1b3, {31'b0, a < b});                   // SLTU
+      check_alu(32'hfff0a193, {31'b0, $signed(a) < -32'sd1});    // SLTI
+      check_alu(32'hfff0b193, {31'b0, a < 32'hffffffff});        // SLTIU
     end
-    $display("PASS branch/ALU decode: 10240 cases");
+    $display("PASS branch/ALU decode: 14336 cases");
     $finish;
   end
 endmodule
