@@ -1,4 +1,4 @@
-param([string]$OutputDirectory = '', [switch]$GpRelax, [switch]$V26, [switch]$V23, [switch]$V24, [int]$Iterations = 50000, [switch]$Rv32im, [switch]$Relax, [switch]$O3, [switch]$NoInline, [Alias('V22')][switch]$Optimized, [switch]$AllowInline, [switch]$ByteStrings, [switch]$TimerCount, [switch]$RamResult, [switch]$Rv32e)
+param([string]$OutputDirectory = '', [switch]$GpRelax, [switch]$V26, [switch]$V23, [switch]$V24, [int]$Iterations = 50000, [switch]$Rv32im, [switch]$Relax, [switch]$O3, [switch]$NoInline, [Alias('V22')][switch]$Optimized, [switch]$AllowInline, [switch]$ByteStrings, [switch]$TimerCount, [switch]$RamResult)
 $ErrorActionPreference = 'Stop'
 if ($V26) {
     if ($V23 -or $V24 -or $Rv32im -or $Relax -or $O3 -or $NoInline -or $Optimized -or $AllowInline -or $ByteStrings) { throw 'V26 uses a fixed compiler preset' }
@@ -34,10 +34,7 @@ if ($ByteStrings) { $variant = "byte/$variant" }
 if ($NoInline) { $variant = "noinline/$variant" }
 if ($O3) { $variant = "o3/$variant" }
 if ($Relax) { $variant = "relax/$variant" }
-if ($Rv32e -and !$V26) { throw 'Rv32e requires the V26 preset' }
-$abi = if ($Rv32e) { 'ilp32e' } else { 'ilp32' }
-$march = if ($Rv32e) { 'rv32e_zmmul' } elseif ($V26) { 'rv32i_zmmul' } elseif ($Rv32im) { 'rv32im' } else { 'rv32i' }
-if ($Rv32e) { $variant = "rv32e/$variant" }
+$march = if ($V26) { 'rv32i_zmmul' } elseif ($Rv32im) { 'rv32im' } else { 'rv32i' }
 if ($V23) { $variant = "split4k/$variant" }
 if ($V24) { $variant = "split4k/selectbuiltin/$variant" }
 if ($GpRelax -and !$Relax) { throw "GpRelax requires Relax" }
@@ -54,7 +51,7 @@ if ($RamResult -and !$GpRelax) { throw 'RamResult requires GpRelax' }
 $linkScript = if ($RamResult) { "$root/script/release_v46/benchmark_gp.ld" } elseif ($GpRelax) { "$PSScriptRoot/dhrystone_gp.ld" } else { "$PSScriptRoot/split4k.ld" }
 $flags = @('-std=gnu89') + $optimization + @('-fno-builtin',
     '-fno-tree-loop-distribute-patterns', '-ffreestanding', "-march=$march",
-    "-mabi=$abi", '-msmall-data-limit=0', $relaxCompile,
+    '-mabi=ilp32', '-msmall-data-limit=0', $relaxCompile,
     '-nostdlib', '-nostartfiles', '-DTIME', "-DDHRY_ITERS=$Iterations",
     "-Wl,$relaxLink,-Map,$out/dhrystone.map", '-T', $linkScript)
 $start = if ($GpRelax) { "$root/tests/benchmarks/sources/dhrystone/start_gp.S" } else { "$root/tests/benchmarks/sources/dhrystone/start.S" }

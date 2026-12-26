@@ -10,15 +10,12 @@ module branch_alu_tb;
     .io_loaderHold(1'b0), .io_loaderCyc(1'b0), .io_loaderWe(1'b0),
     .io_loaderAdr(32'd0), .io_loaderDat(32'd0), .io_loaderSel(4'd0),
     .io_jtag_tms(1'b0), .io_jtag_tdi(1'b0), .io_jtag_tck(1'b0), .io_gpioA_read(1'b0));
-  // Only drive the instruction and forwarded operands. Let the actual
+  // Only drive the EX instruction and forwarded operands. Let the actual
   // opcode masks choose SRC1/SRC2, ALU function, branch control and write enable.
   task check_alu(input [31:0] op, input [31:0] result);
     begin
       insn=op;
       #1;
-`ifdef FAZY_EARLY_DECODE
-      clk=1; #1; clk=0; #1;
-`endif
 `ifdef FAZY_DSP_REG
       clk=1; #1; clk=0; #1;
 `endif
@@ -32,9 +29,6 @@ module branch_alu_tb;
     begin
       insn=op;
       #1;
-`ifdef FAZY_EARLY_DECODE
-      clk=1; #1; clk=0; #1;
-`endif
       if(dut.system_cpu.execute_REGFILE_WRITE_VALID !== 1'b0 ||
          dut.system_cpu.execute_AreaBranch_taken !== take)
         $fatal(1,"op=%h a=%h b=%h expected taken=%b without write",insn,a,b,take);
@@ -47,12 +41,7 @@ module branch_alu_tb;
     force dut.system_cpu.execute_arbitration_isValid=1'b1;
     force dut.system_cpu.execute_RS1=a;
     force dut.system_cpu.execute_RS2=b;
-`ifdef FAZY_EARLY_DECODE
-    force dut.system_cpu.decode_INSTRUCTION = insn;
-    force dut.system_cpu.execute_arbitration_isStuck = 1'b0;
-`else
     force dut.system_cpu.execute_INSTRUCTION=insn;
-`endif
     for(i=0;i<1024;i=i+1) begin
       a=$random;
       case(i%4)

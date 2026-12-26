@@ -46,8 +46,7 @@ private object Cells {
 
   def sameTag(a: Bits, b: Bits): Bool = {
     def pair(i: Int) = lut(0x8421, a(i), a(i+1), b(i), b(i+1))
-    if (a.getWidth == 4) pair(0) && pair(2)
-    else pair(1) && pair(3) && (a(0) === b(0))
+    pair(1) && pair(3) && (a(0) === b(0))
   }
 }
 
@@ -101,13 +100,13 @@ class AreaDBus extends DBusSimplePlugin() {
   }
 }
 
-class AreaHazard(bus: DBusSimplePlugin, upperStart: Int, tagWidth: Int) extends HazardSimplePlugin(bypassMemory = true) {
+class AreaHazard(bus: DBusSimplePlugin, upperStart: Int) extends HazardSimplePlugin(bypassMemory = true) {
   override def build(pipeline: VexRiscv): Unit = {
     import pipeline._
     import pipeline.config._
     pipeline plug new Area {
       val mem = memory.input(INSTRUCTION)
-      val rd = mem(7, tagWidth bits)
+      val rd = mem(11 downto 7)
       val wr = memory.input(REGFILE_WRITE_VALID) // already excludes x0
       val valid = memory.arbitration.isValid && wr
       val load = memory.input(bus.MEMORY_ENABLE)
@@ -120,7 +119,7 @@ class AreaHazard(bus: DBusSimplePlugin, upperStart: Int, tagWidth: Int) extends 
       // even after the MEM stage advances to another instruction.
       val ex = execute.input(INSTRUCTION)
       def port(n: Int, lo: Int, key: Stageable[Bits], used: Bool): Bool = {
-        val hit = valid && Cells.sameTag(rd, ex(lo, tagWidth bits))
+        val hit = valid && Cells.sameTag(rd, ex(lo, 5 bits))
         // MEM has priority over the synchronous RF. An outstanding load
         // stalls its consumer until the response can be forwarded.
         val rf = execute.insert(key)
@@ -183,9 +182,9 @@ class AreaSrc(pcWidth: Int) extends SrcPlugin(executeInsertion = true) {
       // Prepare PC / S-type / I-type data before forwarded RS2 arrives.
       // One final LUT chooses RS2 and handles zeroing. The independent
       // shift amount selector remains unchanged.
-      val storeOrPc = Mux(s2 === Src2CtrlEnum.PC, input(PC)(4 downto 0).asBits, inst(11 downto 7))
+      val storeOrPc = Mux(inst(2), input(PC)(4 downto 0).asBits, inst(11 downto 7))
       locally {
-        val pickRs = s2 === Src2CtrlEnum.RS
+        val pickRs = !s2.asBits.msb && inst(5)
         val alt = Mux(s2.asBits.msb, storeOrPc, inst(24 downto 20))
         for (i <- 0 until 5)
           b(i) := Cells.lut(0x00ca, alt(i), input(RS2)(i), pickRs, zero)
@@ -237,10 +236,18 @@ class AreaAlu(shift: AreaShift, mul: AreaMul) extends IntAluPlugin {
       // On multiply and shift, SRC1 is rs1. Pass it through the fourth
       // logic function to avoid another word-wide mux at the DSP input.
       val dsp = input(mul.IS_MUL) || input(shift.SHIFT_CTRL) =/= shift.ShiftCtrlEnum.DISABLE
-      val bitOp = input(ALU_CTRL) === AluCtrlEnum.BITWISE
-      val slt = input(ALU_CTRL) === AluCtrlEnum.SLT_SLTU
-      val codeLo = input(mul.LOGIC_CODE)(0)
-      val codeHi = input(mul.LOGIC_CODE)(1)
+      // Only integer OP/OP-IMM need bitwise or SLT writeback. Loads and
+      // stores must send the address sum to the DSP regardless of funct3.
+      val ordinary = if (mul.dspOutputReg) !dsp && input(INSTRUCTION)(4) else !dsp
+      val bitOp = input(ALU_CTRL) === AluCtrlEnum.BITWISE && ordinary
+      val slt = input(ALU_CTRL) === AluCtrlEnum.SLT_SLTU && ordinary
+      val func = input(ALU_BITWISE_CTRL)
+      val useAnd = bitOp && func === AluBitwiseCtrlEnum.AND
+      val useOr = bitOp && func === AluBitwiseCtrlEnum.OR
+      // For BEQ/BNE, codeHi is zero and setting codeLo selects XOR.
+      // Other branches use SRC_LESS and never write a register.
+      val codeLo = (bitOp && !useOr) || input(BRANCH_CTRL) === BranchCtrlEnum.B
+      val codeHi = useAnd || useOr
       val logic = Bits(32 bits)
       // Code 00 passes rs1 into the DSP or clears the ordinary OR input.
       val logicTable = if (mul.dspOutputReg) 0x8e6a else 0x8e60
@@ -251,7 +258,7 @@ class AreaAlu(shift: AreaShift, mul: AreaMul) extends IntAluPlugin {
         insert(mul.USE_LOGIC) := dsp || bitOp
         insert(mul.IS_SLT) := slt
       } else {
-        insert(mul.USE_SUM) := !dsp && !bitOp && !slt
+        insert(mul.USE_SUM) := ordinary && !bitOp && !slt
         insert(mul.LOGIC_OR_SLT) := logic | (slt && input(SRC_LESS)).asBits.resize(32)
       }
       insert(REGFILE_WRITE_DATA) := B(0,32 bits)
@@ -264,7 +271,6 @@ class AreaShift extends LightShifterPlugin {
 }
 
 class AreaMul(shift: AreaShift, val dspOutputReg: Boolean) extends Plugin[VexRiscv] {
-  object LOGIC_CODE extends Stageable(Bits(2 bits))
   object USE_SUM extends Stageable(Bool)
   object LOGIC_OR_SLT extends Stageable(Bits(32 bits))
   def branchLogic = if (dspOutputReg) LOGIC_DATA else LOGIC_OR_SLT
@@ -289,11 +295,11 @@ class AreaMul(shift: AreaShift, val dspOutputReg: Boolean) extends Plugin[VexRis
       val op = input(INSTRUCTION)(13 downto 12)
       val ctrl = input(shift.SHIFT_CTRL)
       val active = ctrl =/= shift.ShiftCtrlEnum.DISABLE
-      val left = ctrl === shift.ShiftCtrlEnum.SLL
-      // Only OP and OP-IMM can shift. The source control selects rs2 or
+      val left = !input(INSTRUCTION)(14)
+      // Only OP and OP-IMM can shift. Bit 5 selects forwarded rs2 or
       // shamt without waiting for the store/PC operand selection.
       val inst = input(INSTRUCTION)
-      val amount = Mux(input(SRC2_CTRL) === Src2CtrlEnum.RS, input(RS2)(4 downto 0), inst(24 downto 20)).asUInt
+      val amount = Mux(inst(5), input(RS2)(4 downto 0), inst(24 downto 20)).asUInt
       val index = Mux(left, amount, U(0,5 bits) - amount)
       val row = B(1,8 bits) |<< index(4 downto 2)
       val col = B(1,4 bits) |<< index(1 downto 0)
@@ -319,7 +325,7 @@ class AreaMul(shift: AreaShift, val dspOutputReg: Boolean) extends Plugin[VexRis
         unit.io.mul := mul
         unit.io.shift := active
         unit.io.left := left
-        unit.io.arithmetic := ctrl === shift.ShiftCtrlEnum.SRA
+        unit.io.arithmetic := inst(30)
         unit.io.logicData := input(LOGIC_DATA)
         unit.io.useLogic := input(USE_LOGIC)
         unit.io.sum := input(SRC_ADD_SUB)
@@ -338,13 +344,13 @@ class AreaMul(shift: AreaShift, val dspOutputReg: Boolean) extends Plugin[VexRis
         unit.io.rs1 := input(RS1)
         unit.io.factorOrRs2 := factor
         unit.io.op := op
-        unit.io.isProduct := input(IS_MUL)
+        unit.io.isProduct := inst(25)
         // Both +amount and -amount modulo 32 have index zero iff amount=0.
         unit.io.zeroShift := row(0) && col(0)
         unit.io.mul := input(IS_MUL)
         unit.io.shift := active
-        unit.io.left := left || input(IS_MUL)
-        unit.io.arithmetic := ctrl === shift.ShiftCtrlEnum.SRA
+        unit.io.left := left
+        unit.io.arithmetic := inst(30)
         unit.io.ordinary := output(REGFILE_WRITE_DATA) | input(LOGIC_OR_SLT)
         unit.io.sum := input(SRC_ADD_SUB)
         unit.io.useSum := input(USE_SUM)

@@ -14,15 +14,7 @@ int main(void)
     r.datasize = TOTAL_DATA_SIZE / NUM_ALGORITHMS;
     r.memblock[3] = static_memblk + 2 * r.datasize;
     r.list = core_list_init(r.datasize, (list_head *)static_memblk, r.seed1);
-#ifdef BENCH_COMPACT_MATRIX_INIT
-    /* Limit LTO unrolling of this untimed setup on the 8 KiB target.
-       Only the initializer sees a runtime length. The benchmark still
-       uses the original block size, seeds and matrix parameters. */
-    volatile ee_u32 matrix_bytes = r.datasize;
-#else
-    ee_u32 matrix_bytes = r.datasize;
-#endif
-    core_init_matrix(matrix_bytes, static_memblk + r.datasize,
+    core_init_matrix(r.datasize, static_memblk + r.datasize,
                      (ee_s32)r.seed1 | ((ee_s32)r.seed2 << 16), &r.mat);
     core_init_state(r.datasize, r.seed1, r.memblock[3]);
 
