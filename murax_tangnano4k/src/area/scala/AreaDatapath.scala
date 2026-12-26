@@ -6,8 +6,8 @@ import vexriscv.plugin._
 
 import vexriscv.plugin.IntAluPlugin._
 
-// These cells are physical Gowin primitives. The rest of the CPU, including
-// the shared signed multiplier, is elaborated as ordinary SpinalHDL logic.
+// These cells are physical Gowin primitives. The shared registered
+// multiplier is defined in ExMulShift.scala.
 private class GowinLut(table: Int) extends BlackBox {
   setDefinitionName("LUT4")
   addGeneric("INIT", B(table, 16 bits))
@@ -240,6 +240,8 @@ class AreaAlu(shift: AreaShift, mul: AreaMul, csr: AreaCsr) extends IntAluPlugin
       // Match the CSR plugin's override condition. Suppress all ALU data
       // there so only the actual CSR read bits require additional logic.
       val ordinary = !dsp && !(arbitration.isValid && input(csr.IS_CSR))
+      // The branch comparison also uses the logic word. Restrict the DSP
+      // result selectors below, since load funct3 can match these masks.
       val bitOp = input(ALU_CTRL) === AluCtrlEnum.BITWISE && ordinary
       val slt = input(ALU_CTRL) === AluCtrlEnum.SLT_SLTU && ordinary
       val func = input(ALU_BITWISE_CTRL)
@@ -250,17 +252,16 @@ class AreaAlu(shift: AreaShift, mul: AreaMul, csr: AreaCsr) extends IntAluPlugin
       val codeLo = (bitOp && !useOr) || input(BRANCH_CTRL) === BranchCtrlEnum.B
       val codeHi = useAnd || useOr
       val logic = Bits(32 bits)
-      // INIT nibbles from 00 to 11: zero, XOR, OR, AND.
+      // INIT nibbles from 00 to 11: pass rs1, XOR, OR, AND.
       for (i <- 0 until 32)
-        logic(i) := Cells.lut(0x8e60, a(i), b(i), codeLo, codeHi)
-      // EX_RESULT is the only data registered by AreaPipeline. Carry
-      // the sum separately until the final LUT, after the CSR override.
-      insert(mul.USE_SUM) := ordinary && !bitOp && !slt
+        logic(i) := Cells.lut(0x8e6a, a(i), b(i), codeLo, codeHi)
+      insert(mul.USE_SUM) := ordinary && ((!bitOp && !slt) || !input(INSTRUCTION)(4))
+      insert(mul.USE_LOGIC) := dsp || (bitOp && input(INSTRUCTION)(4))
+      insert(mul.IS_SLT) := slt && input(INSTRUCTION)(4)
       // Leave the plugin write port at zero unless CsrPlugin overrides
       // it. This lets the mapper remove the mux on all zero CSR bits.
       insert(REGFILE_WRITE_DATA) := B(0,32 bits)
-      insert(mul.LOGIC_OR_SLT) := logic |
-        (slt && input(SRC_LESS)).asBits.resize(32)
+      insert(mul.LOGIC_DATA) := logic
     }
   }
 }
@@ -271,7 +272,9 @@ class AreaShift extends LightShifterPlugin {
 
 class AreaMul(shift: AreaShift) extends Plugin[VexRiscv] {
   object USE_SUM extends Stageable(Bool)
-  object LOGIC_OR_SLT extends Stageable(Bits(32 bits))
+  object LOGIC_DATA extends Stageable(Bits(32 bits))
+  object USE_LOGIC extends Stageable(Bool)
+  object IS_SLT extends Stageable(Bool)
   object IS_MUL extends Stageable(Bool)
   object EX_RESULT extends Stageable(Bits(32 bits))
   object READY extends Stageable(Bool)
@@ -299,24 +302,31 @@ class AreaMul(shift: AreaShift) extends Plugin[VexRiscv] {
       val row = B(1,8 bits) |<< index(4 downto 2)
       val col = B(1,4 bits) |<< index(1 downto 0)
       val factor = Bits(32 bits)
-      for(i <- 0 until 32)
-        factor(i) := Cells.lut(0x88f0, row(i/4), col(i%4), input(RS2)(i), active)
-      // Keep the DSP and its high/low mux together across synthesis.
+      val mul = input(IS_MUL)
+      val enabledCol = Mux(active, col, B(0, 4 bits))
+      val zeroShift = row(0) && col(0)
+      factor(0) := Mux(mul, input(RS2)(0), !active || zeroShift)
+      for (i <- 1 until 32)
+        factor(i) := Cells.lut(0x88f0, row(i/4), enabledCol(i%4), input(RS2)(i), !mul)
+      // The DSP output register is the EX/MEM result register.
       val unit = new ExMulShift
-      unit.io.rs1 := input(RS1)
-      unit.io.factorOrRs2 := factor
+      unit.io.logicData := input(LOGIC_DATA)
+      unit.io.csrData := output(REGFILE_WRITE_DATA)
+      unit.io.sum := input(SRC_ADD_SUB)
+      unit.io.useSum := input(USE_SUM)
+      unit.io.useLogic := input(USE_LOGIC)
+      unit.io.slt := input(IS_SLT)
+      unit.io.less := input(SRC_LESS)
+      unit.io.factor := factor
       unit.io.op := op
-      unit.io.isProduct := inst(25)
       // Both +amount and -amount modulo 32 have index zero iff amount=0.
-      unit.io.zeroShift := row(0) && col(0)
-      unit.io.mul := input(IS_MUL)
+      unit.io.zeroShift := zeroShift
+      unit.io.mul := mul
       unit.io.shift := active
       unit.io.left := left
       unit.io.arithmetic := inst(30)
-      unit.io.ordinary := output(REGFILE_WRITE_DATA) | input(LOGIC_OR_SLT)
-      unit.io.sum := input(SRC_ADD_SUB)
-      unit.io.useSum := input(USE_SUM)
       unit.io.ordinaryReady := input(BYPASSABLE_MEMORY_STAGE)
+      unit.io.advance := !memory.arbitration.isStuck
       insert(EX_RESULT) := unit.io.writeData
       insert(READY) := unit.io.readyInMem
     }

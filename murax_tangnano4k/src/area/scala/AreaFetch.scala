@@ -63,7 +63,7 @@ class AreaBranch(debugAlignment: Boolean, width: Int) extends BranchPlugin(
       // decoder changes the branch operands or the logic function encoding,
       // also check branch_alu_tb, which leaves those controls unforced.
       // No branch writes the computed logic word to the register file.
-      val equal = !input(pipeline.service(classOf[AreaMul]).LOGIC_OR_SLT).orR
+      val equal = !input(pipeline.service(classOf[AreaMul]).LOGIC_DATA).orR
       val compare = Mux(!f(2) && !f(1), equal, input(SRC_LESS)) ^
         (f(0) && (f(2) || !f(1)))
       val taken = ctrl === BranchCtrlEnum.JAL || ctrl === BranchCtrlEnum.JALR ||
@@ -192,7 +192,21 @@ class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
       // these are bits 2:0. Keep the carry from both JALR alignment bits.
       val sum = {
         val loN = predictedBase(cut-1 downto 0) +^ delta(cut-1 downto 0).asUInt
-        val loC = targetBase(cut-1 downto 0) +^ offset(cut-1 downto 0).asUInt
+        // For the three-bit slice only bit 2 and its carry survive word
+        // alignment. LUT input order is {offset[1:0], base[1:0]}. A carry
+        // into bit 2 occurs for 1+3, 2+2/3 and 3+1/2/3 (INIT 0xec80).
+        // The last two LUTs implement sum (parity) and carry (majority).
+        // Wider PCs retain the inferred adder instead of a long LUT chain.
+        val loC = if (cut == 3) {
+          val a = targetBase
+          val b = offset
+          val c2 = Cells.lut(0xec80, a(0), a(1), b(0), b(1))
+          val v = UInt(4 bits)
+          v(1 downto 0) := U"00"
+          v(2) := Cells.lut(0x9696, a(2), b(2), c2, False)
+          v(3) := Cells.lut(0xe8e8, a(2), b(2), c2, False)
+          v
+        } else targetBase(cut-1 downto 0) +^ offset(cut-1 downto 0).asUInt
         val lo = UInt((cut+1) bits)
         lo(1 downto 0) := U"00"
         for (i <- 2 to cut)

@@ -17,20 +17,19 @@ class MuraxCompactTimer extends Component {
   val running = RegInit(False)
   val counter = Reg(UInt(32 bits)) init(0)
   when(start) { running := True }
-  // Clear wins over a carry. Before the first start all bits are zero,
-  // so only the lowest group needs an explicit running enable.
-  // Every group sees the old count on the same edge, including at wrap.
-  val step = 4
-  for (lo <- 0 until 32 by step) {
-    val hi = lo + step - 1
-    val enable = if (lo == 0) running else counter(lo-1 downto 0).andR
-    val part = counter(hi downto lo)
-    val next = UInt(step bits)
-    for (i <- 0 until step)
-      next(i) := (if (i == 0) !part(i) else part(i) ^ part(i-1 downto 0).andR)
-    when(start) { counter(hi downto lo) := 0 } elsewhen(enable) {
-      counter(hi downto lo) := next
-    }
+  // A pair increments on carry-in. The first two LUTs compute
+  // !start & (a ^ tick) and !start & (b ^ (a & tick)).
+  // Start clears all pairs together, including on a wraparound edge.
+  var carry = running
+  for (lo <- 0 until 32 by 2) {
+    val a = counter(lo)
+    val b = counter(lo+1)
+    // Restart the carry chain here with a parallel prefix reduction.
+    // When stopped, the counter is zero, so no high pair can increment.
+    val tick = if (lo == 20) counter(lo-1 downto 0).andR else carry
+    counter(lo) := Cells.lut(0x0066, a, tick, False, start)
+    counter(lo+1) := Cells.lut(0x006a, b, a, tick, start)
+    carry = Cells.lut(0x8080, a, b, tick, False)
   }
   io.cycleCount := counter.asBits
   io.apb.PRDATA := Mux(io.apb.PADDR === U(0x18, 5 bits), counter.asBits, B(0, 32 bits))

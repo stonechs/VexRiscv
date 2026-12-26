@@ -36,7 +36,12 @@ if __name__ == "__main__":
     env = os.environ.copy()
     env["PATH"] = os.pathsep.join([str(suite / "bin"), str(suite / "lib"), env["PATH"]])
     with tempfile.TemporaryDirectory() as tmp:
-        src = timer(baseline, "reference") + "\n" + timer(revised, "candidate") + miter
+        # Functional LUT model for the SAT solver. The simulation uses Gowin's library.
+        model = """module LUT4 #(parameter [15:0] INIT = 0)(input I0,I1,I2,I3,output F);
+          assign F = INIT[{I3,I2,I1,I0}];
+        endmodule
+        """
+        src = model + timer(baseline, "reference") + "\n" + timer(revised, "candidate") + miter
         (Path(tmp) / "compare.v").write_text(src, encoding="utf8")
         commands = ("read_verilog compare.v; prep -top compare -flatten; async2sync; "
                     "opt_clean; sat -verify -tempinduct -seq 2 -maxsteps 6 "

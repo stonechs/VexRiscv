@@ -1,14 +1,26 @@
 # Murax Tang Nano 4K
 
-当前版本为 **V4.8.44**。[交付件](dist/V4.8.44/README.md) · [版本报告](docs/official_v4844.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
+当前版本为 **V4.8.47**。[交付件](dist/V4.8.47/README.md) · [版本报告](docs/official_v4847.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
 
 从 [GenerateArea.scala](src/area/scala/GenerateArea.scala) 生成完整 MuraxJtag。CPU 和定时器逻辑均在 [Scala 源码](src/area/scala) 中维护。板级 JTAG 位于 [src/v4835/rtl](src/v4835/rtl)。工具链要求见 [V4.8.22 构建说明](docs/official_v4822.md#构建与回归)。
 
 ```powershell
 ./build.ps1 -GenerateOnly
-./build.ps1 -V4844
-python -B script/release_v4844/test.py
+./build.ps1 -V4847
+python -B script/release_v4847/test.py
 ```
+
+V4.8.47 复用 DSP 输出寄存器保存写回结果，精简 MEM 状态并提前译码部分控制。CPU 为 603 LUT、108 FF、42 ALU，整机为 957 LUT、238 FF、45 ALU、598 CLS、8 BSRAM、2 DSP。全局 Fmax 为 **27.026 MHz**，板级 27 MHz 余量很小。CoreMark 为 3.8445/MHz，Dhrystone 100 次为 1.4893 DMIPS/MHz。按 27 MHz 折算分别为 103.80 分和 40.21 DMIPS。未上板。[实验对比](docs/experiments_v4847.csv)
+
+使用 `./build.ps1 -V4846` 复建 [V4.8.46](docs/official_v4846.md)。
+
+V4.8.46 用 3 个 LUT4 替换取指纠错地址低位的独立进位链。整机少用 5 ALU 和 6 CLS，增加 3 LUT，布线后为 958 LUT、267 FF、45 ALU、596 CLS、8 BSRAM、2 DSP。CPU 综合为 603 LUT、137 FF、42 ALU。全局 Fmax 为 **27.251 MHz**。CoreMark 为 3.8445/MHz，按 27 MHz 和 Fmax 分别折算 103.80 和 104.77 分。Dhrystone 100 次为 1.4893 DMIPS/MHz，按 Fmax 折算 40.59 DMIPS。未上板。[实验对比](docs/experiments_v4846.csv)
+
+使用 `./build.ps1 -V4845` 复建 [V4.8.45](docs/official_v4845.md)。
+
+V4.8.45 将 32 位定时器改为两位分组，在第 20 位并行计算进位。整机减少 8 LUT 和 3 CLS，现为 955 LUT、267 FF、50 ALU、602 CLS、8 BSRAM、2 DSP。CPU 为 600 LUT、137 FF、45 ALU。全局 Fmax 为 **27.034 MHz**，板级 27 MHz 余量较小，尚未上板。CoreMark 为 3.8445/MHz，按 27 MHz 折算 103.80 分，按 Fmax 折算 103.93 分。Dhrystone 100 次为 1.4893 DMIPS/MHz，按 Fmax 折算 40.26 DMIPS。[实验对比](docs/experiments_v4845.csv)
+
+使用 `./build.ps1 -V4844` 复建 [V4.8.44](docs/official_v4844.md)。
 
 V4.8.44 共享异常与 RAS 基址，优化 Load 扩展和 RS2 低位选择。CPU 为 599 LUT、137 FF、45 ALU，整机为 963 LUT、267 FF、50 ALU、605 CLS、8 BSRAM、2 DSP。全局 Fmax 为 27.820 MHz。CoreMark 为 3.8445/MHz，Dhrystone 100 次为 1.4893 DMIPS/MHz。未上板。
 
