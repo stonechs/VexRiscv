@@ -155,19 +155,15 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int, checkBounds: Boolean = tru
     // The board wrapper holds the SoC in reset while the loader owns RAM.
     ramBus.cmd.valid := Mux(io.loaderHold, io.loaderCyc && loaderAddressValid && loaderData, cpuRamBus.cmd.valid)
     ramBus.cmd.address := Mux(io.loaderHold, io.loaderAdr, cpuRamBus.cmd.address)
-    // Store replication already drives LUTs on bits 31:8. Use their
-    // local muxes to switch to the loader while the CPU is held in reset.
-    ramBus.cmd.data(7 downto 0) := Mux(io.loaderHold, io.loaderDat(7 downto 0), cpuRamBus.cmd.data(7 downto 0))
-    for (i <- 8 until 32)
+    // The forwarded low byte and replicated upper lanes already have LUT
+    // drivers. Reuse their local muxes for loader writes while CPU is held.
+    for (i <- 0 until 32)
       ramBus.cmd.data(i) := Cells.wide(cpuRamBus.cmd.data(i), io.loaderDat(i), io.loaderHold)
     ramBus.cmd.mask := Mux(io.loaderHold, io.loaderSel, cpuRamBus.cmd.mask)
     ramBus.cmd.write := Mux(io.loaderHold, io.loaderWe, cpuRamBus.cmd.write)
     cpuRamBus.cmd.ready := !io.loaderHold && ramBus.cmd.ready
     cpuRamBus.rsp.valid := !io.loaderHold && ramBus.rsp.valid
     cpuRamBus.rsp.data := ramBus.rsp.data
-    // The CPU clock domain remains in reset during loading. The loader holds
-    // its address until acknowledgement, so select the readback directly.
-    io.loaderRdt := Mux(loaderData, ramBus.rsp.data, instructionRam.io.loaderRead)
 
     val apbBridge = new DirectApbBridge
     // Pack device and register indices into the address carried through every
@@ -251,8 +247,15 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int, checkBounds: Boolean = tru
     val readWord = Bits(32 bits)
     readWord(0) := Mux(ramRead, cpuRamBus.rsp.data(0), apbCmdBus.rsp.data(0))
     for (i <- 1 until 32)
-      readWord(i) := Cells.lut(0xf444, apbCmdBus.rsp.valid, cpuRamBus.rsp.data(i), tickRead, timer.io.cycleCount(i))
+      readWord(i) := Cells.lut(0xf444, !ramRead, cpuRamBus.rsp.data(i), tickRead, timer.io.cycleCount(i))
     dataMaster.rsp.data := readWord
+    // The APB response is RegNext(readFire). With loaderHold asserted,
+    // no APB command fires, so the first synchronous loader read already
+    // sees RAM even if an APB response was valid before the read edge.
+    // Reuse the read LUTs as the data inputs of the dedicated bank muxes.
+    io.loaderRdt(0) := Mux(loaderData, readWord(0), instructionRam.io.loaderRead(0))
+    for (i <- 1 until 32)
+      io.loaderRdt(i) := Cells.wide(instructionRam.io.loaderRead(i), readWord(i), loaderData)
   }
 
   val cpuDebugPc = system.cpu.rework {

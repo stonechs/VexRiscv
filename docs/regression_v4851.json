@@ -1,0 +1,245 @@
+{
+  "rtl_sha256": "057f053ec13278dad6ff359d65ec0eca9f9a3d6e4eeff899fc2f08591e458819",
+  "phases": [
+    {
+      "name": "takeover",
+      "category": "integration",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 2.046,
+      "log": "build/v4851_soc/regression_v4851/takeover.log"
+    },
+    {
+      "name": "bounds",
+      "category": "unit",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 0.388,
+      "log": "build/v4851_soc/regression_v4851/bounds.log"
+    },
+    {
+      "name": "shared",
+      "category": "unit",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 2.82,
+      "log": "build/v4851_soc/regression_v4851/shared.log"
+    },
+    {
+      "name": "writeback",
+      "category": "unit",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 2.488,
+      "log": "build/v4851_soc/regression_v4851/writeback.log"
+    },
+    {
+      "name": "fetch",
+      "category": "unit",
+      "cases": 9,
+      "status": "PASS",
+      "seconds": 51.355,
+      "log": "build/v4851_soc/regression_v4851/fetch.log"
+    },
+    {
+      "name": "datapath",
+      "category": "unit",
+      "cases": 2,
+      "status": "PASS",
+      "seconds": 9.458,
+      "log": "build/v4851_soc/regression_v4851/datapath.log"
+    },
+    {
+      "name": "csr",
+      "category": "integration",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 2.199,
+      "log": "build/v4851_soc/regression_v4851/csr.log"
+    },
+    {
+      "name": "memory",
+      "category": "integration",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 3.411,
+      "log": "build/v4851_soc/regression_v4851/memory.log"
+    },
+    {
+      "name": "pc_proof",
+      "category": "formal",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 0.573,
+      "log": "build/v4851_soc/regression_v4851/pc_proof.log"
+    },
+    {
+      "name": "timer",
+      "category": "formal",
+      "cases": 2,
+      "status": "PASS",
+      "seconds": 0.617,
+      "log": "build/v4851_soc/regression_v4851/timer.log"
+    },
+    {
+      "name": "lut_proof",
+      "category": "unit",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 0.34,
+      "log": "build/v4851_soc/regression_v4851/lut_proof.log"
+    },
+    {
+      "name": "lint",
+      "category": "static",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 2.556,
+      "log": "build/v4851_soc/regression_v4851/lint.log"
+    },
+    {
+      "name": "system",
+      "category": "integration",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 40.762,
+      "log": "build/v4851_soc/regression_v4851/system.log"
+    },
+    {
+      "name": "apb",
+      "category": "integration",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 0.502,
+      "log": "build/v4851_soc/regression_v4851/apb.log"
+    },
+    {
+      "name": "jtag_ack",
+      "category": "integration",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 4.597,
+      "log": "build/v4851_soc/regression_v4851/jtag_ack.log"
+    },
+    {
+      "name": "build",
+      "category": "build",
+      "cases": 1,
+      "status": "PASS",
+      "seconds": 0.203,
+      "log": "build/v4851_soc/regression_v4851/build.log"
+    }
+  ],
+  "categories": {
+    "build": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "unclassified": 0,
+      "skipped": 0,
+      "pass_rate": 1.0,
+      "seconds": 0.203
+    },
+    "formal": {
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "unclassified": 0,
+      "skipped": 0,
+      "pass_rate": 1.0,
+      "seconds": 1.19
+    },
+    "integration": {
+      "total": 6,
+      "passed": 6,
+      "failed": 0,
+      "unclassified": 0,
+      "skipped": 0,
+      "pass_rate": 1.0,
+      "seconds": 53.517
+    },
+    "static": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "unclassified": 0,
+      "skipped": 0,
+      "pass_rate": 1.0,
+      "seconds": 2.556
+    },
+    "unit": {
+      "total": 15,
+      "passed": 15,
+      "failed": 0,
+      "unclassified": 0,
+      "skipped": 0,
+      "pass_rate": 1.0,
+      "seconds": 66.849
+    }
+  },
+  "seconds": 124.32,
+  "system_subtests": {
+    "coremark": 260113,
+    "dhrystone_100": 38215,
+    "store_cmp": "PASS",
+    "mulshift": "PASS",
+    "exhaustive": "PASS",
+    "bypass_pipeline": "PASS",
+    "trap_return": "PASS",
+    "jtag": "PASS",
+    "jtag_status8": "PASS"
+  },
+  "coverage": null,
+  "coverage_note": "No RTL coverage instrumentation enabled",
+  "directed_options": [
+    {
+      "target": "ram",
+      "test": "route",
+      "status": "PASS",
+      "checks": 260,
+      "seconds": 1.857,
+      "rtl_sha256": "17a000f9731537063363334903b7190e57468c133efc5cc7ed1393f187a716e0"
+    },
+    {
+      "target": "ram",
+      "test": "overflow",
+      "status": "PASS",
+      "checks": 7008,
+      "seconds": 11.779,
+      "rtl_sha256": "17a000f9731537063363334903b7190e57468c133efc5cc7ed1393f187a716e0"
+    },
+    {
+      "target": "gpio",
+      "test": "route",
+      "status": "PASS",
+      "checks": 68,
+      "seconds": 2.011,
+      "rtl_sha256": "f3edb763ca0ea6fe54001c780c01f70547bd17eb0d8f92b27865d6214a1d343e"
+    },
+    {
+      "target": "gpio",
+      "test": "overflow",
+      "status": "PASS",
+      "checks": 7008,
+      "seconds": 8.063,
+      "rtl_sha256": "f3edb763ca0ea6fe54001c780c01f70547bd17eb0d8f92b27865d6214a1d343e"
+    },
+    {
+      "target": "timer",
+      "test": "route",
+      "status": "PASS",
+      "checks": 128,
+      "seconds": 1.682,
+      "rtl_sha256": "f83785843b23718b5f45afe3c197a3928b0084bd0e201d8b25523e7fd8f5319b"
+    },
+    {
+      "target": "timer",
+      "test": "overflow",
+      "status": "PASS",
+      "checks": 7008,
+      "seconds": 8.97,
+      "rtl_sha256": "f83785843b23718b5f45afe3c197a3928b0084bd0e201d8b25523e7fd8f5319b"
+    }
+  ],
+  "timer_proof_scope": "Counter and read data excluded only on initial reset assertion before the first rising edge. Sampled reset must clear count."
+}

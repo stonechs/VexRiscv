@@ -75,7 +75,11 @@ class AreaDBus extends DBusSimplePlugin() {
       // Select the byte within each halfword in parallel.
       val loadLo = Mux(lane(0), raw(15 downto 8), raw(7 downto 0))
       val loadHi = Mux(lane(0), raw(31 downto 24), raw(23 downto 16))
-      val byte = Mux(lane(1), loadHi, loadLo)
+      // Use the local mux on the two halfword LUTs for the last byte
+      // selection. The unmodified word and halfword paths still bypass it.
+      val byte = Bits(8 bits)
+      for (i <- 0 until 8)
+        byte(i) := Cells.wide(loadLo(i), loadHi(i), lane(1))
       val upper = Mux(lane === 2, raw(31 downto 24), raw(15 downto 8))
       val lb = mem(13 downto 12) === B"00"
       // Determine the sign lane before RAM data arrives. A halfword
@@ -170,7 +174,13 @@ class AreaSrc(pcWidth: Int) extends SrcPlugin(executeInsertion = true) {
              Mux(s1 === Src1CtrlEnum.URS1, inst(19 downto 15).resize(32), B(0,32 bits))
         // Split only the inputs, never the carry chain. In particular the
         // low PC and U-immediate can still carry into the relocated bits.
-        a(upperStart-1 downto 0) := lower(upperStart-1 downto 0)
+        // Only RS1 can contribute to bits 5 through 11. Gate those
+        // bits after forwarding, retaining RS1 itself for JALR.
+        for (i <- 0 until upperStart) {
+          if (i >= 5 && i < 12)
+            a(i) := Cells.wide(False, input(RS1)(i), s1 === Src1CtrlEnum.RS)
+          else a(i) := lower(i)
+        }
       }
       if (upperStart < 32) a(31 downto upperStart) := input(RS1)(31 downto upperStart)
 

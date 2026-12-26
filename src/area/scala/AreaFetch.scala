@@ -221,7 +221,14 @@ class AreaFetch(width: Int, branch: AreaBranch, csr: CsrPlugin)
             v(i-cut) := Cells.wide(predictedBase(i), targetBase(i), redirect)
           v
         }
-        val diff = Mux(redirect, offset(width-1 downto cut), delta(width-1 downto cut)).asUInt
+        // Immediate bits 5:10 already share one source per stage. Use
+        // local muxes only where the two paths have their own decode LUTs.
+        val diff = UInt((width-cut) bits)
+        for (i <- cut until width) {
+          if ((i >= 5 && i <= 10) || i > 12)
+            diff(i-cut) := Mux(redirect, offset(i), delta(i))
+          else diff(i-cut) := Cells.wide(delta(i), offset(i), redirect)
+        }
         val hi = (base @@ lo(cut)) + (diff @@ True)
         hi(width-cut downto 1) @@ lo(cut-1 downto 0)
       }

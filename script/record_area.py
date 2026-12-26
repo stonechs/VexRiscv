@@ -83,6 +83,7 @@ def read_run(version, folder):
             'V4.8.47': ('single', '0f1be84459c3a51739b5cb4f05d274b4c6a14e39c23453402beb3e2c479d1132'),
             'V4.8.48': ('single', '0f1be84459c3a51739b5cb4f05d274b4c6a14e39c23453402beb3e2c479d1132'),
             'V4.8.50': ('single', '0f1be84459c3a51739b5cb4f05d274b4c6a14e39c23453402beb3e2c479d1132'),
+            'V4.8.51': ('single', '0f1be84459c3a51739b5cb4f05d274b4c6a14e39c23453402beb3e2c479d1132'),
             'V4.8.49': ('single', '0f1be84459c3a51739b5cb4f05d274b4c6a14e39c23453402beb3e2c479d1132'),
             'V4.8.43': ('single', '0f1be84459c3a51739b5cb4f05d274b4c6a14e39c23453402beb3e2c479d1132'),
         }

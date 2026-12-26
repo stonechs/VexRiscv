@@ -1,6 +1,17 @@
 # Murax Tang Nano 4K
 
-当前版本为 **V4.8.50**。[交付件](dist/V4.8.50/README.md) · [版本报告](docs/official_v4850.md) · [回归记录](docs/regression_v4850.json)
+当前版本为 **V4.8.51**。[交付件](dist/V4.8.51/README.md) · [版本报告](docs/official_v4851.md) · [实验记录](docs/experiments_v4851.csv) · [回归记录](docs/regression_v4851.json) · [历版性能与资源](docs/area_performance.md)
+
+本轮优化 CPU 的取指、RS1 和 Load 选择逻辑，共用 JTAG 与 CPU 的 RAM 读回路径，并将 32 位定时器改为进位链计数。相对 V4.8.50，整机 LUT 从 827 降至 734（−11.25%），CPU LUT 从 538 降至 530（−1.49%）。整机 ALU 从 45 增至 77，Logic 从 872 降至 811（−7.00%），CLS 从 561 降至 558。FF 238、BSRAM 8、DSP 2 均不变。
+
+全局 Fmax 为 **27.042 MHz**，27 MHz 下最差 Setup 余量仅 0.058 ns。CoreMark 单次仿真为 3.8445/MHz，Dhrystone 100 次为 1.4893 DMIPS/MHz，按 27 MHz 折算为 103.80 分和 40.21 DMIPS。尚未上板验证。
+
+~~~powershell
+./build.ps1 -V4851
+python -B script/release_v4851/test.py
+~~~
+
+上一版本 **V4.8.50**。[交付件](dist/V4.8.50/README.md) · [版本报告](docs/official_v4850.md) · [回归记录](docs/regression_v4850.json)
 
 V4.8.50 增加数据总线固定目标模式和可选的有符号算术溢出诊断。默认保留 RAM、GPIO、定时器的地址译码，溢出诊断默认关闭。关闭译码后所有数据访问都路由到指定目标，地址可能产生别名。
 
