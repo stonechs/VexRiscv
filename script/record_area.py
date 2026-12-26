@@ -79,6 +79,7 @@ def read_run(version, folder):
             'V4.8.42': ('single', '0f1be84459c3a51739b5cb4f05d274b4c6a14e39c23453402beb3e2c479d1132'),
             'V4.8.44': ('single', '0f1be84459c3a51739b5cb4f05d274b4c6a14e39c23453402beb3e2c479d1132'),
             'V4.8.45': ('single', '0f1be84459c3a51739b5cb4f05d274b4c6a14e39c23453402beb3e2c479d1132'),
+            'V4.8.46': ('single', '0f1be84459c3a51739b5cb4f05d274b4c6a14e39c23453402beb3e2c479d1132'),
             'V4.8.43': ('single', '0f1be84459c3a51739b5cb4f05d274b4c6a14e39c23453402beb3e2c479d1132'),
         }
         if version not in allowed or (proof['mode'], proof['image_sha256']) != allowed[version] or proof['rtl'] != rtl or (proof['cycles'], proof['retired']) != (260113, 250881):
