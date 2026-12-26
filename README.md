@@ -1,6 +1,19 @@
 # Murax Tang Nano 4K
 
-当前版本为 **V4.8.49**。[交付件](dist/V4.8.49/README.md) · [版本报告](docs/official_v4849.md) · [回归记录](docs/regression_v4849.json)
+当前版本为 **V4.8.50**。[交付件](dist/V4.8.50/README.md) · [版本报告](docs/official_v4850.md) · [回归记录](docs/regression_v4850.json)
+
+V4.8.50 增加数据总线固定目标模式和可选的有符号算术溢出诊断。默认保留 RAM、GPIO、定时器的地址译码，溢出诊断默认关闭。关闭译码后所有数据访问都路由到指定目标，地址可能产生别名。
+
+```powershell
+./build.ps1 -V4850
+./build.ps1 -V4850 -DisableDataAddressDecode -FixedDataTarget RAM -OutputDirectory ../experiments/v4850_fixed_ram
+./build.ps1 -V4850 -CheckArithmeticOverflow
+python -B script/release_v4850/test.py
+```
+
+详见 [参数说明](docs/official_v4850.md)。
+
+上一版本 **V4.8.49**。[交付件](dist/V4.8.49/README.md) · [版本报告](docs/official_v4849.md) · [回归记录](docs/regression_v4849.json)
 
 上一版本 **V4.8.48**。[交付件](dist/V4.8.48/README.md) · [版本报告](docs/official_v4848.md) · [历版性能与资源](docs/area_performance.md) · [CSV](docs/area_performance.csv)
 

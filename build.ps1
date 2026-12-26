@@ -20,6 +20,11 @@ param(
     [switch]$V442,
     [switch]$V443,
     [switch]$V444,
+    [string]$OutputDirectory='',
+    [switch]$DisableDataAddressDecode,
+    [ValidateSet('RAM','GPIO','TIMER')][string]$FixedDataTarget='RAM',
+    [switch]$CheckArithmeticOverflow,
+    [switch]$V4850,
     [switch]$CheckBounds,
     [switch]$SkipLoaderAlignmentCheck,
     [switch]$V4849,
@@ -94,7 +99,11 @@ if ($V4817) {
     & "$PSScriptRoot/script/release_v4817/build.ps1" -GenerateOnly:$GenerateOnly
     return
 }
-if (!$versions.Count -or $V4849) {
+if (!$versions.Count -or $V4850) {
+    & "$PSScriptRoot/script/release_v4850/build.ps1" -GenerateOnly:$GenerateOnly -CheckBounds:$CheckBounds -SkipLoaderAlignmentCheck:$SkipLoaderAlignmentCheck -DisableDataAddressDecode:$DisableDataAddressDecode -FixedDataTarget $FixedDataTarget -CheckArithmeticOverflow:$CheckArithmeticOverflow -OutputDirectory $OutputDirectory
+    return
+}
+if ($V4849) {
     & "$PSScriptRoot/script/release_v4849/build.ps1" -GenerateOnly:$GenerateOnly -CheckBounds:$CheckBounds -SkipLoaderAlignmentCheck:$SkipLoaderAlignmentCheck
     return
 }

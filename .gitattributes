@@ -31,3 +31,7 @@ dist/V4.8.48/*.fs binary
 script/release_v4849/*.sdc -text whitespace=cr-at-eol
 dist/V4.8.49/** -text whitespace=cr-at-eol
 dist/V4.8.49/*.fs binary
+
+script/release_v4850/*.sdc -text whitespace=cr-at-eol
+dist/V4.8.50/** -text whitespace=cr-at-eol
+dist/V4.8.50/*.fs binary

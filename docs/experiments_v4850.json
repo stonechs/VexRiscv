@@ -1,0 +1,66 @@
+{
+  "directed": [
+    {
+      "target": "ram",
+      "test": "route",
+      "status": "PASS",
+      "checks": 260,
+      "seconds": 2.147,
+      "rtl_sha256": "b087f2ad30341f98197348f6cd92a52972d816d54db95a33cc63f62a2a4dae12"
+    },
+    {
+      "target": "ram",
+      "test": "overflow",
+      "status": "PASS",
+      "checks": 7008,
+      "seconds": 9.362,
+      "rtl_sha256": "b087f2ad30341f98197348f6cd92a52972d816d54db95a33cc63f62a2a4dae12"
+    },
+    {
+      "target": "gpio",
+      "test": "route",
+      "status": "PASS",
+      "checks": 68,
+      "seconds": 1.827,
+      "rtl_sha256": "4903c7b689d7f747174f10414fa5394132999859db205301d69809a47723f6ad"
+    },
+    {
+      "target": "gpio",
+      "test": "overflow",
+      "status": "PASS",
+      "checks": 7008,
+      "seconds": 10.8,
+      "rtl_sha256": "4903c7b689d7f747174f10414fa5394132999859db205301d69809a47723f6ad"
+    },
+    {
+      "target": "timer",
+      "test": "route",
+      "status": "PASS",
+      "checks": 128,
+      "seconds": 3.107,
+      "rtl_sha256": "2ce42ee6a715756fb7d2e78c5c307e7ac8badd6a05b588d4b7f48358ac9884f2"
+    },
+    {
+      "target": "timer",
+      "test": "overflow",
+      "status": "PASS",
+      "checks": 7008,
+      "seconds": 9.351,
+      "rtl_sha256": "2ce42ee6a715756fb7d2e78c5c307e7ac8badd6a05b588d4b7f48358ac9884f2"
+    }
+  ],
+  "fixed_ram_synthesis": {
+    "lut": 810,
+    "ff": 231,
+    "alu": 45,
+    "cls": 553,
+    "bsram": 8,
+    "dsp": 2,
+    "fmax_mhz": 26.68,
+    "setup_failing_endpoints": 1,
+    "setup_tns_ns": -0.443,
+    "hold_failing_endpoints": 0,
+    "rtl_sha256": "28de2712dc254a3fff34a58b81f5b222fa104650f3419b19116f4366eee226aa",
+    "check_arithmetic_overflow": false
+  }
+}

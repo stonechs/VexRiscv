@@ -12,8 +12,11 @@ import vexriscv.plugin._
 import vexriscv.{VexRiscv, VexRiscvConfig, plugin}
 
 // Fixed Harvard board configuration, derived from the V4.5.1 SoC.
-case class AreaSoC(config: MuraxConfig, pcWidth: Int, checkBounds: Boolean = true, checkLoaderAlignment: Boolean = true) extends Component {
+case class AreaSoC(config: MuraxConfig, pcWidth: Int, checkBounds: Boolean = true, checkLoaderAlignment: Boolean = true,
+                   decodeDataAddress: Boolean = true, fixedDataTarget: String = "RAM",
+                   checkArithmeticOverflow: Boolean = false) extends Component {
   import config._
+  require(Set("RAM", "GPIO", "TIMER").contains(fixedDataTarget))
   require(!genXip && !withNativeJtag && onChipRamSize == 8192 && gpioWidth == 1)
 
   val io = new Bundle {
@@ -29,6 +32,8 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int, checkBounds: Boolean = tru
     val loaderRdt = out Bits(32 bits)
     val debugPc = out Bits(32 bits)
     val debugMailbox = out Bits(40 bits)
+    // Optional diagnostic pulse. RV32 arithmetic still wraps normally.
+    val arithmeticOverflow = if (checkArithmeticOverflow) out Bool() else null
 
     //Main components IO
     val jtag = ifGen(!config.withNativeJtag) (slave(Jtag()))
@@ -174,7 +179,10 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int, checkBounds: Boolean = tru
     bridgeCmd.write := apbCmdBus.cmd.write
     bridgeCmd.data := apbCmdBus.cmd.data
     bridgeCmd.mask := apbCmdBus.cmd.mask
-    bridgeCmd.address := (B(0, 24 bits) ## apbCmdBus.cmd.address(30 downto 28).asBits ##
+    // Fixed-target mode supplies the device ID at elaboration time.
+    val bridgeDevice = if (decodeDataAddress) apbCmdBus.cmd.address(30 downto 28).asBits
+                       else B(if (fixedDataTarget == "GPIO") 7 else if (fixedDataTarget == "TIMER") 6 else 0, 3 bits)
+    bridgeCmd.address := (B(0, 24 bits) ## bridgeDevice ##
       apbCmdBus.cmd.address(4 downto 2).asBits ## B(0, 2 bits)).asUInt
     apbCmdBus.rsp.valid := apbBridge.io.pipelinedMemoryBus.rsp.valid
     // Only device ID and register index participate in APB decoding.
@@ -214,8 +222,14 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int, checkBounds: Boolean = tru
 
     val address = dataMaster.cmd.address
     val maskedHits = Bits(2 bits)
-    maskedHits(0) := (address & U(0x80003000L, 32 bits)) === U(0x2000, 32 bits)
-    maskedHits(1) := address(31) && address(30) && (address(29) || address(28))
+    if (decodeDataAddress) {
+      maskedHits(0) := (address & U(0x80003000L, 32 bits)) === U(0x2000, 32 bits)
+      maskedHits(1) := address(31) && address(30) && (address(29) || address(28))
+    } else {
+      // All addresses go to one slave. The slave still uses its local address.
+      maskedHits(0) := Bool(fixedDataTarget == "RAM")
+      maskedHits(1) := Bool(fixedDataTarget != "RAM")
+    }
 
     // The selected slave returns its read one clock after acceptance.
     // The APB bridge holds the request until its access phase. Unmapped
@@ -245,6 +259,30 @@ case class AreaSoC(config: MuraxConfig, pcWidth: Int, checkBounds: Boolean = tru
     val pc = out Bits(16 bits)
     pc := system.cpu.lastStagePc.asBits(15 downto 0)
     pc
+  }
+  if (checkArithmeticOverflow) {
+    // Observe signed ADD/ADDI/SUB only. The result and exception behavior
+    // remain unchanged. Qualify with firing to avoid pulses on stalled EX.
+    val overflow = system.cpu.rework {
+      import system.cpu._
+      import system.cpu.config._
+      val flag = out Bool()
+      val inst = execute.input(INSTRUCTION)
+      val opcode = inst(6 downto 0)
+      val funct3 = inst(14 downto 12)
+      val funct7 = inst(31 downto 25)
+      val addi = opcode === B(0x13, 7 bits) && funct3 === 0
+      val addSub = opcode === B(0x33, 7 bits) && funct3 === 0 &&
+        (funct7 === 0 || funct7 === 0x20)
+      val a = execute.input(SRC1)(31)
+      val b = execute.input(SRC2)(31)
+      val result = execute.input(SRC_ADD_SUB)(31)
+      val sub = execute.input(SRC_USE_SUB_LESS)
+      flag := execute.arbitration.isFiring && (addi || addSub) &&
+        (a ^ result) && Mux(sub, a ^ b, !(a ^ b))
+      flag
+    }
+    io.arithmeticOverflow := overflow
   }
   io.debugPc := B(0, 16 bits) ## cpuDebugPc
 }
