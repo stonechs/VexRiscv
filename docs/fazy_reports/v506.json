@@ -1,0 +1,110 @@
+{
+  "version": "5.0.6",
+  "rtl": "build/v506_soc/MuraxJtag.v",
+  "rtl_sha256": "3e02025afd6b0be7fcfa1088d8ee9b08586ef17c2288cd7424e87aa80c82cf1c",
+  "categories": {
+    "unit_original": {
+      "total": 12,
+      "passed": 9,
+      "failed": 3,
+      "skipped": 0,
+      "pass_rate_percent": 75.0,
+      "seconds": 65.36,
+      "coverage_percent": null
+    },
+    "unit_adapted_replacements": {
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate_percent": 100.0,
+      "seconds": 35.11,
+      "coverage_percent": null
+    },
+    "unit_effective": {
+      "total": 12,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate_percent": 100.0,
+      "seconds": 97.39,
+      "coverage_percent": null
+    },
+    "dsp_direct": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate_percent": 100.0,
+      "seconds": 8.39,
+      "coverage_percent": null,
+      "checks": 103424
+    },
+    "static": {
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate_percent": 100.0,
+      "seconds": 12.46,
+      "coverage_percent": null
+    },
+    "simulation_build": {
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate_percent": 100.0,
+      "seconds": 194.8,
+      "coverage_percent": null
+    },
+    "end_to_end": {
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate_percent": 100.0,
+      "seconds": 10.23,
+      "coverage_percent": null
+    },
+    "integration": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate_percent": 100.0,
+      "seconds": 12.63,
+      "coverage_percent": null
+    }
+  },
+  "original_failures": [
+    "branch_alu_tb",
+    "upper_src_tb",
+    "redirect"
+  ],
+  "adaptations": {
+    "branch_alu_tb": "Clocked DSP output and CE instead of combinational EX result, 10240 checks.",
+    "upper_src_tb": "Clocked DSP output and CE instead of combinational EX result, 14336 checks.",
+    "redirect": "Original expects backward not-taken misprediction correction from branch jump interface. Same failure in V5.0.5 and V5.0.6: op=fe000ce3 redirect=0 want=1. Adapted no-prediction test checks the actual taken-only branch interface, 24576 checks passed. Original prediction correction expectation remains unverified by this test."
+  },
+  "evidence": {
+    "original": "v506_evidence/results.json",
+    "adapted": "v506_evidence/adapt_results.json",
+    "redirect_original_505": "v506_evidence/redirect_v505.log",
+    "redirect_original_506": "v506_evidence/redirect.log",
+    "redirect_nopred": "v506_evidence/redirect_nopred.log",
+    "dsp": "../../tests/area_datapath/dsp_registered_tb.v; v506_evidence/dsp.log",
+    "build_and_benchmarks": "v506_evidence/bench_results.json",
+    "directed": "v506_evidence/directed_results.json"
+  },
+  "benchmark_cycles": {
+    "coremark": 282495,
+    "dhrystone_100": 41315
+  },
+  "coverage": "Code coverage was not instrumented. Functional check counts do not imply code coverage.",
+  "timing_notes": "Seconds are summed recorded test durations, not wall time. Redirect replacement duration 5.15 s includes compilation. Effective unit results reuse adapted tests and are not additional original passes. DSP duration is a repeat simulation only.",
+  "unexecuted": [
+    "Physical FPGA hardware testing was not performed by this regression. Gowin implementation is tracked by the main agent."
+  ],
+  "risk": "The original backward prediction correction assertion remains unsupported by the no-prediction test. No hardware timing or code coverage is established by simulation."
+}

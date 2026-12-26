@@ -1,0 +1,41 @@
+{
+  "rtl_sha256": "3e02025afd6b0be7fcfa1088d8ee9b08586ef17c2288cd7424e87aa80c82cf1c",
+  "results": [
+    {
+      "name": "verilate",
+      "status": "pass",
+      "seconds": 13.12,
+      "exit": 0
+    },
+    {
+      "name": "compile",
+      "status": "pass",
+      "seconds": 181.68,
+      "exit": 0
+    },
+    {
+      "name": "coremark_prepare",
+      "status": "pass",
+      "seconds": 0.61,
+      "exit": 0
+    },
+    {
+      "name": "coremark",
+      "status": "pass",
+      "seconds": 8.58,
+      "exit": 0
+    },
+    {
+      "name": "dhrystone_100_prepare",
+      "status": "pass",
+      "seconds": 0.44,
+      "exit": 0
+    },
+    {
+      "name": "dhrystone_100",
+      "status": "pass",
+      "seconds": 1.28,
+      "exit": 0
+    }
+  ]
+}

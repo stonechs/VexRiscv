@@ -1,0 +1,4 @@
+pre a=012345678 b=000000001 dout=000000000000000000 low=x gsr=1 mult=000000000012345678
+post result=12345678 dout=000000000012345678 low=1 reg0=000000000012345678 reg1=xxxxxxxxxxxxxx
+PASS DSP clock/CE checks=103424
+D:\CodexWork\Vex\fazy_worktree\build\regression506r2\dsp_tb.v:51: $finish called at 626730000 (1ps)

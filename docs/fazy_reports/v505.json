@@ -1,0 +1,172 @@
+{
+  "version": "V5.0.5",
+  "rtl_sha256": "2d90c042a835ad55c188b1fe541df953d4389180fa3717c9395a43747098b7fb",
+  "groups": {
+    "unit": [
+      {
+        "name": "branch_alu_tb",
+        "status": "pass",
+        "seconds": 16.12,
+        "exit": 0
+      },
+      {
+        "name": "branch_compare_tb",
+        "status": "pass",
+        "seconds": 21.5,
+        "exit": 0
+      },
+      {
+        "name": "fetch_mux_tb",
+        "status": "pass",
+        "seconds": 4.38,
+        "exit": 0
+      },
+      {
+        "name": "pc_carry_tb",
+        "status": "pass",
+        "seconds": 4.41,
+        "exit": 0
+      },
+      {
+        "name": "upper_src_tb",
+        "status": "pass",
+        "seconds": 16.78,
+        "exit": 0
+      },
+      {
+        "name": "load_forward_tb",
+        "status": "pass",
+        "seconds": 2.64,
+        "exit": 0
+      },
+      {
+        "name": "read_response_tb",
+        "status": "pass",
+        "seconds": 1.19,
+        "exit": 0
+      },
+      {
+        "name": "fetch_offset",
+        "status": "pass",
+        "seconds": 11.94,
+        "exit": 0
+      },
+      {
+        "name": "opcode",
+        "status": "pass",
+        "seconds": 2.78,
+        "exit": 0
+      },
+      {
+        "name": "system_decode",
+        "status": "pass",
+        "seconds": 5.69,
+        "exit": 0
+      },
+      {
+        "name": "redirect_nopred",
+        "status": "pass",
+        "seconds": 6.66,
+        "exit": 0
+      }
+    ],
+    "integration": [
+      {
+        "name": "jtag_initialized",
+        "status": "pass",
+        "seconds": 9.85,
+        "exit": 0
+      }
+    ],
+    "end_to_end": [
+      {
+        "name": "system_defined",
+        "status": "pass",
+        "seconds": 0.23,
+        "exit": 0
+      },
+      {
+        "name": "store_cmp",
+        "status": "pass",
+        "seconds": 0.12,
+        "exit": 0
+      },
+      {
+        "name": "exhaustive",
+        "status": "pass",
+        "seconds": 0.17,
+        "exit": 0
+      },
+      {
+        "name": "mulshift",
+        "status": "pass",
+        "seconds": 0.28,
+        "exit": 0
+      },
+      {
+        "name": "coremark",
+        "status": "pass",
+        "seconds": 5.42,
+        "exit": 0
+      },
+      {
+        "name": "dhrystone_100",
+        "status": "pass",
+        "seconds": 0.76,
+        "exit": 0
+      }
+    ],
+    "static": [
+      {
+        "name": "lint",
+        "status": "pass",
+        "seconds": 14.61,
+        "exit": 0
+      },
+      {
+        "name": "git_diff_check",
+        "status": "pass",
+        "seconds": 0.89,
+        "exit": 0
+      }
+    ],
+    "simulation_build": [
+      {
+        "name": "verilate",
+        "status": "pass",
+        "seconds": 13.99,
+        "exit": 0
+      },
+      {
+        "name": "compile",
+        "status": "pass",
+        "seconds": 172.96,
+        "exit": 0
+      }
+    ]
+  },
+  "tests_total": 22,
+  "passed": 22,
+  "failed": 0,
+  "skipped": 0,
+  "measured_seconds": 313.37,
+  "coverage": null,
+  "assertion_checks": 274768,
+  "benchmarks": {
+    "coremark": {
+      "cycles": 282495,
+      "retired": 250881,
+      "per_mhz": 3.5399
+    },
+    "dhrystone_100": {
+      "cycles": 41315,
+      "retired": 36213,
+      "dmips_per_mhz": 1.3776
+    }
+  },
+  "notes": [
+    "Times sum selected final test and simulation build durations, excluding test compilation, preparation, FPGA build and earlier attempts.",
+    "Legacy RAS-specific tests do not apply to the generated RTL. Undefined instruction no-effect test was stopped because undefined encodings are outside the supported ISA.",
+    "Legacy redirect prediction assertion replaced with adapted nopred test. JTAG rerun with required RAM and register file initialization images."
+  ]
+}

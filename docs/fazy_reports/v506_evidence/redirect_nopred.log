@@ -1,0 +1,2 @@
+PASS redirect priority checks=24576
+D:\CodexWork\Vex\fazy_worktree\build\regression504\redirect_tb_nopred.v:50: $finish called at 24576000 (1ps)

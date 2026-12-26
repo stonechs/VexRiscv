@@ -1,0 +1,29 @@
+{
+  "rtl_sha256": "3e02025afd6b0be7fcfa1088d8ee9b08586ef17c2288cd7424e87aa80c82cf1c",
+  "results": [
+    {
+      "name": "branch_alu_tb_adapt_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.83
+    },
+    {
+      "name": "branch_alu_tb_adapt",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 16.72
+    },
+    {
+      "name": "upper_src_tb_adapt_compile",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 2.84
+    },
+    {
+      "name": "upper_src_tb_adapt",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 13.24
+    }
+  ]
+}

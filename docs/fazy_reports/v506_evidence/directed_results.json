@@ -1,0 +1,35 @@
+{
+  "rtl_sha256": "3e02025afd6b0be7fcfa1088d8ee9b08586ef17c2288cd7424e87aa80c82cf1c",
+  "results": [
+    {
+      "name": "mul_cases",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 0.34
+    },
+    {
+      "name": "mul_assemble",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.31
+    },
+    {
+      "name": "mul_objcopy",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 0.22
+    },
+    {
+      "name": "mul_prepare",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 0.55
+    },
+    {
+      "name": "mul_directed",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 0.37
+    }
+  ]
+}

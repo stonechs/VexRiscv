@@ -1,0 +1,3 @@
+ERROR: D:\CodexWork\Vex\fazy_worktree\build\v505_soc\MuraxJtag.v:3756: $readmemb: Unable to open MuraxJtag.v_toplevel_system_cpu_RegFilePlugin_regFile.bin for reading.
+FATAL: D:\CodexWork\Vex\fazy_worktree\build\regression504\redirect_tb_adapted.v:44: op=fe000ce3 a=9e14623c b=ffdec6ff valid=1 block=0 trap=0 redirect=0 want=1 pc=00000f4c want=000018f8
+       Time: 55000  Scope: redirect_tb

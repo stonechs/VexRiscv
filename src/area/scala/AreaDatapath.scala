@@ -316,6 +316,7 @@ class AreaMul(shift: AreaShift) extends Plugin[VexRiscv] {
       unit.io.sum := input(SRC_ADD_SUB)
       unit.io.useSum := input(USE_SUM)
       unit.io.ordinaryReady := input(BYPASSABLE_MEMORY_STAGE)
+      unit.io.advance := !memory.arbitration.isStuck
       insert(EX_RESULT) := unit.io.writeData
       insert(READY) := unit.io.readyInMem
     }
