@@ -40,10 +40,18 @@ module routed_pc;
   force dut.\murax/AreaPipeline_saved =code;
   force dut.\murax/system_cpu/AreaPipeline_saved_0 =body;
   force dut.\murax/system_cpu/RegFilePlugin_regFile_RegFilePlugin_regFile_0_0_s0 .DO=base;
+`ifdef FAZY_5022
+  // Make BEQ true. Leave redirect, JALR carry and the PC sum unforced.
+  force dut.\murax/system_cpu/RegFilePlugin_regFile_spinal_port0 =base;
+  force dut.\murax/AreaPipeline_saved_28_8 =1'b0;
+  force dut.\murax/memory_arbitration_isValid_7 =1'b1;
+  force dut.\murax/execute_arbitration_isValid =redirect;
+`else
   force dut.\murax/system_cpu/addSubBit_I0_5 =1'b0;
   force dut.\murax/n1600_5 =1'b0;
   force dut.\murax/memory_arbitration_isValid_7 =1'b1;
   force dut.\murax/execute_arbitration_isValid =redirect;
+`endif
   for(k=0;k<4096;k=k+1)begin
    adr=k&2047;dp=$random(seed)&32'h1ffc;ep=$random(seed)&32'h1ffc;base=$random(seed);
    imm={{20{k[11]}},k[11:0]};

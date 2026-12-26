@@ -38,7 +38,11 @@ module routed_tb;
  initial begin
   force dut.sys_clk=clk;
   force dut.system_instructionRam_io_loaderRead=inst;
+`ifdef FAZY_5022
+  force dut.\murax/system_cpu/execute_arbitration_isValid_7 =1'b1;
+`else
   force dut.\murax/execute_arbitration_isValid_7 =1'b1;
+`endif
 `ifdef FAZY_5018
   force dut.\murax/memory_arbitration_isValid_7 =advance;
   force dut.\murax/system_cpu/RegFilePlugin_regFile_RegFilePlugin_regFile_0_0_s0 .DO=b;

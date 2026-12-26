@@ -56,8 +56,12 @@ class AreaPipeline(bus: DBusSimplePlugin, src: AreaSrc,
       val regSources = !i(2) && !(i(6) && i(4))
       ex(RS1_USE, regSources || (i(2) && i(6) && !i(3)))
       ex(RS2_USE, regSources && i(5))
-      ex(REGFILE_WRITE_VALID, i(6 downto 0) =/= B(0x73,7 bits) && i(11 downto 7).orR && ((i(6) && i(3)) || (i(12) && i(4)) ||
-        (i(13) && i(4)) || matches(0x50,0x10) || i(3 downto 2) === B"01" || matches(0x28,0)))
+      // The reconstructed opcodes split at bit 6. In the high group
+      // only jumps write a link. In the low group bit 4 covers integer
+      // and U-type results. Reuse the bus decode for the remaining loads.
+      def isLoad = execute.input(bus.MEMORY_ENABLE) && !execute.input(bus.MEMORY_STORE)
+      ex(REGFILE_WRITE_VALID, i(11 downto 7).orR &&
+        Mux(i(6), i(2) || i(3), i(4) || isLoad))
 
       val majorOpcode = i(6 downto 0)
       // For OP the old mask already required bit 25 clear, which
@@ -86,7 +90,7 @@ class AreaPipeline(bus: DBusSimplePlugin, src: AreaSrc,
 
       // Stores complete their command in EX. Only loads need a MEM
       // response and lane formatting, so one bit replaces two flags.
-      val pendingLoad = access && !execute.input(bus.MEMORY_STORE)
+      val pendingLoad = isLoad
       drive(memory, bus.MEMORY_ENABLE, RegNextWhen(pendingLoad, advance).asBits)
       drive(memory, bus.MEMORY_STORE, B"0")
     }
